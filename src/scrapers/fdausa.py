@@ -15,7 +15,7 @@ from src.database import upsert_df
 from src.models import DrugAlert
 
 from .base import BaseScraper
-from .utils import fda_enforcement_html_url, parse_date
+from .utils import _looks_non_oncology_product, fda_enforcement_html_url, parse_date
 
 
 class FDAUSAScraper(BaseScraper):
@@ -139,6 +139,12 @@ class FDAUSAScraper(BaseScraper):
             # are skipped and a later oncology token (e.g. Talc) can still hit.
             drug_name = self.get_nci_name(product_name)
 
+            if not drug_name and not _looks_non_oncology_product(product_name):
+                generics = (record.get("openfda") or {}).get("generic_name") or []
+                drug_name = next(
+                    (name for generic in generics if (name := self.get_nci_name(generic))),
+                    None,
+                )
             if not drug_name:
                 continue
 

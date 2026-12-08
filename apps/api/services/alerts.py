@@ -4,9 +4,14 @@ from __future__ import annotations
 
 import csv
 import io
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
-from ..core import rules
+from src.scrapers.oncology import OncologyMedicines
+from src.scrapers.utils import normalize_drug_name
+
+from ..core import rules, settings
 from ..db import snapshot
 from ..schemas.alerts import AlertFilters
 from .source_links import map_official_source_urls, with_official_source_url
@@ -25,13 +30,24 @@ REPORT_QUERY = (
 )
 
 
-def _where(filters: AlertFilters) -> tuple[str, list[Any]]:
+@lru_cache(maxsize=4)
+def _oncology_medicines(path: Path, modified_at: int) -> OncologyMedicines:
+    return OncologyMedicines.load(path)
+
+
+def _where(filters: AlertFilters, ingredient: str | None = None) -> tuple[str, list[Any]]:
     """Build the filter clause with bound parameters only."""
     clauses: list[str] = []
     params: list[Any] = []
     if filters.q:
-        clauses.append(f"{SEARCHABLE} LIKE ?")
+        clauses.append(
+            f"({SEARCHABLE} LIKE ? OR has_ingredient(product_name, ?))"
+            if ingredient
+            else f"{SEARCHABLE} LIKE ?"
+        )
         params.append(f"%{filters.q.strip().lower()}%")
+        if ingredient:
+            params.append(ingredient)
     if filters.country:
         clauses.append("source_country = ?")
         params.append(filters.country)
@@ -49,9 +65,20 @@ def _where(filters: AlertFilters) -> tuple[str, list[Any]]:
 
 def search(filters: AlertFilters) -> dict[str, Any]:
     """One page of notices, newest publication first."""
-    where, params = _where(filters)
     offset = (filters.page - 1) * filters.page_size
     with snapshot.connection() as db:
+        ingredient = None
+        if filters.q:
+            path = settings.drugs_catalog_path()
+            if path.is_file():
+                medicines = _oncology_medicines(path, path.stat().st_mtime_ns)
+                query = normalize_drug_name(filters.q)
+                if query in medicines.ingredients:
+                    db.create_function(
+                        "has_ingredient", 2, medicines.contains_ingredient, deterministic=True
+                    )
+                    ingredient = query
+        where, params = _where(filters, ingredient)
         total = db.execute(f"SELECT COUNT(*) FROM alerts{where}", params).fetchone()[0]
         found = db.execute(
             f"{ALL_COLUMNS}{where} ORDER BY publish_date DESC, record_id LIMIT ? OFFSET ?",

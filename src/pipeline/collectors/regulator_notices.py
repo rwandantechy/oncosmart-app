@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import re
 from datetime import date, datetime
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -10,13 +9,13 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 import requests
 from bs4 import BeautifulSoup, Tag
 
-from apps.api.core.settings import drugs_list_path
+from apps.api.core.settings import drugs_catalog_path
 from src.pipeline import settings
 from src.pipeline.collectors.api import collect_api
 from src.pipeline.extract.api_map import make_record_id
 from src.pipeline.models import DraftAlert, RawCapture
 from src.pipeline.storage.raw import save_original
-from src.scrapers.utils import match_oncology_token
+from src.scrapers.oncology import OncologyMedicines
 
 
 def _notice_url(base: str, href: str, prefix: str) -> str:
@@ -81,7 +80,7 @@ def _draft(
     )
 
 
-def _mhra(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
+def _mhra(source: dict, start: date, drugs: OncologyMedicines) -> list[DraftAlert]:
     url = source["url"]
     pages_seen: set[str] = set()
     notices: dict[str, DraftAlert] = {}
@@ -104,8 +103,8 @@ def _mhra(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
                 continue
             link = _required_element(row, ".gem-c-document-list__item-title a[href]")
             title = link.get_text(" ", strip=True)
-            product = match_oncology_token(title, drugs)
-            if not product:
+            match = drugs.match(title)
+            if not match:
                 continue
             notice_url = _notice_url(
                 source["url"], link["href"], "/drug-device-alerts/"
@@ -116,7 +115,7 @@ def _mhra(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
                 capture,
                 url=notice_url,
                 published=published,
-                product=product,
+                product=match.label,
                 reason=title,
                 more_info=summary.get_text(" ", strip=True) if summary else None,
             )
@@ -135,7 +134,7 @@ def _mhra(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
     return list(notices.values())
 
 
-def _ema(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
+def _ema(source: dict, start: date, drugs: OncologyMedicines) -> list[DraftAlert]:
     capture, payload = collect_api(
         source_id=source["id"], source_org=source["org"], url=source["url"]
     )
@@ -149,11 +148,7 @@ def _ema(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
             continue
         product = row["name_of_medicine"].strip()
         active = row.get("active_substances") or ""
-        atc = (row.get("atc_code_human") or "").split(";")
-        if not (
-            any(code.strip().startswith("L01") for code in atc)
-            or match_oncology_token(f"{product} {active}", drugs)
-        ):
+        if not drugs.match(active or product):
             continue
         published = datetime.strptime(row["first_published_date"], "%d/%m/%Y").date()
         if published < start:
@@ -172,7 +167,7 @@ def _ema(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
     return list(notices.values())
 
 
-def _who(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
+def _who(source: dict, start: date, drugs: OncologyMedicines) -> list[DraftAlert]:
     capture, page = _html_page(source, source["url"])
     rows = page.select(".list-view.vertical-list .list-view--item a[href]")
     if not rows:
@@ -181,8 +176,8 @@ def _who(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
     notices: dict[str, DraftAlert] = {}
     for row in rows:
         title = _required_element(row, ".heading").get_text(" ", strip=True)
-        product = match_oncology_token(title, drugs)
-        if not product:
+        match = drugs.match(title)
+        if not match:
             continue
         published_text = _required_element(row, ".timestamp").get_text(" ", strip=True)
         published = datetime.strptime(published_text, "%d %B %Y").date()
@@ -194,13 +189,13 @@ def _who(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
             capture,
             url=notice_url,
             published=published,
-            product=product,
+            product=match.label,
             reason=title,
         )
     return list(notices.values())
 
 
-def _ghana(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
+def _ghana(source: dict, start: date, drugs: OncologyMedicines) -> list[DraftAlert]:
     notices: dict[str, DraftAlert] = {}
     for term in ("alert", "recall"):
         page_number = 1
@@ -231,8 +226,8 @@ def _ghana(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
                     title,
                     flags=re.I,
                 )
-                product = match_oncology_token(searchable, drugs)
-                if not product:
+                match = drugs.match(searchable)
+                if not match:
                     continue
                 published = datetime.fromisoformat(row["date_gmt"]).date()
                 if published < start:
@@ -245,7 +240,7 @@ def _ghana(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
                     capture,
                     url=notice_url,
                     published=published,
-                    product=product,
+                    product=match.label,
                     reason=title,
                 )
 
@@ -256,17 +251,9 @@ def _ghana(source: dict, start: date, drugs: set[str]) -> list[DraftAlert]:
 
 
 def collect_regulator_notices(source: dict) -> list[DraftAlert]:
-    catalog = json.loads(drugs_list_path().read_text(encoding="utf-8"))
-    if (
-        not isinstance(catalog, list)
-        or not catalog
-        or not all(isinstance(name, str) for name in catalog)
-    ):
-        raise ValueError(
-            "The oncology drug-name catalog must be a non-empty list of names"
-        )
+    drugs = OncologyMedicines.load(drugs_catalog_path())
     start = date.fromisoformat(settings.start_date())
     collector = {"mhra": _mhra, "ema_dhpc": _ema, "who": _who, "ghana": _ghana}[
         source["feed"]
     ]
-    return collector(source, start, set(catalog))
+    return collector(source, start, drugs)

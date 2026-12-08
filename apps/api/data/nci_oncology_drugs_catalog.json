@@ -3,25 +3,39 @@
     "id": "idecabtagenevicleucel",
     "name": "Abecma (Idecabtagene Vicleucel)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/idecabtagenevicleucel",
-    "match_token": "abecma"
+    "match_token": "abecma",
+    "aliases": [
+      "Idecabtagene Vicleucel"
+    ]
   },
   {
     "id": "abemaciclib",
     "name": "Abemaciclib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/abemaciclib",
-    "match_token": "abemaciclib"
+    "match_token": "abemaciclib",
+    "aliases": [
+      "Verzenio (Abemaciclib)"
+    ]
   },
   {
     "id": "abirateroneacetate",
     "name": "Abiraterone Acetate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/abirateroneacetate",
-    "match_token": "abiraterone"
+    "match_token": "abiraterone",
+    "aliases": [
+      "Yonsa (Abiraterone Acetate)",
+      "Zytiga (Abiraterone Acetate)"
+    ]
   },
   {
     "id": "nanoparticlepaclitaxel",
     "name": "Abraxane (Paclitaxel Albumin-stabilized Nanoparticle Formulation)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/nanoparticlepaclitaxel",
-    "match_token": "abraxane"
+    "match_token": "abraxane",
+    "aliases": [
+      "Nanoparticle Paclitaxel (Paclitaxel Albumin-stabilized Nanoparticle Formulation)",
+      "Paclitaxel Albumin-stabilized Nanoparticle Formulation"
+    ]
   },
   {
     "id": "abvd",
@@ -51,7 +65,10 @@
     "id": "acalabrutinib",
     "name": "Acalabrutinib\u00a0Maleate Monohydrate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/acalabrutinib",
-    "match_token": "acalabrutinib"
+    "match_token": "acalabrutinib",
+    "aliases": [
+      "Calquence (Acalabrutinib Maleate Monohydrate)"
+    ]
   },
   {
     "id": "ac-t",
@@ -63,19 +80,28 @@
     "id": "tocilizumab",
     "name": "Actemra (Tocilizumab)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tocilizumab",
-    "match_token": "actemra"
+    "match_token": "actemra",
+    "aliases": [
+      "Tocilizumab"
+    ]
   },
   {
     "id": "adagrasib",
     "name": "Adagrasib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/adagrasib",
-    "match_token": "adagrasib"
+    "match_token": "adagrasib",
+    "aliases": [
+      "Krazati (Adagrasib)"
+    ]
   },
   {
     "id": "brentuximabvedotin",
     "name": "Adcetris (Brentuximab Vedotin)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/brentuximabvedotin",
-    "match_token": "adcetris"
+    "match_token": "adcetris",
+    "aliases": [
+      "Brentuximab Vedotin"
+    ]
   },
   {
     "id": "ade",
@@ -87,295 +113,453 @@
     "id": "ado-trastuzumab-emtansine",
     "name": "Ado-Trastuzumab Emtansine",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ado-trastuzumab-emtansine",
-    "match_token": "ado-trastuzumab"
+    "match_token": "ado-trastuzumab",
+    "aliases": [
+      "Kadcyla (Ado-Trastuzumab Emtansine)"
+    ]
   },
   {
     "id": "doxorubicinhydrochloride",
     "name": "Adriamycin (Doxorubicin Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/doxorubicinhydrochloride",
-    "match_token": "adriamycin"
+    "match_token": "adriamycin",
+    "aliases": [
+      "Doxorubicin Hydrochloride"
+    ]
   },
   {
     "id": "nadofaragene-firadenovec-vncg",
     "name": "Adstiladrin (Nadofaragene Firadenovec-vncg)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/nadofaragene-firadenovec-vncg",
-    "match_token": "adstiladrin"
+    "match_token": "adstiladrin",
+    "aliases": [
+      "Nadofaragene Firadenovec-vncg"
+    ]
   },
   {
     "id": "afamitresgene-autoleucel",
     "name": "Afamitresgene Autoleucel",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/afamitresgene-autoleucel",
-    "match_token": "afamitresgene"
+    "match_token": "afamitresgene",
+    "aliases": [
+      "Tecelra (Afamitresgene Autoleucel"
+    ]
   },
   {
     "id": "afatinibdimaleate",
     "name": "Afatinib Dimaleate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/afatinibdimaleate",
-    "match_token": "afatinib"
+    "match_token": "afatinib",
+    "aliases": [
+      "Gilotrif (Afatinib Dimaleate)"
+    ]
   },
   {
     "id": "everolimus",
     "name": "Afinitor (Everolimus)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/everolimus",
-    "match_token": "afinitor"
+    "match_token": "afinitor",
+    "aliases": [
+      "Everolimus"
+    ]
   },
   {
     "id": "niraparib-tosylate-monohydrate-and-abiraterone-acetate",
     "name": "Akeega (Niraparib Tosylate Monohydrate and Abiraterone Acetate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/niraparib-tosylate-monohydrate-and-abiraterone-acetate",
-    "match_token": "akeega"
+    "match_token": "akeega",
+    "aliases": [
+      "Niraparib Tosylate Monohydrate and Abiraterone Acetate"
+    ]
   },
   {
     "id": "netupitant-palonosetronhydrochloride",
     "name": "Akynzeo (Netupitant and Palonosetron Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/netupitant-palonosetronhydrochloride",
-    "match_token": "akynzeo"
+    "match_token": "akynzeo",
+    "aliases": [
+      "Netupitant and Palonosetron Hydrochloride",
+      "Palonosetron Hydrochloride and Netupitant"
+    ]
   },
   {
     "id": "imiquimod",
     "name": "Aldara (Imiquimod)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/imiquimod",
-    "match_token": "aldara"
+    "match_token": "aldara",
+    "aliases": [
+      "Imiquimod",
+      "Zyclara (Imiquimod)"
+    ]
   },
   {
     "id": "aldesleukin",
     "name": "Aldesleukin",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/aldesleukin",
-    "match_token": "aldesleukin"
+    "match_token": "aldesleukin",
+    "aliases": [
+      "IL-2 (Aldesleukin)",
+      "Interleukin-2 (Aldesleukin)",
+      "Proleukin (Aldesleukin)"
+    ]
   },
   {
     "id": "alectinib",
     "name": "Alecensa (Alectinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/alectinib",
-    "match_token": "alecensa"
+    "match_token": "alecensa",
+    "aliases": [
+      "Alectinib"
+    ]
   },
   {
     "id": "alemtuzumab",
     "name": "Alemtuzumab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/alemtuzumab",
-    "match_token": "alemtuzumab"
+    "match_token": "alemtuzumab",
+    "aliases": [
+      "Campath (Alemtuzumab)"
+    ]
   },
   {
     "id": "pemetrexeddisodium",
     "name": "Alimta (Pemetrexed Disodium)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pemetrexeddisodium",
-    "match_token": "alimta"
+    "match_token": "alimta",
+    "aliases": [
+      "Pemetrexed Disodium"
+    ]
   },
   {
     "id": "melphalan-hydrochloride",
     "name": "Alkeran for Injection (Melphalan Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/melphalan-hydrochloride",
-    "match_token": "alkeran"
+    "match_token": "alkeran",
+    "aliases": [
+      "Evomela (Melphalan Hydrochloride)",
+      "Hepzato (Melphalan Hydrochloride)",
+      "Melphalan Hydrochloride"
+    ]
   },
   {
     "id": "melphalan",
     "name": "Alkeran Tablets (Melphalan)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/melphalan",
-    "match_token": "alkeran"
+    "match_token": "alkeran",
+    "aliases": [
+      "Melphalan"
+    ]
   },
   {
     "id": "palonosetronhydrochloride",
     "name": "Aloxi (Palonosetron Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/palonosetronhydrochloride",
-    "match_token": "aloxi"
+    "match_token": "aloxi",
+    "aliases": [
+      "Palonosetron Hydrochloride"
+    ]
   },
   {
     "id": "alpelisib",
     "name": "Alpelisib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/alpelisib",
-    "match_token": "alpelisib"
+    "match_token": "alpelisib",
+    "aliases": [
+      "Piqray (Alpelisib)"
+    ]
   },
   {
     "id": "brigatinib",
     "name": "Alunbrig (Brigatinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/brigatinib",
-    "match_token": "alunbrig"
+    "match_token": "alunbrig",
+    "aliases": [
+      "Brigatinib"
+    ]
   },
   {
     "id": "bevacizumab",
     "name": "Alymsys (Bevacizumab)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/bevacizumab",
-    "match_token": "alymsys"
+    "match_token": "alymsys",
+    "aliases": [
+      "Avastin (Bevacizumab)",
+      "Bevacizumab",
+      "Mvasi (Bevacizumab)",
+      "Zirabev (Bevcizumab)"
+    ]
   },
   {
     "id": "aminolevulinicacid",
     "name": "Ameluz (Aminolevulinic Acid Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/aminolevulinicacid",
-    "match_token": "ameluz"
+    "match_token": "ameluz",
+    "aliases": [
+      "Aminolevulinic Acid Hydrochloride",
+      "Levulan Kerastick (Aminolevulinic Acid Hydrochloride)"
+    ]
   },
   {
     "id": "amifostine",
     "name": "Amifostine",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/amifostine",
-    "match_token": "amifostine"
+    "match_token": "amifostine",
+    "aliases": [
+      "Ethyol (Amifostine)"
+    ]
   },
   {
     "id": "amivantamab-and-hyaluronidase",
     "name": "Amivantamab and Hyaluronidase-lpuj",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/amivantamab-and-hyaluronidase",
-    "match_token": "amivantamab"
+    "match_token": "amivantamab",
+    "aliases": [
+      "Rybrevant Faspro ( Amivantamab and Hyaluronidase-lpuj)"
+    ]
   },
   {
     "id": "amivantamab-vmjw",
     "name": "Amivantamab-vmjw",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/amivantamab-vmjw",
-    "match_token": "amivantamab-vmjw"
+    "match_token": "amivantamab-vmjw",
+    "aliases": [
+      "Rybrevant (Amivantamab-vmjw)"
+    ]
   },
   {
     "id": "lifileucel",
     "name": "Amtagvi (Lifileucel)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/lifileucel",
-    "match_token": "amtagvi"
+    "match_token": "amtagvi",
+    "aliases": [
+      "Lifileucel"
+    ]
   },
   {
     "id": "anastrozole",
     "name": "Anastrozole",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/anastrozole",
-    "match_token": "anastrozole"
+    "match_token": "anastrozole",
+    "aliases": [
+      "Arimidex (Anastrozole)"
+    ]
   },
   {
     "id": "nogapendekin-alfa-inbakicept-pmln",
     "name": "Anktiva (Nogapendekin Alfa Inbakicept-pmln)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/nogapendekin-alfa-inbakicept-pmln",
-    "match_token": "anktiva"
+    "match_token": "anktiva",
+    "aliases": [
+      "Nogapendekin Alfa Inbakicept-pmln"
+    ]
   },
   {
     "id": "apalutamide",
     "name": "Apalutamide",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/apalutamide",
-    "match_token": "apalutamide"
+    "match_token": "apalutamide",
+    "aliases": [
+      "Erleada (Apalutamide)"
+    ]
   },
   {
     "id": "aprepitant",
     "name": "Aprepitant",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/aprepitant",
-    "match_token": "aprepitant"
+    "match_token": "aprepitant",
+    "aliases": [
+      "Emend (Aprepitant)"
+    ]
   },
   {
     "id": "darbepoetinalfa",
     "name": "Aranesp (Darbepoetin Alfa)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/darbepoetinalfa",
-    "match_token": "aranesp"
+    "match_token": "aranesp",
+    "aliases": [
+      "Darbepoetin Alfa"
+    ]
   },
   {
     "id": "pamidronatedisodium",
     "name": "Aredia (Pamidronate Disodium)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pamidronatedisodium",
-    "match_token": "aredia"
+    "match_token": "aredia",
+    "aliases": [
+      "Pamidronate Disodium"
+    ]
   },
   {
     "id": "exemestane",
     "name": "Aromasin (Exemestane)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/exemestane",
-    "match_token": "aromasin"
+    "match_token": "aromasin",
+    "aliases": [
+      "Exemestane"
+    ]
   },
   {
     "id": "nelarabine",
     "name": "Arranon (Nelarabine)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/nelarabine",
-    "match_token": "arranon"
+    "match_token": "arranon",
+    "aliases": [
+      "Nelarabine"
+    ]
   },
   {
     "id": "arsenictrioxide",
     "name": "Arsenic Trioxide",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/arsenictrioxide",
-    "match_token": "arsenic"
+    "match_token": "arsenic",
+    "aliases": [
+      "Trisenox (Arsenic Trioxide)"
+    ]
   },
   {
     "id": "ofatumumab",
     "name": "Arzerra (Ofatumumab)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ofatumumab",
-    "match_token": "arzerra"
+    "match_token": "arzerra",
+    "aliases": [
+      "Ofatumumab"
+    ]
   },
   {
     "id": "asciminib-hydrochloride",
     "name": "Asciminib\u00a0Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/asciminib-hydrochloride",
-    "match_token": "asciminib"
+    "match_token": "asciminib",
+    "aliases": [
+      "Scemblix (Asciminib Hydrochloride)"
+    ]
   },
   {
     "id": "asparaginase-erwinia-chrysanthemi",
     "name": "Asparaginase Erwinia Chrysanthemi",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/asparaginase-erwinia-chrysanthemi",
-    "match_token": "asparaginase"
+    "match_token": "asparaginase",
+    "aliases": [
+      "Erwinaze (Asparaginase Erwinia chrysanthemi)"
+    ]
   },
   {
     "id": "asparaginase-erwinia-chrysanthemi-recombinant",
     "name": "Asparaginase Erwinia Chrysanthemi\u00a0(Recombinant)-rywn",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/asparaginase-erwinia-chrysanthemi-recombinant",
-    "match_token": "asparaginase"
+    "match_token": "asparaginase",
+    "aliases": [
+      "Rylaze (Asparaginase Erwinia Chrysanthemi [Recombinant]-rywn)"
+    ]
   },
   {
     "id": "calaspargasepegol-mknl",
     "name": "Asparlas (Calaspargase Pegol-mknl)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/calaspargasepegol-mknl",
-    "match_token": "asparlas"
+    "match_token": "asparlas",
+    "aliases": [
+      "Calaspargase Pegol-mknl"
+    ]
   },
   {
     "id": "atezolizumab",
     "name": "Atezolizumab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/atezolizumab",
-    "match_token": "atezolizumab"
+    "match_token": "atezolizumab",
+    "aliases": [
+      "Tecentriq (Atezolizumab)"
+    ]
   },
   {
     "id": "atezolizumab-and-hyaluronidase-tqjs",
     "name": "Atezolizumab and Hyaluronidase-tqjs",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/atezolizumab-and-hyaluronidase-tqjs",
-    "match_token": "atezolizumab"
+    "match_token": "atezolizumab",
+    "aliases": [
+      "Tecentriq Hybreza (Atezolizumab and Hyaluronidase-tqjs)"
+    ]
   },
   {
     "id": "obecabtagene-autoleucel",
     "name": "Aucatzyl (Obecabtagene Autoleucel)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/obecabtagene-autoleucel",
-    "match_token": "aucatzyl"
+    "match_token": "aucatzyl",
+    "aliases": [
+      "Obecabtagene Autoleucel"
+    ]
   },
   {
     "id": "repotrectinib",
     "name": "Augtyro (Repotrectinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/repotrectinib",
-    "match_token": "augtyro"
+    "match_token": "augtyro",
+    "aliases": [
+      "Repotrectinib"
+    ]
   },
   {
     "id": "avapritinib",
     "name": "Avapritinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/avapritinib",
-    "match_token": "avapritinib"
+    "match_token": "avapritinib",
+    "aliases": [
+      "Ayvakit (Avapritinib)"
+    ]
   },
   {
     "id": "avelumab",
     "name": "Avelumab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/avelumab",
-    "match_token": "avelumab"
+    "match_token": "avelumab",
+    "aliases": [
+      "Bavencio (Avelumab)"
+    ]
   },
   {
     "id": "axicabtageneciloleucel",
     "name": "Axicabtagene Ciloleucel",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/axicabtageneciloleucel",
-    "match_token": "axicabtagene"
+    "match_token": "axicabtagene",
+    "aliases": [
+      "Yescarta (Axicabtagene Ciloleucel)"
+    ]
   },
   {
     "id": "axitinib",
     "name": "Axitinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/axitinib",
-    "match_token": "axitinib"
+    "match_token": "axitinib",
+    "aliases": [
+      "Inlyta (Axitinib)"
+    ]
   },
   {
     "id": "azacitidine",
     "name": "Azacitidine",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/azacitidine",
-    "match_token": "azacitidine"
+    "match_token": "azacitidine",
+    "aliases": [
+      "Onureg (Azacitidine)",
+      "Vidaza (Azacitidine)"
+    ]
   },
   {
     "id": "iobenguanei131",
     "name": "Azedra (Iobenguane I 131)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/iobenguanei131",
-    "match_token": "azedra"
+    "match_token": "azedra",
+    "aliases": [
+      "Iobenguane I 131"
+    ]
   },
   {
     "id": "erdafitinib",
     "name": "Balversa (Erdafitinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/erdafitinib",
-    "match_token": "balversa"
+    "match_token": "balversa",
+    "aliases": [
+      "Erdafitinib"
+    ]
   },
   {
     "id": "beacopp",
@@ -387,25 +571,38 @@
     "id": "belantamab-mafodotin-blmf",
     "name": "Belantamab Mafodotin-blmf",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/belantamab-mafodotin-blmf",
-    "match_token": "belantamab"
+    "match_token": "belantamab",
+    "aliases": [
+      "Blenrep (Belantamab Mafodotin-blmf)"
+    ]
   },
   {
     "id": "belinostat",
     "name": "Beleodaq (Belinostat)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/belinostat",
-    "match_token": "beleodaq"
+    "match_token": "beleodaq",
+    "aliases": [
+      "Belinostat"
+    ]
   },
   {
     "id": "belzutifan",
     "name": "Belzutifan",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/belzutifan",
-    "match_token": "belzutifan"
+    "match_token": "belzutifan",
+    "aliases": [
+      "Welireg (Belzutifan)"
+    ]
   },
   {
     "id": "bendamustinehydrochloride",
     "name": "Bendamustine Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/bendamustinehydrochloride",
-    "match_token": "bendamustine"
+    "match_token": "bendamustine",
+    "aliases": [
+      "Bendeka (Bendamustine Hydrochloride)",
+      "Treanda (Bendamustine Hydrochloride)"
+    ]
   },
   {
     "id": "bep",
@@ -417,49 +614,73 @@
     "id": "sonrotoclax",
     "name": "Beqalzi (Sonrotoclax)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/sonrotoclax",
-    "match_token": "beqalzi"
+    "match_token": "beqalzi",
+    "aliases": [
+      "Sonrotoclax"
+    ]
   },
   {
     "id": "inotuzumabozogamicin",
     "name": "Besponsa (Inotuzumab Ozogamicin)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/inotuzumabozogamicin",
-    "match_token": "besponsa"
+    "match_token": "besponsa",
+    "aliases": [
+      "Inotuzumab Ozogamicin"
+    ]
   },
   {
     "id": "ropeginterferon-alfa-2b-njft",
     "name": "Besremi (Ropeginterferon Alfa-2b-njft)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ropeginterferon-alfa-2b-njft",
-    "match_token": "besremi"
+    "match_token": "besremi",
+    "aliases": [
+      "Ropeginterferon Alfa-2b-njft"
+    ]
   },
   {
     "id": "bexarotene",
     "name": "Bexarotene",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/bexarotene",
-    "match_token": "bexarotene"
+    "match_token": "bexarotene",
+    "aliases": [
+      "Targretin (Bexarotene)"
+    ]
   },
   {
     "id": "bicalutamide",
     "name": "Bicalutamide",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/bicalutamide",
-    "match_token": "bicalutamide"
+    "match_token": "bicalutamide",
+    "aliases": [
+      "Casodex (Bicalutamide)"
+    ]
   },
   {
     "id": "carmustine",
     "name": "BiCNU (Carmustine)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/carmustine",
-    "match_token": "bicnu"
+    "match_token": "bicnu",
+    "aliases": [
+      "Carmustine"
+    ]
   },
   {
     "id": "binimetinib",
     "name": "Binimetinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/binimetinib",
-    "match_token": "binimetinib"
+    "match_token": "binimetinib",
+    "aliases": [
+      "Mektovi (Binimetinib)"
+    ]
   },
   {
     "id": "zenocutuzumab-zbco",
     "name": "Bizengri (Zenocutuzumab-zbco)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/zenocutuzumab-zbco",
-    "match_token": "bizengri"
+    "match_token": "bizengri",
+    "aliases": [
+      "Zenocutuzumab-zbco"
+    ]
   },
   {
     "id": "bleomycin",
@@ -471,43 +692,64 @@
     "id": "blinatumomab",
     "name": "Blinatumomab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/blinatumomab",
-    "match_token": "blinatumomab"
+    "match_token": "blinatumomab",
+    "aliases": [
+      "Blincyto (Blinatumomab)"
+    ]
   },
   {
     "id": "bortezomib",
     "name": "Bortezomib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/bortezomib",
-    "match_token": "bortezomib"
+    "match_token": "bortezomib",
+    "aliases": [
+      "Velcade (Bortezomib)"
+    ]
   },
   {
     "id": "bosutinib",
     "name": "Bosulif (Bosutinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/bosutinib",
-    "match_token": "bosulif"
+    "match_token": "bosulif",
+    "aliases": [
+      "Bosutinib"
+    ]
   },
   {
     "id": "encorafenib",
     "name": "Braftovi (Encorafenib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/encorafenib",
-    "match_token": "braftovi"
+    "match_token": "braftovi",
+    "aliases": [
+      "Encorafenib"
+    ]
   },
   {
     "id": "brexucabtageneautoleucel",
     "name": "Brexucabtagene Autoleucel",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/brexucabtageneautoleucel",
-    "match_token": "brexucabtagene"
+    "match_token": "brexucabtagene",
+    "aliases": [
+      "Tecartus (Brexucabtagene Autoleucel)"
+    ]
   },
   {
     "id": "lisocabtagenemaraleucel",
     "name": "Breyanzi (Lisocabtagene Maraleucel)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/lisocabtagenemaraleucel",
-    "match_token": "breyanzi"
+    "match_token": "breyanzi",
+    "aliases": [
+      "Lisocabtagene Maraleucel"
+    ]
   },
   {
     "id": "zanubrutinib",
     "name": "Brukinsa (Zanubrutinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/zanubrutinib",
-    "match_token": "brukinsa"
+    "match_token": "brukinsa",
+    "aliases": [
+      "Zanubrutinib"
+    ]
   },
   {
     "id": "bumel",
@@ -519,25 +761,39 @@
     "id": "busulfan",
     "name": "Busulfan",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/busulfan",
-    "match_token": "busulfan"
+    "match_token": "busulfan",
+    "aliases": [
+      "Busulfex (Busulfan)",
+      "Myleran (Busulfan)"
+    ]
   },
   {
     "id": "cabazitaxel",
     "name": "Cabazitaxel",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/cabazitaxel",
-    "match_token": "cabazitaxel"
+    "match_token": "cabazitaxel",
+    "aliases": [
+      "Jevtana (Cabazitaxel)"
+    ]
   },
   {
     "id": "caplacizumab-yhdp",
     "name": "Cablivi (Caplacizumab-yhdp)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/caplacizumab-yhdp",
-    "match_token": "cablivi"
+    "match_token": "cablivi",
+    "aliases": [
+      "Caplacizumab-yhdp"
+    ]
   },
   {
     "id": "cabozantinib-s-malate",
     "name": "Cabometyx (Cabozantinib-S-Malate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/cabozantinib-s-malate",
-    "match_token": "cabometyx"
+    "match_token": "cabometyx",
+    "aliases": [
+      "Cabozantinib-S-Malate",
+      "Cometriq (Cabozantinib-S-Malate)"
+    ]
   },
   {
     "id": "caf",
@@ -549,37 +805,55 @@
     "id": "leuprolide-mesylate",
     "name": "Camcevi (Leuprolide Mesylate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/leuprolide-mesylate",
-    "match_token": "camcevi"
+    "match_token": "camcevi",
+    "aliases": [
+      "Leuprolide Mesylate"
+    ]
   },
   {
     "id": "camizestrant",
     "name": "Camizestrant",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/camizestrant",
-    "match_token": "camizestrant"
+    "match_token": "camizestrant",
+    "aliases": [
+      "Etcamah (Camizestrant)"
+    ]
   },
   {
     "id": "irinotecanhydrochloride",
     "name": "Camptosar (Irinotecan Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/irinotecanhydrochloride",
-    "match_token": "camptosar"
+    "match_token": "camptosar",
+    "aliases": [
+      "Irinotecan Hydrochloride"
+    ]
   },
   {
     "id": "capecitabine",
     "name": "Capecitabine",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/capecitabine",
-    "match_token": "capecitabine"
+    "match_token": "capecitabine",
+    "aliases": [
+      "Xeloda (Capecitabine)"
+    ]
   },
   {
     "id": "capivasertib",
     "name": "Capivasertib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/capivasertib",
-    "match_token": "capivasertib"
+    "match_token": "capivasertib",
+    "aliases": [
+      "Truqap (Capivasertib)"
+    ]
   },
   {
     "id": "capmatinibhydrochloride",
     "name": "Capmatinib\u00a0Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/capmatinibhydrochloride",
-    "match_token": "capmatinib"
+    "match_token": "capmatinib",
+    "aliases": [
+      "Tabrecta (Capmatinib Hydrochloride)"
+    ]
   },
   {
     "id": "capox",
@@ -591,13 +865,23 @@
     "id": "fluorouracil-topical",
     "name": "Carac (Fluorouracil Topical)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/fluorouracil-topical",
-    "match_token": "carac"
+    "match_token": "carac",
+    "aliases": [
+      "Efudex (Fluorouracil Topical)",
+      "5-FU (Fluorouracil Topical)",
+      "Fluoroplex (Fluorouracil Topical)",
+      "Fluorouracil Topical",
+      "Tolak (Fluorouracil Topical)"
+    ]
   },
   {
     "id": "carboplatin",
     "name": "Carboplatin",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/carboplatin",
-    "match_token": "carboplatin"
+    "match_token": "carboplatin",
+    "aliases": [
+      "Paraplatin (Carboplatin)"
+    ]
   },
   {
     "id": "carboplatin-taxol",
@@ -609,19 +893,28 @@
     "id": "carfilzomib",
     "name": "Carfilzomib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/carfilzomib",
-    "match_token": "carfilzomib"
+    "match_token": "carfilzomib",
+    "aliases": [
+      "Kyprolis (Carfilzomib)"
+    ]
   },
   {
     "id": "carmustineimplant",
     "name": "Carmustine Implant",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/carmustineimplant",
-    "match_token": "carmustine"
+    "match_token": "carmustine",
+    "aliases": [
+      "Gliadel Wafer (Carmustine Implant)"
+    ]
   },
   {
     "id": "ciltacabtagene-autoleucel",
     "name": "Carvykti (Ciltacabtagene Autoleucel)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ciltacabtagene-autoleucel",
-    "match_token": "carvykti"
+    "match_token": "carvykti",
+    "aliases": [
+      "Ciltacabtagene Autoleucel"
+    ]
   },
   {
     "id": "cem",
@@ -633,25 +926,38 @@
     "id": "cemiplimab-rwlc",
     "name": "Cemiplimab-rwlc",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/cemiplimab-rwlc",
-    "match_token": "cemiplimab-rwlc"
+    "match_token": "cemiplimab-rwlc",
+    "aliases": [
+      "Libtayo (Cemiplimab-rwlc)"
+    ]
   },
   {
     "id": "ceritinib",
     "name": "Ceritinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ceritinib",
-    "match_token": "ceritinib"
+    "match_token": "ceritinib",
+    "aliases": [
+      "Zykadia (Ceritinib)"
+    ]
   },
   {
     "id": "recombinant-hpv-bivalent-vaccine",
     "name": "Cervarix (Recombinant HPV Bivalent Vaccine)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/recombinant-hpv-bivalent-vaccine",
-    "match_token": "cervarix"
+    "match_token": "cervarix",
+    "aliases": [
+      "HPV Bivalent Vaccine, Recombinant",
+      "Recombinant Human Papillomavirus (HPV) Bivalent Vaccine"
+    ]
   },
   {
     "id": "cetuximab",
     "name": "Cetuximab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/cetuximab",
-    "match_token": "cetuximab"
+    "match_token": "cetuximab",
+    "aliases": [
+      "Erbitux (Cetuximab)"
+    ]
   },
   {
     "id": "cev",
@@ -663,7 +969,10 @@
     "id": "chlorambucil",
     "name": "Chlorambucil",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/chlorambucil",
-    "match_token": "chlorambucil"
+    "match_token": "chlorambucil",
+    "aliases": [
+      "Leukeran (Chlorambucil)"
+    ]
   },
   {
     "id": "chlorambucil-prednisone",
@@ -693,7 +1002,10 @@
     "id": "clofarabine",
     "name": "Clofarabine",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/clofarabine",
-    "match_token": "clofarabine"
+    "match_token": "clofarabine",
+    "aliases": [
+      "Clolar (Clofarabine)"
+    ]
   },
   {
     "id": "cmf",
@@ -705,13 +1017,19 @@
     "id": "cobimetinib",
     "name": "Cobimetinib\u00a0Fumarate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/cobimetinib",
-    "match_token": "cobimetinib"
+    "match_token": "cobimetinib",
+    "aliases": [
+      "Cotellic (Cobimetinib Fumarate)"
+    ]
   },
   {
     "id": "glofitamab-gxbm",
     "name": "Columvi (Glofitamab-gxbm)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/glofitamab-gxbm",
-    "match_token": "columvi"
+    "match_token": "columvi",
+    "aliases": [
+      "Glofitamab-gxbm"
+    ]
   },
   {
     "id": "copdac",
@@ -723,7 +1041,10 @@
     "id": "duvelisib",
     "name": "Copiktra (Duvelisib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/duvelisib",
-    "match_token": "copiktra"
+    "match_token": "copiktra",
+    "aliases": [
+      "Duvelisib"
+    ]
   },
   {
     "id": "copp",
@@ -741,19 +1062,28 @@
     "id": "cosibelimab-ipdl",
     "name": "Cosibelimab-ipdl",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/cosibelimab-ipdl",
-    "match_token": "cosibelimab-ipdl"
+    "match_token": "cosibelimab-ipdl",
+    "aliases": [
+      "Unloxcyt (Cosibelimab-ipdl)"
+    ]
   },
   {
     "id": "dactinomycin",
     "name": "Cosmegen (Dactinomycin)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/dactinomycin",
-    "match_token": "cosmegen"
+    "match_token": "cosmegen",
+    "aliases": [
+      "Dactinomycin"
+    ]
   },
   {
     "id": "crizotinib",
     "name": "Crizotinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/crizotinib",
-    "match_token": "crizotinib"
+    "match_token": "crizotinib",
+    "aliases": [
+      "Xalkori (Crizotinib)"
+    ]
   },
   {
     "id": "cvp",
@@ -771,7 +1101,10 @@
     "id": "ramucirumab",
     "name": "Cyramza (Ramucirumab)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ramucirumab",
-    "match_token": "cyramza"
+    "match_token": "cyramza",
+    "aliases": [
+      "Ramucirumab"
+    ]
   },
   {
     "id": "cytarabine",
@@ -783,7 +1116,10 @@
     "id": "dabrafenib",
     "name": "Dabrafenib Mesylate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/dabrafenib",
-    "match_token": "dabrafenib"
+    "match_token": "dabrafenib",
+    "aliases": [
+      "Tafinlar (Dabrafenib Mesylate)"
+    ]
   },
   {
     "id": "dacarbazine",
@@ -795,55 +1131,82 @@
     "id": "decitabine",
     "name": "Dacogen (Decitabine)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/decitabine",
-    "match_token": "dacogen"
+    "match_token": "dacogen",
+    "aliases": [
+      "Decitabine"
+    ]
   },
   {
     "id": "dacomitinib",
     "name": "Dacomitinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/dacomitinib",
-    "match_token": "dacomitinib"
+    "match_token": "dacomitinib",
+    "aliases": [
+      "Vizimpro (Dacomitinib)"
+    ]
   },
   {
     "id": "naxitamab-gqgk",
     "name": "Danyelza (Naxitamab-gqgk)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/naxitamab-gqgk",
-    "match_token": "danyelza"
+    "match_token": "danyelza",
+    "aliases": [
+      "Naxitamab-gqgk"
+    ]
   },
   {
     "id": "daratumumab",
     "name": "Daratumumab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/daratumumab",
-    "match_token": "daratumumab"
+    "match_token": "daratumumab",
+    "aliases": [
+      "Darzalex (Daratumumab)"
+    ]
   },
   {
     "id": "daratumumabandhyaluronidase-fihj",
     "name": "Daratumumab and Hyaluronidase-fihj",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/daratumumabandhyaluronidase-fihj",
-    "match_token": "daratumumab"
+    "match_token": "daratumumab",
+    "aliases": [
+      "Darzalex Faspro (Daratumumab and Hyaluronidase-fihj)"
+    ]
   },
   {
     "id": "daraxonrasib",
     "name": "Daraxonrasib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/daraxonrasib",
-    "match_token": "daraxonrasib"
+    "match_token": "daraxonrasib",
+    "aliases": [
+      "Rasonque (Daraxonrasib)"
+    ]
   },
   {
     "id": "darolutamide",
     "name": "Darolutamide",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/darolutamide",
-    "match_token": "darolutamide"
+    "match_token": "darolutamide",
+    "aliases": [
+      "Nubeqa (Darolutamide)"
+    ]
   },
   {
     "id": "dasatinib",
     "name": "Dasatinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/dasatinib",
-    "match_token": "dasatinib"
+    "match_token": "dasatinib",
+    "aliases": [
+      "Sprycel (Dasatinib)"
+    ]
   },
   {
     "id": "datopotamab-deruxtecan-dlnk",
     "name": "Datopotamab Deruxtecan-dlnk",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/datopotamab-deruxtecan-dlnk",
-    "match_token": "datopotamab"
+    "match_token": "datopotamab",
+    "aliases": [
+      "Datroway (Datopotamab Deruxtecan-dlnk)"
+    ]
   },
   {
     "id": "daunorubicinhydrochloride",
@@ -855,43 +1218,65 @@
     "id": "daunorubicinhydrochlorideandcytarabineliposome",
     "name": "Daunorubicin Hydrochloride and Cytarabine Liposome",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/daunorubicinhydrochlorideandcytarabineliposome",
-    "match_token": "daunorubicin"
+    "match_token": "daunorubicin",
+    "aliases": [
+      "Vyxeos (Daunorubicin Hydrochloride and Cytarabine Liposome)"
+    ]
   },
   {
     "id": "glasdegibmaleate",
     "name": "Daurismo (Glasdegib Maleate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/glasdegibmaleate",
-    "match_token": "daurismo"
+    "match_token": "daurismo",
+    "aliases": [
+      "Glasdegib Maleate"
+    ]
   },
   {
     "id": "decitabineandcedazuridine",
     "name": "Decitabine and Cedazuridine",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/decitabineandcedazuridine",
-    "match_token": "decitabine"
+    "match_token": "decitabine",
+    "aliases": [
+      "Inqovi (Decitabine and Cedazuridine)"
+    ]
   },
   {
     "id": "defibrotide-sodium",
     "name": "Defibrotide Sodium",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/defibrotide-sodium",
-    "match_token": "defibrotide"
+    "match_token": "defibrotide",
+    "aliases": [
+      "Defitelio (Defibrotide Sodium)"
+    ]
   },
   {
     "id": "degarelix",
     "name": "Degarelix",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/degarelix",
-    "match_token": "degarelix"
+    "match_token": "degarelix",
+    "aliases": [
+      "Firmagon (Degarelix)"
+    ]
   },
   {
     "id": "denileukindiftitox-cxdl",
     "name": "Denileukin Diftitox-cxdl",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/denileukindiftitox-cxdl",
-    "match_token": "denileukin"
+    "match_token": "denileukin",
+    "aliases": [
+      "Lymphir (Denileukin Diftitox-cxdl)"
+    ]
   },
   {
     "id": "denosumab",
     "name": "Denosumab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/denosumab",
-    "match_token": "denosumab"
+    "match_token": "denosumab",
+    "aliases": [
+      "Prolia (Denosumab)",
+      "Xgeva (Denosumab)"
+    ]
   },
   {
     "id": "dexamethasone",
@@ -903,163 +1288,246 @@
     "id": "dexrazoxanehydrochloride",
     "name": "Dexrazoxane Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/dexrazoxanehydrochloride",
-    "match_token": "dexrazoxane"
+    "match_token": "dexrazoxane",
+    "aliases": [
+      "Totect (Dexrazoxane Hydrochloride)",
+      "Zinecard (Dexrazoxane Hydrochloride)"
+    ]
   },
   {
     "id": "dinutuximab",
     "name": "Dinutuximab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/dinutuximab",
-    "match_token": "dinutuximab"
+    "match_token": "dinutuximab",
+    "aliases": [
+      "Unituxin (Dinutuximab)"
+    ]
   },
   {
     "id": "docetaxel",
     "name": "Docetaxel",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/docetaxel",
-    "match_token": "docetaxel"
+    "match_token": "docetaxel",
+    "aliases": [
+      "Taxotere (Docetaxel)"
+    ]
   },
   {
     "id": "dordaviprone-hydrochloride",
     "name": "Dordaviprone Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/dordaviprone-hydrochloride",
-    "match_token": "dordaviprone"
+    "match_token": "dordaviprone",
+    "aliases": [
+      "Modeyso (Dordaviprone Hydrochloride)"
+    ]
   },
   {
     "id": "dostarlimab-gxly",
     "name": "Dostarlimab-gxly",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/dostarlimab-gxly",
-    "match_token": "dostarlimab-gxly"
+    "match_token": "dostarlimab-gxly",
+    "aliases": [
+      "Jemperli (Dostarlimab-gxly)"
+    ]
   },
   {
     "id": "doxorubicin-hydrochloride-liposome",
     "name": "Doxil (Doxorubicin Hydrochloride Liposome)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/doxorubicin-hydrochloride-liposome",
-    "match_token": "doxil"
+    "match_token": "doxil",
+    "aliases": [
+      "Doxorubicin Hydrochloride Liposome"
+    ]
   },
   {
     "id": "durvalumab",
     "name": "Durvalumab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/durvalumab",
-    "match_token": "durvalumab"
+    "match_token": "durvalumab",
+    "aliases": [
+      "Imfinzi (Durvalumab)"
+    ]
   },
   {
     "id": "eflornithine-hydrochloride",
     "name": "Eflornithine Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/eflornithine-hydrochloride",
-    "match_token": "eflornithine"
+    "match_token": "eflornithine",
+    "aliases": [
+      "Iwilfin (Eflornithine Hydrochloride)"
+    ]
   },
   {
     "id": "elacestrant-dihydrochloride",
     "name": "Elacestrant Dihydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/elacestrant-dihydrochloride",
-    "match_token": "elacestrant"
+    "match_token": "elacestrant",
+    "aliases": [
+      "Orserdu (Elacestrant Dihydrochloride)"
+    ]
   },
   {
     "id": "mirvetuximab-soravtansine-gynx",
     "name": "Elahere (Mirvetuximab Soravtansine-gynx)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/mirvetuximab-soravtansine-gynx",
-    "match_token": "elahere"
+    "match_token": "elahere",
+    "aliases": [
+      "Mirvetuximab Soravtansine-gynx"
+    ]
   },
   {
     "id": "leuprolideacetate",
     "name": "Eligard (Leuprolide Acetate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/leuprolideacetate",
-    "match_token": "eligard"
+    "match_token": "eligard",
+    "aliases": [
+      "Leuprolide Acetate",
+      "Lupron Depot (Leuprolide Acetate)"
+    ]
   },
   {
     "id": "rasburicase",
     "name": "Elitek (Rasburicase)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/rasburicase",
-    "match_token": "elitek"
+    "match_token": "elitek",
+    "aliases": [
+      "Rasburicase"
+    ]
   },
   {
     "id": "epirubicinhydrochloride",
     "name": "Ellence (Epirubicin Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/epirubicinhydrochloride",
-    "match_token": "ellence"
+    "match_token": "ellence",
+    "aliases": [
+      "Epirubicin Hydrochloride"
+    ]
   },
   {
     "id": "elotuzumab",
     "name": "Elotuzumab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/elotuzumab",
-    "match_token": "elotuzumab"
+    "match_token": "elotuzumab",
+    "aliases": [
+      "Empliciti (Elotuzumab)"
+    ]
   },
   {
     "id": "oxaliplatin",
     "name": "Eloxatin (Oxaliplatin)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/oxaliplatin",
-    "match_token": "eloxatin"
+    "match_token": "eloxatin",
+    "aliases": [
+      "Oxaliplatin"
+    ]
   },
   {
     "id": "elranatamab-bcmm",
     "name": "Elranatamab-bcmm",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/elranatamab-bcmm",
-    "match_token": "elranatamab-bcmm"
+    "match_token": "elranatamab-bcmm",
+    "aliases": [
+      "Elrexfio (Elranatamab-bcmm)"
+    ]
   },
   {
     "id": "eltrombopagolamine",
     "name": "Eltrombopag Olamine",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/eltrombopagolamine",
-    "match_token": "eltrombopag"
+    "match_token": "eltrombopag",
+    "aliases": [
+      "Promacta (Eltrombopag Olamine)"
+    ]
   },
   {
     "id": "tagraxofusp-erzs",
     "name": "Elzonris (Tagraxofusp-erzs)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tagraxofusp-erzs",
-    "match_token": "elzonris"
+    "match_token": "elzonris",
+    "aliases": [
+      "Tagraxofusp-erzs"
+    ]
   },
   {
     "id": "emapalumab-lzsg",
     "name": "Emapalumab-lzsg",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/emapalumab-lzsg",
-    "match_token": "emapalumab-lzsg"
+    "match_token": "emapalumab-lzsg",
+    "aliases": [
+      "Gamifant (Emapalumab-lzsg)"
+    ]
   },
   {
     "id": "telisotuzumab-vedotin-tllv",
     "name": "Emrelis (Telisotuzumab Vedotin-tllv)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/telisotuzumab-vedotin-tllv",
-    "match_token": "emrelis"
+    "match_token": "emrelis",
+    "aliases": [
+      "Telisotuzumab Vedotin-tllv"
+    ]
   },
   {
     "id": "enasidenibmesylate",
     "name": "Enasidenib Mesylate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/enasidenibmesylate",
-    "match_token": "enasidenib"
+    "match_token": "enasidenib",
+    "aliases": [
+      "Idhifa (Enasidenib Mesylate)"
+    ]
   },
   {
     "id": "enfortumabvedotin-ejfv",
     "name": "Enfortumab Vedotin-ejfv",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/enfortumabvedotin-ejfv",
-    "match_token": "enfortumab"
+    "match_token": "enfortumab",
+    "aliases": [
+      "Padcev (Enfortumab Vedotin-ejfv)"
+    ]
   },
   {
     "id": "famtrastuzumabderuxtecan-nxki",
     "name": "Enhertu (Fam-Trastuzumab Deruxtecan-nxki)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/famtrastuzumabderuxtecan-nxki",
-    "match_token": "enhertu"
+    "match_token": "enhertu",
+    "aliases": [
+      "Fam-Trastuzumab Deruxtecan-nxki"
+    ]
   },
   {
     "id": "ensartinib-hydrochloride",
     "name": "Ensacove (Ensartinib Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ensartinib-hydrochloride",
-    "match_token": "ensacove"
+    "match_token": "ensacove",
+    "aliases": [
+      "Ensartinib Hydrochloride"
+    ]
   },
   {
     "id": "entrectinib",
     "name": "Entrectinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/entrectinib",
-    "match_token": "entrectinib"
+    "match_token": "entrectinib",
+    "aliases": [
+      "Rozlytrek (Entrectinib)"
+    ]
   },
   {
     "id": "enzalutamide",
     "name": "Enzalutamide",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/enzalutamide",
-    "match_token": "enzalutamide"
+    "match_token": "enzalutamide",
+    "aliases": [
+      "Xtandi (Enzalutamide)"
+    ]
   },
   {
     "id": "epcoritamab-bysp",
     "name": "Epcoritamab-bysp",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/epcoritamab-bysp",
-    "match_token": "epcoritamab-bysp"
+    "match_token": "epcoritamab-bysp",
+    "aliases": [
+      "Epkinly (Epcoritamab-bysp)"
+    ]
   },
   {
     "id": "epoch",
@@ -1071,31 +1539,48 @@
     "id": "epoetinalfa",
     "name": "Epoetin Alfa",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/epoetinalfa",
-    "match_token": "epoetin"
+    "match_token": "epoetin",
+    "aliases": [
+      "Epogen (Epoetin Alfa)",
+      "Procrit (Epoetin Alfa)",
+      "Retacrit (Epoetin Alfa)"
+    ]
   },
   {
     "id": "eribulinmesylate",
     "name": "Eribulin Mesylate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/eribulinmesylate",
-    "match_token": "eribulin"
+    "match_token": "eribulin",
+    "aliases": [
+      "Halaven (Eribulin Mesylate)"
+    ]
   },
   {
     "id": "vismodegib",
     "name": "Erivedge (Vismodegib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/vismodegib",
-    "match_token": "erivedge"
+    "match_token": "erivedge",
+    "aliases": [
+      "Vismodegib"
+    ]
   },
   {
     "id": "erlotinibhydrochloride",
     "name": "Erlotinib Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/erlotinibhydrochloride",
-    "match_token": "erlotinib"
+    "match_token": "erlotinib",
+    "aliases": [
+      "Tarceva (Erlotinib Hydrochloride)"
+    ]
   },
   {
     "id": "etoposidephosphate",
     "name": "Etopophos (Etoposide Phosphate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/etoposidephosphate",
-    "match_token": "etopophos"
+    "match_token": "etopophos",
+    "aliases": [
+      "Etoposide Phosphate"
+    ]
   },
   {
     "id": "etoposide",
@@ -1107,25 +1592,37 @@
     "id": "raloxifenehydrochloride",
     "name": "Evista (Raloxifene Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/raloxifenehydrochloride",
-    "match_token": "evista"
+    "match_token": "evista",
+    "aliases": [
+      "Raloxifene Hydrochloride"
+    ]
   },
   {
     "id": "fluorouracil",
     "name": "5-FU (Fluorouracil Injection)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/fluorouracil",
-    "match_token": "5-fu"
+    "match_token": "5-fu",
+    "aliases": [
+      "Fluorouracil Injection"
+    ]
   },
   {
     "id": "toremifene",
     "name": "Fareston (Toremifene)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/toremifene",
-    "match_token": "fareston"
+    "match_token": "fareston",
+    "aliases": [
+      "Toremifene"
+    ]
   },
   {
     "id": "fulvestrant",
     "name": "Faslodex (Fulvestrant)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/fulvestrant",
-    "match_token": "faslodex"
+    "match_token": "faslodex",
+    "aliases": [
+      "Fulvestrant"
+    ]
   },
   {
     "id": "fec",
@@ -1137,19 +1634,31 @@
     "id": "fedratinibhydrochloride",
     "name": "Fedratinib Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/fedratinibhydrochloride",
-    "match_token": "fedratinib"
+    "match_token": "fedratinib",
+    "aliases": [
+      "Inrebic (Fedratinib Hydrochloride)"
+    ]
   },
   {
     "id": "letrozole",
     "name": "Femara (Letrozole)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/letrozole",
-    "match_token": "femara"
+    "match_token": "femara",
+    "aliases": [
+      "Letrozole"
+    ]
   },
   {
     "id": "filgrastim",
     "name": "Filgrastim",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/filgrastim",
-    "match_token": "filgrastim"
+    "match_token": "filgrastim",
+    "aliases": [
+      "Granix (Filgrastim)",
+      "Neupogen (Filgrastim)",
+      "Nivestym (Filgrastim)",
+      "Zarxio (Filgrastim)"
+    ]
   },
   {
     "id": "fludarabinephosphate",
@@ -1197,31 +1706,50 @@
     "id": "pralatrexate",
     "name": "Folotyn (Pralatrexate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pralatrexate",
-    "match_token": "folotyn"
+    "match_token": "folotyn",
+    "aliases": [
+      "Pralatrexate"
+    ]
   },
   {
     "id": "fostamatinibdisodium",
     "name": "Fostamatinib Disodium",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/fostamatinibdisodium",
-    "match_token": "fostamatinib"
+    "match_token": "fostamatinib",
+    "aliases": [
+      "Tavalisse (Fostamatinib Disodium)"
+    ]
   },
   {
     "id": "tivozanibhydrochloride",
     "name": "Fotivda (Tivozanib Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tivozanibhydrochloride",
-    "match_token": "fotivda"
+    "match_token": "fotivda",
+    "aliases": [
+      "Tivozanib Hydrochloride"
+    ]
   },
   {
     "id": "fruquintinib",
     "name": "Fruquintinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/fruquintinib",
-    "match_token": "fruquintinib"
+    "match_token": "fruquintinib",
+    "aliases": [
+      "Fruzaqla (Fruquintinib)"
+    ]
   },
   {
     "id": "pegfilgrastim",
     "name": "Fulphila (Pegfilgrastim)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pegfilgrastim",
-    "match_token": "fulphila"
+    "match_token": "fulphila",
+    "aliases": [
+      "Neulasta (Pegfilgrastim)",
+      "Nyvepria (Pegfilgrastim)",
+      "Pegfilgrastim",
+      "Undencyca (Pegfilgrastim)",
+      "Ziextenzo (Pegfilgrastim)"
+    ]
   },
   {
     "id": "fu-lv",
@@ -1233,61 +1761,95 @@
     "id": "futibatinib",
     "name": "Futibatinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/futibatinib",
-    "match_token": "futibatinib"
+    "match_token": "futibatinib",
+    "aliases": [
+      "Lytgobi (Futibatinib)"
+    ]
   },
   {
     "id": "sirolimus-protein-bound-particles",
     "name": "Fyarro (Sirolimus Protein-Bound Particles)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/sirolimus-protein-bound-particles",
-    "match_token": "fyarro"
+    "match_token": "fyarro",
+    "aliases": [
+      "Sirolimus Protein-Bound Particles"
+    ]
   },
   {
     "id": "recombinant-hpv-quadrivalent-vaccine",
     "name": "Gardasil (Recombinant HPV Quadrivalent Vaccine)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/recombinant-hpv-quadrivalent-vaccine",
-    "match_token": "gardasil"
+    "match_token": "gardasil",
+    "aliases": [
+      "HPV Quadrivalent Vaccine, Recombinant",
+      "Recombinant Human Papillomavirus (HPV) Quadrivalent Vaccine"
+    ]
   },
   {
     "id": "recombinant-hpv-nonavalent-vaccine",
     "name": "Gardasil 9 (Recombinant HPV Nonavalent Vaccine)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/recombinant-hpv-nonavalent-vaccine",
-    "match_token": "gardasil"
+    "match_token": "gardasil",
+    "aliases": [
+      "HPV Nonavalent Vaccine, Recombinant",
+      "Recombinant Human Papillomavirus (HPV) Nonavalent Vaccine"
+    ]
   },
   {
     "id": "pralsetinib",
     "name": "Gavreto (Pralsetinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pralsetinib",
-    "match_token": "gavreto"
+    "match_token": "gavreto",
+    "aliases": [
+      "Pralsetinib"
+    ]
   },
   {
     "id": "obinutuzumab",
     "name": "Gazyva (Obinutuzumab)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/obinutuzumab",
-    "match_token": "gazyva"
+    "match_token": "gazyva",
+    "aliases": [
+      "Obinutuzumab"
+    ]
   },
   {
     "id": "gedatolisib",
     "name": "Gedatolisib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/gedatolisib",
-    "match_token": "gedatolisib"
+    "match_token": "gedatolisib",
+    "aliases": [
+      "Revtorpyk (Gedatolisib)"
+    ]
   },
   {
     "id": "gefitinib",
     "name": "Gefitinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/gefitinib",
-    "match_token": "gefitinib"
+    "match_token": "gefitinib",
+    "aliases": [
+      "Iressa (Gefitinib)"
+    ]
   },
   {
     "id": "gemcitabinehydrochloride",
     "name": "Gemcitabine Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/gemcitabinehydrochloride",
-    "match_token": "gemcitabine"
+    "match_token": "gemcitabine",
+    "aliases": [
+      "Gemzar (Gemcitabine Hydrochloride)",
+      "Infugem",
+      "(Gemcitabine Hydrochloride)"
+    ]
   },
   {
     "id": "gemcitabine-intravesical-system",
     "name": "Gemcitabine Intravesical System",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/gemcitabine-intravesical-system",
-    "match_token": "gemcitabine"
+    "match_token": "gemcitabine",
+    "aliases": [
+      "Inlexzo (Gemcitabine Intravesical System)"
+    ]
   },
   {
     "id": "gemcitabine-cisplatin",
@@ -1305,43 +1867,66 @@
     "id": "gemtuzumabozogamicin",
     "name": "Gemtuzumab Ozogamicin",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/gemtuzumabozogamicin",
-    "match_token": "gemtuzumab"
+    "match_token": "gemtuzumab",
+    "aliases": [
+      "Mylotarg (Gemtuzumab Ozogamicin)"
+    ]
   },
   {
     "id": "gilteritinibfumarate",
     "name": "Gilteritinib Fumarate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/gilteritinibfumarate",
-    "match_token": "gilteritinib"
+    "match_token": "gilteritinib",
+    "aliases": [
+      "Xospata (Gilteritinib Fumarate)"
+    ]
   },
   {
     "id": "imatinibmesylate",
     "name": "Gleevec (Imatinib Mesylate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/imatinibmesylate",
-    "match_token": "gleevec"
+    "match_token": "gleevec",
+    "aliases": [
+      "Imatinib Mesylate",
+      "Imkeldi (Imatinib Mesylate)"
+    ]
   },
   {
     "id": "glucarpidase",
     "name": "Glucarpidase",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/glucarpidase",
-    "match_token": "glucarpidase"
+    "match_token": "glucarpidase",
+    "aliases": [
+      "Voraxaze (Glucarpidase)"
+    ]
   },
   {
     "id": "goserelinacetate",
     "name": "Goserelin Acetate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/goserelinacetate",
-    "match_token": "goserelin"
+    "match_token": "goserelin",
+    "aliases": [
+      "Zoladex (Goserelin Acetate)"
+    ]
   },
   {
     "id": "treosulfan",
     "name": "Grafapex (Treosulfan)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/treosulfan",
-    "match_token": "grafapex"
+    "match_token": "grafapex",
+    "aliases": [
+      "Treosulfan"
+    ]
   },
   {
     "id": "granisetron",
     "name": "Granisetron",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/granisetron",
-    "match_token": "granisetron"
+    "match_token": "granisetron",
+    "aliases": [
+      "Sancuso (Granisetron)",
+      "Sustol (Granisetron)"
+    ]
   },
   {
     "id": "granisetronhydrochloride",
@@ -1353,37 +1938,55 @@
     "id": "propranolol-hydrochloride",
     "name": "Hemangeol (Propranolol Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/propranolol-hydrochloride",
-    "match_token": "hemangeol"
+    "match_token": "hemangeol",
+    "aliases": [
+      "Propranolol Hydrochloride"
+    ]
   },
   {
     "id": "trastuzumabandhyaluronidase-oysk",
     "name": "Herceptin Hylecta (Trastuzumab and Hyaluronidase-oysk)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/trastuzumabandhyaluronidase-oysk",
-    "match_token": "herceptin"
+    "match_token": "herceptin",
+    "aliases": [
+      "Trastuzumab and Hyaluronidase-oysk"
+    ]
   },
   {
     "id": "trastuzumab",
     "name": "Herceptin (Trastuzumab)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/trastuzumab",
-    "match_token": "herceptin"
+    "match_token": "herceptin",
+    "aliases": [
+      "Trastuzumab"
+    ]
   },
   {
     "id": "zongertinib",
     "name": "Hernexeos (Zongertinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/zongertinib",
-    "match_token": "hernexeos"
+    "match_token": "hernexeos",
+    "aliases": [
+      "Zongertinib"
+    ]
   },
   {
     "id": "topotecanhydrochloride",
     "name": "Hycamtin (Topotecan Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/topotecanhydrochloride",
-    "match_token": "hycamtin"
+    "match_token": "hycamtin",
+    "aliases": [
+      "Topotecan Hydrochloride"
+    ]
   },
   {
     "id": "hydroxyurea",
     "name": "Hydrea (Hydroxyurea)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/hydroxyurea",
-    "match_token": "hydrea"
+    "match_token": "hydrea",
+    "aliases": [
+      "Hydroxyurea"
+    ]
   },
   {
     "id": "hyper-cvad",
@@ -1395,31 +1998,46 @@
     "id": "sevabertinib",
     "name": "Hyrnuo (Sevabertinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/sevabertinib",
-    "match_token": "hyrnuo"
+    "match_token": "hyrnuo",
+    "aliases": [
+      "Sevabertinib"
+    ]
   },
   {
     "id": "palbociclib",
     "name": "Ibrance (Palbociclib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/palbociclib",
-    "match_token": "ibrance"
+    "match_token": "ibrance",
+    "aliases": [
+      "Palbociclib"
+    ]
   },
   {
     "id": "ibritumomabtiuxetan",
     "name": "Ibritumomab Tiuxetan",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ibritumomabtiuxetan",
-    "match_token": "ibritumomab"
+    "match_token": "ibritumomab",
+    "aliases": [
+      "Zevalin (Ibritumomab Tiuxetan)"
+    ]
   },
   {
     "id": "ibrutinib",
     "name": "Ibrutinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ibrutinib",
-    "match_token": "ibrutinib"
+    "match_token": "ibrutinib",
+    "aliases": [
+      "Imbruvica (Ibrutinib)"
+    ]
   },
   {
     "id": "taletrectinib",
     "name": "Ibtrozi (Taletrectinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/taletrectinib",
-    "match_token": "ibtrozi"
+    "match_token": "ibtrozi",
+    "aliases": [
+      "Taletrectinib"
+    ]
   },
   {
     "id": "ice",
@@ -1431,121 +2049,182 @@
     "id": "ponatinibhydrochloride",
     "name": "Iclusig (Ponatinib Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ponatinibhydrochloride",
-    "match_token": "iclusig"
+    "match_token": "iclusig",
+    "aliases": [
+      "Ponatinib Hydrochloride"
+    ]
   },
   {
     "id": "idarubicinhydrochloride",
     "name": "Idarubicin Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/idarubicinhydrochloride",
-    "match_token": "idarubicin"
+    "match_token": "idarubicin",
+    "aliases": [
+      "Idamycin PFS\u00a0(Idarubicin Hydrochloride)"
+    ]
   },
   {
     "id": "idelalisib",
     "name": "Idelalisib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/idelalisib",
-    "match_token": "idelalisib"
+    "match_token": "idelalisib",
+    "aliases": [
+      "Zydelig (Idelalisib)"
+    ]
   },
   {
     "id": "ifosfamide",
     "name": "Ifex (Ifosfamide)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ifosfamide",
-    "match_token": "ifex"
+    "match_token": "ifex",
+    "aliases": [
+      "Ifosfamide"
+    ]
   },
   {
     "id": "tarlatamab-dlle",
     "name": "Imdelltra (Tarlatamab-dlle)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tarlatamab-dlle",
-    "match_token": "imdelltra"
+    "match_token": "imdelltra",
+    "aliases": [
+      "Tarlatamab-dlle"
+    ]
   },
   {
     "id": "imetelstat-sodium",
     "name": "Imetelstat Sodium",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/imetelstat-sodium",
-    "match_token": "imetelstat"
+    "match_token": "imetelstat",
+    "aliases": [
+      "Rytelo (Imetelstat Sodium)"
+    ]
   },
   {
     "id": "tremelimumab-actl",
     "name": "Imjudo (Tremelimumab-actl)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tremelimumab-actl",
-    "match_token": "imjudo"
+    "match_token": "imjudo",
+    "aliases": [
+      "Tremelimumab-actl"
+    ]
   },
   {
     "id": "imlunestrant",
     "name": "Imlunestrant",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/imlunestrant",
-    "match_token": "imlunestrant"
+    "match_token": "imlunestrant",
+    "aliases": [
+      "Inluriyo (Imlunestrant)"
+    ]
   },
   {
     "id": "talimogenelaherparepvec",
     "name": "Imlygic (Talimogene Laherparepvec)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/talimogenelaherparepvec",
-    "match_token": "imlygic"
+    "match_token": "imlygic",
+    "aliases": [
+      "Talimogene Laherparepvec"
+    ]
   },
   {
     "id": "inavolisib",
     "name": "Inavolisib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/inavolisib",
-    "match_token": "inavolisib"
+    "match_token": "inavolisib",
+    "aliases": [
+      "Itovebi (Inavolisib)"
+    ]
   },
   {
     "id": "recombinant-interferon-alfa-2b",
     "name": "Interferon Alfa-2b, Recombinant",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/recombinant-interferon-alfa-2b",
-    "match_token": "interferon"
+    "match_token": "interferon",
+    "aliases": [
+      "Intron A (Recombinant Interferon Alfa-2b)",
+      "Recombinant Interferon Alfa-2b"
+    ]
   },
   {
     "id": "ipilimumab",
     "name": "Ipilimumab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ipilimumab",
-    "match_token": "ipilimumab"
+    "match_token": "ipilimumab",
+    "aliases": [
+      "Yervoy (Ipilimumab)"
+    ]
   },
   {
     "id": "irinotecan-hydrochloride-liposome",
     "name": "Irinotecan Sucrosofate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/irinotecan-hydrochloride-liposome",
-    "match_token": "irinotecan"
+    "match_token": "irinotecan",
+    "aliases": [
+      "Onivyde (Irinotecan Sucrosofate)"
+    ]
   },
   {
     "id": "isatuximab-irfc",
     "name": "Isatuximab-irfc",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/isatuximab-irfc",
-    "match_token": "isatuximab-irfc"
+    "match_token": "isatuximab-irfc",
+    "aliases": [
+      "Sarclisa (Isatuximab-irfc)"
+    ]
   },
   {
     "id": "romidepsin",
     "name": "Istodax (Romidepsin)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/romidepsin",
-    "match_token": "istodax"
+    "match_token": "istodax",
+    "aliases": [
+      "Romidepsin"
+    ]
   },
   {
     "id": "ivosidenib",
     "name": "Ivosidenib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ivosidenib",
-    "match_token": "ivosidenib"
+    "match_token": "ivosidenib",
+    "aliases": [
+      "Tibsovo (Ivosidenib)"
+    ]
   },
   {
     "id": "ixabepilone",
     "name": "Ixabepilone",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ixabepilone",
-    "match_token": "ixabepilone"
+    "match_token": "ixabepilone",
+    "aliases": [
+      "Ixempra (Ixabepilone)"
+    ]
   },
   {
     "id": "ixazomibcitrate",
     "name": "Ixazomib Citrate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ixazomibcitrate",
-    "match_token": "ixazomib"
+    "match_token": "ixazomib",
+    "aliases": [
+      "Ninlaro (Ixazomib Citrate)"
+    ]
   },
   {
     "id": "ruxolitinibphosphate",
     "name": "Jakafi (Ruxolitinib Phosphate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ruxolitinibphosphate",
-    "match_token": "jakafi"
+    "match_token": "jakafi",
+    "aliases": [
+      "Ruxolitinib Phosphate"
+    ]
   },
   {
     "id": "pirtobrutinib",
     "name": "Jaypirca (Pirtobrutinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pirtobrutinib",
-    "match_token": "jaypirca"
+    "match_token": "jaypirca",
+    "aliases": [
+      "Pirtobrutinib"
+    ]
   },
   {
     "id": "jeb",
@@ -1557,103 +2236,154 @@
     "id": "mitomycin",
     "name": "Jelmyto (Mitomycin)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/mitomycin",
-    "match_token": "jelmyto"
+    "match_token": "jelmyto",
+    "aliases": [
+      "Mitomycin"
+    ]
   },
   {
     "id": "zidesmatinib",
     "name": "Jideytro (Zidesmatinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/zidesmatinib",
-    "match_token": "jideytro"
+    "match_token": "jideytro",
+    "aliases": [
+      "Zidesmatinib"
+    ]
   },
   {
     "id": "palifermin",
     "name": "Kepivance (Palifermin)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/palifermin",
-    "match_token": "kepivance"
+    "match_token": "kepivance",
+    "aliases": [
+      "Palifermin"
+    ]
   },
   {
     "id": "pembrolizumab",
     "name": "Keytruda (Pembrolizumab)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pembrolizumab",
-    "match_token": "keytruda"
+    "match_token": "keytruda",
+    "aliases": [
+      "Pembrolizumab"
+    ]
   },
   {
     "id": "pembrolizumab-and-berahyaluronidase-alfa-pmph",
     "name": "Keytruda QLEX (Pembrolizumab and Berahyaluronidase alfa-pmph )",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pembrolizumab-and-berahyaluronidase-alfa-pmph",
-    "match_token": "keytruda"
+    "match_token": "keytruda",
+    "aliases": [
+      "Pembrolizumab and Berahyaluronidase alfa-pmph"
+    ]
   },
   {
     "id": "tebentafusp-tebn",
     "name": "Kimmtrak (Tebentafusp-tebn)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tebentafusp-tebn",
-    "match_token": "kimmtrak"
+    "match_token": "kimmtrak",
+    "aliases": [
+      "Tebentafusp-tebn"
+    ]
   },
   {
     "id": "ribociclib",
     "name": "Kisqali (Ribociclib Succinate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ribociclib",
-    "match_token": "kisqali"
+    "match_token": "kisqali",
+    "aliases": [
+      "Ribociclib\u00a0Succinate"
+    ]
   },
   {
     "id": "ribociclib-succinate-and-letrozole",
     "name": "Kisqali Femara Co-Pack (Ribociclib Succinate and Letrozole)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ribociclib-succinate-and-letrozole",
-    "match_token": "kisqali"
+    "match_token": "kisqali",
+    "aliases": [
+      "Ribociclib Succinate and Letrozole"
+    ]
   },
   {
     "id": "ziftomenib",
     "name": "Komzifti (Ziftomenib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ziftomenib",
-    "match_token": "komzifti"
+    "match_token": "komzifti",
+    "aliases": [
+      "Ziftomenib"
+    ]
   },
   {
     "id": "selumetinibsulfate",
     "name": "Koselugo (Selumetinib Sulfate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/selumetinibsulfate",
-    "match_token": "koselugo"
+    "match_token": "koselugo",
+    "aliases": [
+      "Selumetinib Sulfate"
+    ]
   },
   {
     "id": "tisagenlecleucel",
     "name": "Kymriah (Tisagenlecleucel)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tisagenlecleucel",
-    "match_token": "kymriah"
+    "match_token": "kymriah",
+    "aliases": [
+      "Tisagenlecleucel"
+    ]
   },
   {
     "id": "lanreotideacetate",
     "name": "Lanreotide Acetate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/lanreotideacetate",
-    "match_token": "lanreotide"
+    "match_token": "lanreotide",
+    "aliases": [
+      "Somatuline Depot (Lanreotide Acetate)"
+    ]
   },
   {
     "id": "lapatinibditosylate",
     "name": "Lapatinib Ditosylate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/lapatinibditosylate",
-    "match_token": "lapatinib"
+    "match_token": "lapatinib",
+    "aliases": [
+      "Tykerb (Lapatinib Ditosylate)"
+    ]
   },
   {
     "id": "larotrectinibsulfate",
     "name": "Larotrectinib Sulfate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/larotrectinibsulfate",
-    "match_token": "larotrectinib"
+    "match_token": "larotrectinib",
+    "aliases": [
+      "Vitrakvi (Larotrectinib Sulfate)"
+    ]
   },
   {
     "id": "lazertinib-mesylate-hydrate",
     "name": "Lazcluze (Lazertinib Mesylate Hydrate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/lazertinib-mesylate-hydrate",
-    "match_token": "lazcluze"
+    "match_token": "lazcluze",
+    "aliases": [
+      "Lazertinib Mesylate Hydrate"
+    ]
   },
   {
     "id": "lenalidomide",
     "name": "Lenalidomide",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/lenalidomide",
-    "match_token": "lenalidomide"
+    "match_token": "lenalidomide",
+    "aliases": [
+      "Revlimid (Lenalidomide)"
+    ]
   },
   {
     "id": "lenvatinibmesylate",
     "name": "Lenvatinib Mesylate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/lenvatinibmesylate",
-    "match_token": "lenvatinib"
+    "match_token": "lenvatinib",
+    "aliases": [
+      "Lenvima (Lenvatinib Mesylate)"
+    ]
   },
   {
     "id": "leucovorincalcium",
@@ -1665,7 +2395,10 @@
     "id": "relacorilant",
     "name": "Lifyorli (Relacorilant)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/relacorilant",
-    "match_token": "lifyorli"
+    "match_token": "lifyorli",
+    "aliases": [
+      "Relacorilant"
+    ]
   },
   {
     "id": "lomustine",
@@ -1677,79 +2410,118 @@
     "id": "loncastuximabtesirine-lpyl",
     "name": "Loncastuximab Tesirine-lpyl",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/loncastuximabtesirine-lpyl",
-    "match_token": "loncastuximab"
+    "match_token": "loncastuximab",
+    "aliases": [
+      "Zynlonta (Loncastuximab Tesirine-lpyl)"
+    ]
   },
   {
     "id": "trifluridine-tipiracilhydrochloride",
     "name": "Lonsurf (Trifluridine and Tipiracil Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/trifluridine-tipiracilhydrochloride",
-    "match_token": "lonsurf"
+    "match_token": "lonsurf",
+    "aliases": [
+      "Trifluridine and Tipiracil Hydrochloride"
+    ]
   },
   {
     "id": "toripalimab-tpzi",
     "name": "Loqtorzi (Toripalimab-tpzi)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/toripalimab-tpzi",
-    "match_token": "loqtorzi"
+    "match_token": "loqtorzi",
+    "aliases": [
+      "Toripalimab-tpzi"
+    ]
   },
   {
     "id": "lorlatinib",
     "name": "Lorbrena (Lorlatinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/lorlatinib",
-    "match_token": "lorbrena"
+    "match_token": "lorbrena",
+    "aliases": [
+      "Lorlatinib"
+    ]
   },
   {
     "id": "sotorasib",
     "name": "Lumakras (Sotorasib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/sotorasib",
-    "match_token": "lumakras"
+    "match_token": "lumakras",
+    "aliases": [
+      "Sotorasib"
+    ]
   },
   {
     "id": "mosunetuzumab-axgb",
     "name": "Lunsumio (Mosunetuzumab-axgb)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/mosunetuzumab-axgb",
-    "match_token": "lunsumio"
+    "match_token": "lunsumio",
+    "aliases": [
+      "Mosunetuzumab-axgb"
+    ]
   },
   {
     "id": "lurbinectedin",
     "name": "Lurbinectedin",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/lurbinectedin",
-    "match_token": "lurbinectedin"
+    "match_token": "lurbinectedin",
+    "aliases": [
+      "Zepzelca (Lurbinectedin)"
+    ]
   },
   {
     "id": "luspatercept-aamt",
     "name": "Luspatercept-aamt",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/luspatercept-aamt",
-    "match_token": "luspatercept-aamt"
+    "match_token": "luspatercept-aamt",
+    "aliases": [
+      "Reblozyl ( Luspatercept-aamt)"
+    ]
   },
   {
     "id": "lutetiumlu177-dotatate",
     "name": "Lutathera (Lutetium Lu 177-Dotatate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/lutetiumlu177-dotatate",
-    "match_token": "lutathera"
+    "match_token": "lutathera",
+    "aliases": [
+      "Lutetium (Lu 177-Dotatate)"
+    ]
   },
   {
     "id": "lutetium-lu-177-vipivotide-tetraxetan",
     "name": "Lutetium Lu 177 Vipivotide Tetraxetan",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/lutetium-lu-177-vipivotide-tetraxetan",
-    "match_token": "lutetium"
+    "match_token": "lutetium",
+    "aliases": [
+      "Pluvicto (Lutetium Lu 177 Vipivotide Tetraxetan)"
+    ]
   },
   {
     "id": "olaparib",
     "name": "Lynparza (Olaparib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/olaparib",
-    "match_token": "lynparza"
+    "match_token": "lynparza",
+    "aliases": [
+      "Olaparib"
+    ]
   },
   {
     "id": "margetuximab-cmkb",
     "name": "Margenza (Margetuximab-cmkb)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/margetuximab-cmkb",
-    "match_token": "margenza"
+    "match_token": "margenza",
+    "aliases": [
+      "Margetuximab-cmkb"
+    ]
   },
   {
     "id": "procarbazinehydrochloride",
     "name": "Matulane (Procarbazine Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/procarbazinehydrochloride",
-    "match_token": "matulane"
+    "match_token": "matulane",
+    "aliases": [
+      "Procarbazine Hydrochloride"
+    ]
   },
   {
     "id": "mechlorethaminehydrochloride",
@@ -1767,43 +2539,66 @@
     "id": "trametinib",
     "name": "Mekinist (Trametinib Dimethyl Sulfoxide)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/trametinib",
-    "match_token": "mekinist"
+    "match_token": "mekinist",
+    "aliases": [
+      "Trametinib\u00a0Dimethyl Sulfoxide"
+    ]
   },
   {
     "id": "mercaptopurine",
     "name": "Mercaptopurine",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/mercaptopurine",
-    "match_token": "mercaptopurine"
+    "match_token": "mercaptopurine",
+    "aliases": [
+      "Purinethol (Mercaptopurine)",
+      "Purixan (Mercaptopurine)"
+    ]
   },
   {
     "id": "mesna",
     "name": "Mesna",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/mesna",
-    "match_token": "mesna"
+    "match_token": "mesna",
+    "aliases": [
+      "Mesnex (Mesna)"
+    ]
   },
   {
     "id": "methotrexate-sodium",
     "name": "Methotrexate\u00a0Sodium",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/methotrexate-sodium",
-    "match_token": "methotrexate"
+    "match_token": "methotrexate",
+    "aliases": [
+      "Trexall (Methotrexate Sodium)",
+      "Xatmep (Methotrexate Sodium)"
+    ]
   },
   {
     "id": "methylnaltrexonebromide",
     "name": "Methylnaltrexone Bromide",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/methylnaltrexonebromide",
-    "match_token": "methylnaltrexone"
+    "match_token": "methylnaltrexone",
+    "aliases": [
+      "Relistor (Methylnaltrexone Bromide)"
+    ]
   },
   {
     "id": "midostaurin",
     "name": "Midostaurin",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/midostaurin",
-    "match_token": "midostaurin"
+    "match_token": "midostaurin",
+    "aliases": [
+      "Rydapt (Midostaurin)"
+    ]
   },
   {
     "id": "mitomycin-intravesical-solution",
     "name": "Mitomycin Intravesical Solution",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/mitomycin-intravesical-solution",
-    "match_token": "mitomycin"
+    "match_token": "mitomycin",
+    "aliases": [
+      "Zusduri (Mitomycin Intravesical Solution)"
+    ]
   },
   {
     "id": "mitoxantronehydrochloride",
@@ -1815,19 +2610,28 @@
     "id": "mogamulizumabkpkc",
     "name": "Mogamulizumab-kpkc",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/mogamulizumabkpkc",
-    "match_token": "mogamulizumab-kpkc"
+    "match_token": "mogamulizumab-kpkc",
+    "aliases": [
+      "Poteligeo (Mogamulizumab-kpkc)"
+    ]
   },
   {
     "id": "momelotinib-dihydrochloride-monohydrate",
     "name": "Momelotinib Dihydrochloride Monohydrate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/momelotinib-dihydrochloride-monohydrate",
-    "match_token": "momelotinib"
+    "match_token": "momelotinib",
+    "aliases": [
+      "Ojjaara (Momelotinib Dihydrochloride Monohydrate)"
+    ]
   },
   {
     "id": "tafasitamab-cxix",
     "name": "Monjuvi (Tafasitamab-cxix)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tafasitamab-cxix",
-    "match_token": "monjuvi"
+    "match_token": "monjuvi",
+    "aliases": [
+      "Tafasitamab-cxix"
+    ]
   },
   {
     "id": "mopp",
@@ -1839,7 +2643,10 @@
     "id": "plerixafor",
     "name": "Mozobil (Plerixafor)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/plerixafor",
-    "match_token": "mozobil"
+    "match_token": "mozobil",
+    "aliases": [
+      "Plerixafor"
+    ]
   },
   {
     "id": "mvac",
@@ -1851,73 +2658,109 @@
     "id": "necitumumab",
     "name": "Necitumumab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/necitumumab",
-    "match_token": "necitumumab"
+    "match_token": "necitumumab",
+    "aliases": [
+      "Portrazza (Necitumumab)"
+    ]
   },
   {
     "id": "neratinibmaleate",
     "name": "Neratinib Maleate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/neratinibmaleate",
-    "match_token": "neratinib"
+    "match_token": "neratinib",
+    "aliases": [
+      "Nerlynx (Neratinib Maleate)"
+    ]
   },
   {
     "id": "sorafenibtosylate",
     "name": "Nexavar (Sorafenib Tosylate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/sorafenibtosylate",
-    "match_token": "nexavar"
+    "match_token": "nexavar",
+    "aliases": [
+      "Sorafenib Tosylate"
+    ]
   },
   {
     "id": "nilutamide",
     "name": "Nilandron (Nilutamide)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/nilutamide",
-    "match_token": "nilandron"
+    "match_token": "nilandron",
+    "aliases": [
+      "Nilutamide"
+    ]
   },
   {
     "id": "nilotinib",
     "name": "Nilotinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/nilotinib",
-    "match_token": "nilotinib"
+    "match_token": "nilotinib",
+    "aliases": [
+      "Tasigna (Nilotinib)"
+    ]
   },
   {
     "id": "niraparibtosylatemonohydrate",
     "name": "Niraparib Tosylate Monohydrate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/niraparibtosylatemonohydrate",
-    "match_token": "niraparib"
+    "match_token": "niraparib",
+    "aliases": [
+      "Zejula (Niraparib Tosylate Monohydrate)"
+    ]
   },
   {
     "id": "nirogacestat",
     "name": "Nirogacestat Hydrobromide",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/nirogacestat",
-    "match_token": "nirogacestat"
+    "match_token": "nirogacestat",
+    "aliases": [
+      "Ogsiveo (Nirogacestat Hydrobromide)"
+    ]
   },
   {
     "id": "nivolumab",
     "name": "Nivolumab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/nivolumab",
-    "match_token": "nivolumab"
+    "match_token": "nivolumab",
+    "aliases": [
+      "Opdivo (Nivolumab)"
+    ]
   },
   {
     "id": "nivolumab-and-hyaluronidase-nvhy",
     "name": "Nivolumab and Hyaluronidase-nvhy",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/nivolumab-and-hyaluronidase-nvhy",
-    "match_token": "nivolumab"
+    "match_token": "nivolumab",
+    "aliases": [
+      "Opdivo Qvantig (Nivolumab and Hyaluronidase-nvhy)"
+    ]
   },
   {
     "id": "nivolumab-and-relatlimab-rmbw",
     "name": "Nivolumab and Relatlimab-rmbw",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/nivolumab-and-relatlimab-rmbw",
-    "match_token": "nivolumab"
+    "match_token": "nivolumab",
+    "aliases": [
+      "Opdualag (Nivolumab and Relatlimab-rmbw)"
+    ]
   },
   {
     "id": "romiplostim",
     "name": "Nplate (Romiplostim)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/romiplostim",
-    "match_token": "nplate"
+    "match_token": "nplate",
+    "aliases": [
+      "Romiplostim"
+    ]
   },
   {
     "id": "sonidegib",
     "name": "Odomzo (Sonidegib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/sonidegib",
-    "match_token": "odomzo"
+    "match_token": "odomzo",
+    "aliases": [
+      "Sonidegib"
+    ]
   },
   {
     "id": "oepa",
@@ -1935,31 +2778,46 @@
     "id": "tovorafenib",
     "name": "Ojemda (Tovorafenib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tovorafenib",
-    "match_token": "ojemda"
+    "match_token": "ojemda",
+    "aliases": [
+      "Tovorafenib"
+    ]
   },
   {
     "id": "olutasidenib",
     "name": "Olutasidenib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/olutasidenib",
-    "match_token": "olutasidenib"
+    "match_token": "olutasidenib",
+    "aliases": [
+      "Rezlidhia (Olutasidenib)"
+    ]
   },
   {
     "id": "omacetaxinemepesuccinate",
     "name": "Omacetaxine Mepesuccinate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/omacetaxinemepesuccinate",
-    "match_token": "omacetaxine"
+    "match_token": "omacetaxine",
+    "aliases": [
+      "Synribo (Omacetaxine Mepesuccinate)"
+    ]
   },
   {
     "id": "pegaspargase",
     "name": "Oncaspar (Pegaspargase)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pegaspargase",
-    "match_token": "oncaspar"
+    "match_token": "oncaspar",
+    "aliases": [
+      "Pegaspargase"
+    ]
   },
   {
     "id": "ondansetronhydrochloride",
     "name": "Ondansetron Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ondansetronhydrochloride",
-    "match_token": "ondansetron"
+    "match_token": "ondansetron",
+    "aliases": [
+      "Zofran (Ondansetron Hydrochloride)"
+    ]
   },
   {
     "id": "oppa",
@@ -1971,13 +2829,19 @@
     "id": "relugolix",
     "name": "Orgovyx (Relugolix)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/relugolix",
-    "match_token": "orgovyx"
+    "match_token": "orgovyx",
+    "aliases": [
+      "Relugolix"
+    ]
   },
   {
     "id": "osimertinib",
     "name": "Osimertinib Mesylate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/osimertinib",
-    "match_token": "osimertinib"
+    "match_token": "osimertinib",
+    "aliases": [
+      "Tagrisso (Osimertinib Mesylate)"
+    ]
   },
   {
     "id": "paclitaxel",
@@ -1989,7 +2853,10 @@
     "id": "pacritinib-citrate",
     "name": "Pacritinib Citrate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pacritinib-citrate",
-    "match_token": "pacritinib"
+    "match_token": "pacritinib",
+    "aliases": [
+      "Vonjo (Pacritinib Citrate)"
+    ]
   },
   {
     "id": "pad",
@@ -2001,13 +2868,19 @@
     "id": "panitumumab",
     "name": "Panitumumab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/panitumumab",
-    "match_token": "panitumumab"
+    "match_token": "panitumumab",
+    "aliases": [
+      "Vectibix (Panitumumab)"
+    ]
   },
   {
     "id": "pazopanibhydrochloride",
     "name": "Pazopanib Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pazopanibhydrochloride",
-    "match_token": "pazopanib"
+    "match_token": "pazopanib",
+    "aliases": [
+      "Votrient (Pazopanib Hydrochloride)"
+    ]
   },
   {
     "id": "pcv",
@@ -2025,7 +2898,10 @@
     "id": "pemigatinib",
     "name": "Pemazyre (Pemigatinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pemigatinib",
-    "match_token": "pemazyre"
+    "match_token": "pemazyre",
+    "aliases": [
+      "Pemigatinib"
+    ]
   },
   {
     "id": "penpulimab-kcqx",
@@ -2037,31 +2913,46 @@
     "id": "pertuzumab",
     "name": "Perjeta (Pertuzumab)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pertuzumab",
-    "match_token": "perjeta"
+    "match_token": "perjeta",
+    "aliases": [
+      "Pertuzumab"
+    ]
   },
   {
     "id": "pertuzumabtrastuzumabandhyaluronidase-zzxf",
     "name": "Pertuzumab, Trastuzumab, and Hyaluronidase-zzxf",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pertuzumabtrastuzumabandhyaluronidase-zzxf",
-    "match_token": "pertuzumab"
+    "match_token": "pertuzumab",
+    "aliases": [
+      "Phesgo (Pertuzumab, Trastuzumab, and Hyaluronidase-zzxf)"
+    ]
   },
   {
     "id": "pexidartinib",
     "name": "Pexidartinib Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pexidartinib",
-    "match_token": "pexidartinib"
+    "match_token": "pexidartinib",
+    "aliases": [
+      "Turalio (Pexidartinib Hydrochloride)"
+    ]
   },
   {
     "id": "polatuzumabvedotin-piiq",
     "name": "Polatuzumab Vedotin-piiq",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/polatuzumabvedotin-piiq",
-    "match_token": "polatuzumab"
+    "match_token": "polatuzumab",
+    "aliases": [
+      "Polivy (Polatuzumab Vedotin-piiq)"
+    ]
   },
   {
     "id": "pomalidomide",
     "name": "Pomalidomide",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/pomalidomide",
-    "match_token": "pomalidomide"
+    "match_token": "pomalidomide",
+    "aliases": [
+      "Pomalyst (Pomalidomide)"
+    ]
   },
   {
     "id": "prednisone",
@@ -2073,31 +2964,46 @@
     "id": "sipuleucel-t",
     "name": "Provenge (Sipuleucel-T)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/sipuleucel-t",
-    "match_token": "provenge"
+    "match_token": "provenge",
+    "aliases": [
+      "Sipuleucel-T"
+    ]
   },
   {
     "id": "ripretinib",
     "name": "Qinlock (Ripretinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ripretinib",
-    "match_token": "qinlock"
+    "match_token": "qinlock",
+    "aliases": [
+      "Ripretinib"
+    ]
   },
   {
     "id": "quizartinib-dihydrochloride",
     "name": "Quizartinib Dihydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/quizartinib-dihydrochloride",
-    "match_token": "quizartinib"
+    "match_token": "quizartinib",
+    "aliases": [
+      "Vanflyta (Quizartinib Dihydrochloride)"
+    ]
   },
   {
     "id": "radium-223-dichloride",
     "name": "Radium 223 Dichloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/radium-223-dichloride",
-    "match_token": "radium"
+    "match_token": "radium",
+    "aliases": [
+      "Xofigo (Radium 223 Dichloride)"
+    ]
   },
   {
     "id": "ravulizumab-cwvz",
     "name": "Ravulizumab-cwvz",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ravulizumab-cwvz",
-    "match_token": "ravulizumab-cwvz"
+    "match_token": "ravulizumab-cwvz",
+    "aliases": [
+      "Ultomiris (Ravulizumab-cwvz)"
+    ]
   },
   {
     "id": "r-chop",
@@ -2115,7 +3021,10 @@
     "id": "regorafenib",
     "name": "Regorafenib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/regorafenib",
-    "match_token": "regorafenib"
+    "match_token": "regorafenib",
+    "aliases": [
+      "Stivarga (Regorafenib)"
+    ]
   },
   {
     "id": "r-epoch",
@@ -2127,25 +3036,40 @@
     "id": "selpercatinib",
     "name": "Retevmo (Selpercatinib)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/selpercatinib",
-    "match_token": "retevmo"
+    "match_token": "retevmo",
+    "aliases": [
+      "Selpercatinib"
+    ]
   },
   {
     "id": "retifanlimab-dlwr",
     "name": "Retifanlimab-dlwr",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/retifanlimab-dlwr",
-    "match_token": "retifanlimab-dlwr"
+    "match_token": "retifanlimab-dlwr",
+    "aliases": [
+      "Zynyz (Retifanlimab-dlwr)"
+    ]
   },
   {
     "id": "revumenib-citrate",
     "name": "Revuforj (Revumenib Citrate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/revumenib-citrate",
-    "match_token": "revuforj"
+    "match_token": "revuforj",
+    "aliases": [
+      "Revumenib Citrate"
+    ]
   },
   {
     "id": "rituximab",
     "name": "Riabni (Rituximab)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/rituximab",
-    "match_token": "riabni"
+    "match_token": "riabni",
+    "aliases": [
+      "Rituxan (Rituximab)",
+      "Rituximab",
+      "Ruxience (Rituximab)",
+      "Truxima (Rituximab)"
+    ]
   },
   {
     "id": "r-ice",
@@ -2157,55 +3081,84 @@
     "id": "rituximabandhyaluronidasehuman",
     "name": "Rituxan Hycela (Rituximab and Hyaluronidase Human)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/rituximabandhyaluronidasehuman",
-    "match_token": "rituxan"
+    "match_token": "rituxan",
+    "aliases": [
+      "Rituximab and Hyaluronidase Human"
+    ]
   },
   {
     "id": "rolapitanthydrochloride",
     "name": "Rolapitant Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/rolapitanthydrochloride",
-    "match_token": "rolapitant"
+    "match_token": "rolapitant",
+    "aliases": [
+      "Varubi (Rolapitant Hydrochloride)"
+    ]
   },
   {
     "id": "vimseltinib-dihydrate",
     "name": "Romvimza (Vimseltinib Dihydrate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/vimseltinib-dihydrate",
-    "match_token": "romvimza"
+    "match_token": "romvimza",
+    "aliases": [
+      "Vimseltinib Dihydrate"
+    ]
   },
   {
     "id": "rucaparibcamsylate",
     "name": "Rubraca (Rucaparib Camsylate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/rucaparibcamsylate",
-    "match_token": "rubraca"
+    "match_token": "rubraca",
+    "aliases": [
+      "Rucaparib Camsylate"
+    ]
   },
   {
     "id": "sacituzumabgovitecan-hziy",
     "name": "Sacituzumab Govitecan-hziy",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/sacituzumabgovitecan-hziy",
-    "match_token": "sacituzumab"
+    "match_token": "sacituzumab",
+    "aliases": [
+      "Trodelvy (Sacituzumab Govitecan-hziy)"
+    ]
   },
   {
     "id": "talc",
     "name": "Sclerosol Intrapleural Aerosol (Talc)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/talc",
-    "match_token": "sclerosol"
+    "match_token": "sclerosol",
+    "aliases": [
+      "Sterile Talc Powder (Talc)",
+      "Steritalc (Talc)",
+      "Talc"
+    ]
   },
   {
     "id": "selinexor",
     "name": "Selinexor",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/selinexor",
-    "match_token": "selinexor"
+    "match_token": "selinexor",
+    "aliases": [
+      "Xpovio (Selinexor)"
+    ]
   },
   {
     "id": "siltuximab",
     "name": "Siltuximab",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/siltuximab",
-    "match_token": "siltuximab"
+    "match_token": "siltuximab",
+    "aliases": [
+      "Sylvant (Siltuximab)"
+    ]
   },
   {
     "id": "tamoxifencitrate",
     "name": "Soltamox (Tamoxifen Citrate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tamoxifencitrate",
-    "match_token": "soltamox"
+    "match_token": "soltamox",
+    "aliases": [
+      "Tamoxifen Citrate"
+    ]
   },
   {
     "id": "stanfordv",
@@ -2217,19 +3170,28 @@
     "id": "sunitinibmalate",
     "name": "Sunitinib Malate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/sunitinibmalate",
-    "match_token": "sunitinib"
+    "match_token": "sunitinib",
+    "aliases": [
+      "Sutent (Sunitinib Malate)"
+    ]
   },
   {
     "id": "sunvozertinib",
     "name": "Sunvozertinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/sunvozertinib",
-    "match_token": "sunvozertinib"
+    "match_token": "sunvozertinib",
+    "aliases": [
+      "Zegfrovy ISunvozertinib)"
+    ]
   },
   {
     "id": "thioguanine",
     "name": "Tabloid (Thioguanine)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/thioguanine",
-    "match_token": "tabloid"
+    "match_token": "tabloid",
+    "aliases": [
+      "Thioguanine"
+    ]
   },
   {
     "id": "tac",
@@ -2241,61 +3203,91 @@
     "id": "talazoparibtosylate",
     "name": "Talazoparib Tosylate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/talazoparibtosylate",
-    "match_token": "talazoparib"
+    "match_token": "talazoparib",
+    "aliases": [
+      "Talzenna (Talazoparib Tosylate)"
+    ]
   },
   {
     "id": "talquetamab-tgvs",
     "name": "Talquetamab-tgvs",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/talquetamab-tgvs",
-    "match_token": "talquetamab-tgvs"
+    "match_token": "talquetamab-tgvs",
+    "aliases": [
+      "Talvey (Talquetamab-tgvs)"
+    ]
   },
   {
     "id": "teclistamab-cqyv",
     "name": "Teclistamab-cqyv",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/teclistamab-cqyv",
-    "match_token": "teclistamab-cqyv"
+    "match_token": "teclistamab-cqyv",
+    "aliases": [
+      "Tecvayli (Teclistamab-cqyv)"
+    ]
   },
   {
     "id": "temozolomide",
     "name": "Temodar (Temozolomide)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/temozolomide",
-    "match_token": "temodar"
+    "match_token": "temodar",
+    "aliases": [
+      "Temozolomide"
+    ]
   },
   {
     "id": "temsirolimus",
     "name": "Temsirolimus",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/temsirolimus",
-    "match_token": "temsirolimus"
+    "match_token": "temsirolimus",
+    "aliases": [
+      "Torisel (Temsirolimus)"
+    ]
   },
   {
     "id": "thiotepa",
     "name": "Tepadina (Thiotepa)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/thiotepa",
-    "match_token": "tepadina"
+    "match_token": "tepadina",
+    "aliases": [
+      "Thiotepa"
+    ]
   },
   {
     "id": "tepotinibhydrochloride",
     "name": "Tepmetko (Tepotinib Hydrochloride)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tepotinibhydrochloride",
-    "match_token": "tepmetko"
+    "match_token": "tepmetko",
+    "aliases": [
+      "Tepotinib Hydrochloride"
+    ]
   },
   {
     "id": "tislelizumab-jsgr",
     "name": "Tevimbra (Tislelizumab-jsgr)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tislelizumab-jsgr",
-    "match_token": "tevimbra"
+    "match_token": "tevimbra",
+    "aliases": [
+      "Tislelizumab-jsgr"
+    ]
   },
   {
     "id": "thalidomide",
     "name": "Thalidomide",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/thalidomide",
-    "match_token": "thalidomide"
+    "match_token": "thalidomide",
+    "aliases": [
+      "Thalomid (Thalidomide)"
+    ]
   },
   {
     "id": "tisotumabvedotin-tftv",
     "name": "Tisotumab Vedotin-tftv",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tisotumabvedotin-tftv",
-    "match_token": "tisotumab"
+    "match_token": "tisotumab",
+    "aliases": [
+      "Tivdak (Tisotumab Vedotin-tftv)"
+    ]
   },
   {
     "id": "tpf",
@@ -2307,31 +3299,47 @@
     "id": "trabectedin",
     "name": "Trabectedin",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/trabectedin",
-    "match_token": "trabectedin"
+    "match_token": "trabectedin",
+    "aliases": [
+      "Yondelis (Trabectedin)"
+    ]
   },
   {
     "id": "triptorelin-pamoate",
     "name": "Trelstar (Triptorelin Pamoate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/triptorelin-pamoate",
-    "match_token": "trelstar"
+    "match_token": "trelstar",
+    "aliases": [
+      "Trelstar Depot (Triptorelin Pamoate)",
+      "Triptorelin Pamoate"
+    ]
   },
   {
     "id": "tucatinib",
     "name": "Tucatinib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/tucatinib",
-    "match_token": "tucatinib"
+    "match_token": "tucatinib",
+    "aliases": [
+      "Tukysa (Tucatinib)"
+    ]
   },
   {
     "id": "vusolimogene-oderparepvec-wtpg",
     "name": "Tudriqev (Vusolimogene Oderparepvec-wtpg)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/vusolimogene-oderparepvec-wtpg",
-    "match_token": "tudriqev"
+    "match_token": "tudriqev",
+    "aliases": [
+      "Vusolimogene Oderparepvec-wtpg"
+    ]
   },
   {
     "id": "uridinetriacetate",
     "name": "Uridine Triacetate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/uridinetriacetate",
-    "match_token": "uridine"
+    "match_token": "uridine",
+    "aliases": [
+      "Vistogard (Uridine Triacetate)"
+    ]
   },
   {
     "id": "vac",
@@ -2343,7 +3351,10 @@
     "id": "valrubicin",
     "name": "Valrubicin",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/valrubicin",
-    "match_token": "valrubicin"
+    "match_token": "valrubicin",
+    "aliases": [
+      "Valstar (Valrubicin)"
+    ]
   },
   {
     "id": "vamp",
@@ -2367,19 +3378,28 @@
     "id": "vemurafenib",
     "name": "Vemurafenib",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/vemurafenib",
-    "match_token": "vemurafenib"
+    "match_token": "vemurafenib",
+    "aliases": [
+      "Zelboraf (Vemurafenib)"
+    ]
   },
   {
     "id": "venetoclax",
     "name": "Venclexta (Venetoclax)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/venetoclax",
-    "match_token": "venclexta"
+    "match_token": "venclexta",
+    "aliases": [
+      "Venetoclax"
+    ]
   },
   {
     "id": "vepdegestrant",
     "name": "Vepdegestrant",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/vepdegestrant",
-    "match_token": "vepdegestrant"
+    "match_token": "vepdegestrant",
+    "aliases": [
+      "Veppanu (Vepdegestrant)"
+    ]
   },
   {
     "id": "vinblastinesulfate",
@@ -2409,19 +3429,28 @@
     "id": "vorasidenib-citrate",
     "name": "Voranigo (Vorasidenib Citrate)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/vorasidenib-citrate",
-    "match_token": "voranigo"
+    "match_token": "voranigo",
+    "aliases": [
+      "Vorasidenib Citrate"
+    ]
   },
   {
     "id": "vorinostat",
     "name": "Vorinostat",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/vorinostat",
-    "match_token": "vorinostat"
+    "match_token": "vorinostat",
+    "aliases": [
+      "Zolinza (Vorinostat)"
+    ]
   },
   {
     "id": "zolbetuximab-clzb",
     "name": "Vyloy (Zolbetuximab-clzb)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/zolbetuximab-clzb",
-    "match_token": "vyloy"
+    "match_token": "vyloy",
+    "aliases": [
+      "Zolbetuximab-clzb"
+    ]
   },
   {
     "id": "xeliri",
@@ -2439,18 +3468,27 @@
     "id": "ziv-aflibercept",
     "name": "Zaltrap (Ziv-Aflibercept)",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/ziv-aflibercept",
-    "match_token": "zaltrap"
+    "match_token": "zaltrap",
+    "aliases": [
+      "Ziv-Aflibercept"
+    ]
   },
   {
     "id": "zanidatamab-hrii",
     "name": "Zanidatamab-hrii",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/zanidatamab-hrii",
-    "match_token": "zanidatamab-hrii"
+    "match_token": "zanidatamab-hrii",
+    "aliases": [
+      "Ziihera (Zanidatamab-hrii)"
+    ]
   },
   {
     "id": "zoledronicacid",
     "name": "Zoledronic Acid",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/zoledronicacid",
-    "match_token": "zoledronic"
+    "match_token": "zoledronic",
+    "aliases": [
+      "Zometa (Zoledronic Acid)"
+    ]
   }
 ]

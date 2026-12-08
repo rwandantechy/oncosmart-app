@@ -98,7 +98,16 @@ class RegulatorNoticesTest(unittest.TestCase):
             ema["url"]: response(
                 ema["url"],
                 payload={
-                    "data": [ema_notice, {**ema_notice, "category": "Veterinary"}]
+                    "data": [
+                        ema_notice,
+                        {**ema_notice, "category": "Veterinary"},
+                        {
+                            **ema_notice,
+                            "name_of_medicine": "Unrelated medicine",
+                            "active_substances": "metronidazole",
+                            "dhpc_url": "https://www.ema.europa.eu/en/medicines/dhpc/unrelated",
+                        },
+                    ]
                 },
             ),
             who["url"]: response(who["url"], html=who_listing),

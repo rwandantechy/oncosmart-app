@@ -27,7 +27,15 @@ To use a different start date:
 PYTHONPATH=.:src uv run python src/main.py --start-date 2024-01-01
 ```
 
-To refresh the oncology drug list from the NCI instead:
+Collection checks active ingredient names (International Nonproprietary Names,
+or INNs) against the NCI cancer medicines catalog, including selected supportive
+medicines. The collectors recognise brands linked to those ingredients. When
+EMA supplies an active-substance field, the collector checks that field.
+An INN entered in public search can also find published notices under known
+brand names. The regulator's notice remains the source for the affected product,
+formulation and batch.
+
+To refresh the oncology drug list and brand aliases from the NCI:
 
 ```bash
 PYTHONPATH=.:src uv run python src/main.py --update-drug-database

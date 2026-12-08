@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup
 
 from src.models import DrugAlert
 
+from .oncology import OncologyMedicines
 from .utils import (
     NON_DRUG_LEADING_TOKENS,
     extract_drug_token,
@@ -54,7 +55,13 @@ class BaseScraper(ABC):
         self.oncology_drugs_catalog_path = str(
             Path(self.oncology_drugs_path).with_name("nci_oncology_drugs_catalog.json")
         )
-        self.oncology_drugs = read_json(self.oncology_drugs_path)
+        catalog_path = Path(self.oncology_drugs_catalog_path)
+        self.oncology_drugs = (
+            OncologyMedicines.load(catalog_path)
+            if catalog_path.is_file()
+            else read_json(self.oncology_drugs_path)
+        )
+        self._legacy_tokens = read_json(self.oncology_drugs_path)
         self.db_path = db_bath or str(DATA_DIR / "recalls.db")
         self.nci_origin = "https://www.cancer.gov"
 
@@ -109,6 +116,16 @@ class BaseScraper(ABC):
         if not approved_drugs:
             approved_drugs = self.fetch_oncology_drug_names()
 
+        if isinstance(approved_drugs, OncologyMedicines):
+            match = approved_drugs.match(drug_name)
+            if not match:
+                return None
+            # Keep established product labels used as part of existing recall IDs.
+            legacy = match_oncology_token(drug_name, self._legacy_tokens)
+            if legacy and (legacy == match.label.split()[0] or legacy.lower() in match.ingredients):
+                return legacy
+            return match.label
+
         return match_oncology_token(drug_name, approved_drugs)
 
     def _absolute_nci_url(self, href: str) -> str:
@@ -128,9 +145,9 @@ class BaseScraper(ABC):
         soup = BeautifulSoup(response.text, "html.parser")
 
         drug_names: list[str] = []
-        catalog: list[dict[str, str]] = []
+        catalog: list[dict] = []
         seen_tokens: set[str] = set()
-        seen_pages: set[str] = set()
+        entries_by_page: dict[str, dict] = {}
 
         # The page lists drugs as links inside the main content area.
         # Keep the real href — brand names often resolve to a different slug.
@@ -149,19 +166,22 @@ class BaseScraper(ABC):
                     continue
                 info_url = self._absolute_nci_url(anchor["href"])
                 page_id = info_url.rstrip("/").rsplit("/", 1)[-1].lower()
-                if not page_id or page_id in seen_pages:
+                if not page_id:
                     continue
-                seen_pages.add(page_id)
-                catalog.append(
-                    {
-                        "id": page_id,
-                        "name": label,
-                        "info_url": info_url,
-                        "match_token": token or page_id,
-                    }
-                )
+                if page_id in entries_by_page:
+                    entries_by_page[page_id].setdefault("aliases", []).append(label)
+                    continue
+                entry = {
+                    "id": page_id,
+                    "name": label,
+                    "info_url": info_url,
+                    "match_token": token or page_id,
+                }
+                entries_by_page[page_id] = entry
+                catalog.append(entry)
 
-        self.oncology_drugs = drug_names
+        self.oncology_drugs = OncologyMedicines(catalog)
+        self._legacy_tokens = drug_names
         with open(self.oncology_drugs_path, "w", encoding="utf-8") as handle:
             json.dump(drug_names, handle, indent=2)
         with open(self.oncology_drugs_catalog_path, "w", encoding="utf-8") as handle:
