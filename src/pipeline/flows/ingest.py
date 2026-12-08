@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import logging
+import os
 from typing import Any
 
 from src.pipeline import settings
 from src.pipeline.collectors.api import collect_api
 from src.pipeline.collectors.browser import collect_browser_page
 from src.pipeline.collectors.existing import run_existing_scraper
+from src.pipeline.collectors.regulator_notices import collect_regulator_notices
 from src.pipeline.collectors.scrapy_runner import collect_with_scrapy
 from src.pipeline.extract.api_map import map_api_payload
 from src.pipeline.extract.page_text import draft_from_page_text
@@ -30,6 +32,9 @@ def process_source(source: dict[str, Any]) -> list[DraftAlert]:
             DraftAlert.from_drug_alert(alert, extraction_method="existing_scraper")
             for alert in alerts
         ]
+
+    if kind == "regulator_notices":
+        return collect_regulator_notices(source)
 
     if kind == "api":
         capture, payload = collect_api(
@@ -87,30 +92,59 @@ def process_source(source: dict[str, Any]) -> list[DraftAlert]:
 
     raise ValueError(
         f"Unknown source kind {kind!r} for {source_id}. "
-        "Use existing_scraper, api, browser, or scrapy."
+        "Use existing_scraper, regulator_notices, api, browser, or scrapy."
     )
 
 
 def run_ingest() -> dict[str, int]:
+    from apps.api.db import mongo
+    from apps.api.services import publication
+
     sources = settings.load_sources()
+    review_store = os.getenv("PIPELINE_REVIEW_STORE", "sqlite")
+    if review_store not in {"sqlite", "mongo"}:
+        raise ValueError("PIPELINE_REVIEW_STORE must be sqlite or mongo")
+    use_mongo = review_store == "mongo"
+    if use_mongo:
+        mongo.client().admin.command("ping")
+        publication.review_records().create_index("status")
+
     seen: set[str] = set()
     summary = {"approved": 0, "review": 0, "errors": 0, "sources": 0}
-
     for source in sources:
         summary["sources"] += 1
-        source_id = source.get("id") or "?"
+        source_id = source["id"]
+        started = publication.now()
         try:
             drafts = process_source(source)
+            staged = 0
+            for draft in drafts:
+                if draft.record_id in seen:
+                    continue
+                seen.add(draft.record_id)
+                checked = validate_alert(draft)
+                if use_mongo:
+                    staged += int(publication.stage_draft(checked))
+                else:
+                    bucket = route_alert(checked)
+                    summary[bucket] += 1
+            if use_mongo:
+                summary["review"] += staged
+                publication.source_runs().update_one(
+                    {"_id": source_id},
+                    {"$set": {"started_at": started, "last_success_at": publication.now(),
+                              "last_result": "success", "collected": len(drafts), "staged": staged}},
+                    upsert=True,
+                )
         except Exception:
             logger.exception("Source %s failed", source_id)
             summary["errors"] += 1
-            continue
-
-        for draft in drafts:
-            checked = validate_alert(draft, seen_ids=seen)
-            seen.add(checked.record_id)
-            bucket = route_alert(checked)
-            summary[bucket] = summary.get(bucket, 0) + 1
+            if use_mongo:
+                publication.source_runs().update_one(
+                    {"_id": source_id},
+                    {"$set": {"started_at": started, "last_result": "failed"}},
+                    upsert=True,
+                )
 
     logger.info("Ingest finished: %s", summary)
     return summary

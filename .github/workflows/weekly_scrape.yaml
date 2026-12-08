@@ -1,88 +1,43 @@
-name: Weekly drug recall scrape
+name: Collect oncology medicine alerts
 
 on:
-  push:
-    branches:
-      - "**"
-  pull_request:
-    branches:
-      - "main" 
-    
   schedule:
-    - cron: "0 6 * * 0" # Sundays
-  workflow_dispatch: {}
+    - cron: "20 6 * * *"
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Earliest notice date for a backfill (YYYY-MM-DD). Defaults to a 30-day lookback."
+        type: string
+        required: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: weekly-scrape
-  cancel-in-progress: true
+  group: regulator-ingest
+  cancel-in-progress: false
 
 jobs:
-  scrape:
+  collect:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 35
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DATABASE: ${{ vars.MONGODB_DATABASE }}
+      PIPELINE_REVIEW_STORE: mongo
+      PIPELINE_SOURCES_FILE: src/pipeline/sources.json
+      PYTHONPATH: .:src
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          ref: ${{ github.head_ref || github.ref_name }}
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
-
-      - name: Install dependencies
-        run: |
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-          uv sync --frozen
-
-      - name: Compute start date (7 days ago)
-        id: dates
-        run: |
-          START_DATE=$(date -u -d "7 days ago" +"%Y-%m-%d")
-          echo "start_date=$START_DATE" >> "$GITHUB_OUTPUT"
-          echo "Computed START_DATE=$START_DATE"
-          
-
-      - name: Run scraper (weekly lookback)
+      - run: uv sync --frozen
+      - name: Collect and stage notices
         env:
-          START_DATE: ${{ steps.dates.outputs.start_date }}
+          REQUESTED_START: ${{ inputs.start_date }}
         run: |
-          cd src
-          uv run -m main --start-date "$START_DATE"
-
-      - name: Commit updated DB + CSVs
-        env:
-          START_DATE: ${{ steps.dates.outputs.start_date }}
-        run: |
-          cd src
-          DB_PATH="data/recalls.db"
-          CSV_GLOB="data/recalls.csv"
-          
-
-          # Configure git identity for the bot commit
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          # Stage outputs (force in case a local ignore rule covers them)
-          if [ -f "$DB_PATH" ]; then
-            git add -f "$DB_PATH"
-          else
-            echo "DB not found at $DB_PATH (skipping)"
-          fi
-
-          # Add CSVs (glob may match nothing; suppress error)
-          git add -f $CSV_GLOB 2>/dev/null || true
-
-          # Only commit if there are staged changes
-          if git diff --cached --quiet; then
-            echo "No changes to commit."
-            exit 0
-          fi
-
-          git commit -m "Weekly scrape: update DB + CSVs (start-date=$START_DATE)"
-          git push
+          test -n "$MONGODB_URI" || { echo "::error::MONGODB_URI must be configured"; exit 1; }
+          test -n "$MONGODB_DATABASE" || { echo "::error::MONGODB_DATABASE must be configured"; exit 1; }
+          export PIPELINE_START_DATE="${REQUESTED_START:-$(date -u -d '30 days ago' +%F)}"
+          uv run python -m src.pipeline.main

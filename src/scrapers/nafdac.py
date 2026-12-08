@@ -307,9 +307,9 @@ class NafDacScraper(BaseScraper):
         for row in rows:
             # First check that the alert is a drug, if not move on
             category = (
-                _clean_text(row.select_one(fields["category"]).get_text(" ", strip=True)) or ""
+                _select_one_text(row, fields["category"]) or ""
             )
-            if not re.search(r"drug", category, re.IGNORECASE):
+            if not re.search(r"\bdrugs?\b", category, re.IGNORECASE):
                 # skip this if it is not a drug
                 continue
 
@@ -320,41 +320,30 @@ class NafDacScraper(BaseScraper):
 
             detail_url = absolutize(listing_url, link_el["href"])
 
-            publish_date = None
-            if date_sel:
-                d_el = row.select_one(date_sel)
-                publish_date = _clean_text(d_el.get_text(" ", strip=True)) if d_el else None
+            publish_date = parse_date(_select_one_text(row, date_sel))
+            if self.start_date and publish_date and publish_date.date() < self.start_date.date():
+                continue
 
-            # standardize
             detail_scraped = self.scrape(detail_url)
             parsed = self._parse_detail_page(detail_scraped["html"])
-
-            product_name = (
-                parsed.get("product_name")
-                or parsed.get("brand_name")
-                or parsed.get("generic_name")
-                or None
-            )
-
-            if not product_name:
-                product_name = self._extract_product_name_from_text(detail_scraped["html"])
-
-            # Match full product phrase so descriptor tokens (e.g. Sterile) are skipped.
-            drug_name = self.get_nci_name(product_name)
-
+            product_names = parsed.get("product_name") or []
+            if isinstance(product_names, str):
+                product_names = [product_names]
+            candidates = [
+                *product_names,
+                parsed.get("brand_name"),
+                parsed.get("generic_name"),
+                parsed.get("title"),
+            ]
+            drug_name = next((match for name in candidates if name and (match := self.get_nci_name(name))), None)
+            if not drug_name:
+                drug_name = self.get_nci_name(self._extract_product_name_from_text(detail_scraped["html"]))
             if not drug_name:
                 continue
 
-            publish_date = parse_date(publish_date)
-            if self.start_date and publish_date:
-                # FIXME this is so ugly but yeah
-                if self.start_date > publish_date:
-                    break
-
-            manufacturer = _clean_text(row.select_one(fields["company"]).get_text(" ", strip=True))
-
+            manufacturer = _select_one_text(row, fields["company"])
             record_id = self.make_record_id(
-                self.source_id, drug_name, parsed.get("nafdac_record_id")
+                self.source_id, drug_name, parsed.get("nafdac_record_id") or detail_url
             )
 
             more_info = ""
@@ -371,7 +360,7 @@ class NafDacScraper(BaseScraper):
                     source_org=self.source_org,
                     source_country=parsed.get("source_country") or "Nigeria",
                     source_url=normalize_source_url(self.source_id, detail_url),
-                    publish_date=publish_date.isoformat().split("T")[0],
+                    publish_date=publish_date.date().isoformat() if publish_date else None,
                     manufacturer=manufacturer,
                     reason=parsed.get("title"),
                     product_name=drug_name,
@@ -384,7 +373,7 @@ class NafDacScraper(BaseScraper):
     def _parse_detail_page(self, soup: BeautifulSoup) -> Dict[str, Any]:
         """Extract the contents of detail url."""
 
-        raw_title = _select_one_text(soup, "h1")
+        raw_title = _select_one_text(soup, "h1") or ""
 
         nafdac_record_id = self._get_nafdac_record_id(raw_title)
 

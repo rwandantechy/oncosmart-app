@@ -58,8 +58,8 @@ TOOLS = {
         "id": "weekly_scrape",
         "label": "Collect notices",
         "description": (
-            "Runs the weekly scraper workflow (about the last 7 days) and "
-            "commits updated records when finished."
+            "Collects oncology notices from enabled sources using a 30-day lookback "
+            "and stages new or changed notices for review."
         ),
     },
     "drug_database": {

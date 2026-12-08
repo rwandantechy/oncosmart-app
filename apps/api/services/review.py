@@ -9,7 +9,7 @@ from src.pipeline.models import DraftAlert
 from src.pipeline.review import service as queue
 
 from ..core import content
-from . import review_mongo
+from . import publication, review_mongo
 from .source_links import with_official_source_url
 
 logger = logging.getLogger(__name__)
@@ -50,10 +50,12 @@ def pending() -> dict:
     return {"items": items, "total": len(items)}
 
 
-def approve(record_id: str) -> dict:
+def approve(record_id: str, actor: str = "reviewer") -> dict:
     try:
         if _use_mongo():
-            ok = review_mongo.approve(record_id)
+            if not publication.enabled():
+                raise WriteUnavailable("Enable live publication before approving a notice.")
+            ok = publication.change_status(record_id, "approved", actor)
         else:
             ok = queue.approve(record_id)
     except sqlite3.OperationalError as error:
@@ -63,10 +65,10 @@ def approve(record_id: str) -> dict:
     return {"record_id": record_id, "status": "approved"}
 
 
-def reject(record_id: str) -> dict:
+def reject(record_id: str, actor: str = "reviewer") -> dict:
     try:
         if _use_mongo():
-            ok = review_mongo.reject(record_id)
+            ok = publication.change_status(record_id, "rejected", actor)
         else:
             ok = queue.reject(record_id)
     except sqlite3.OperationalError as error:

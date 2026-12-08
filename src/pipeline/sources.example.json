@@ -16,16 +16,44 @@
   {
     "id": "FDA_GH",
     "org": "Food and Drugs Authority (Ghana)",
-    "kind": "existing_scraper",
-    "scraper": "fdaghana",
-    "enabled": false
+    "kind": "regulator_notices",
+    "feed": "ghana",
+    "enabled": true,
+    "country": "Ghana",
+    "url": "https://fdaghana.gov.gh/wp-json/wp/v2/media"
   },
   {
     "id": "NAFDAC_NG",
     "org": "National Agency for Food and Drug Administration and Control (NAFDAC)",
     "kind": "existing_scraper",
     "scraper": "nafdac",
-    "enabled": false
+    "enabled": true
+  },
+  {
+    "id": "MHRA_UK",
+    "org": "Medicines and Healthcare products Regulatory Agency (MHRA)",
+    "kind": "regulator_notices",
+    "feed": "mhra",
+    "enabled": true,
+    "country": "United Kingdom",
+    "url": "https://www.gov.uk/drug-device-alerts?alert_type%5B%5D=medicines-recall-notification&alert_type%5B%5D=national-patient-safety"
+  },
+  {
+    "id": "EMA_EU",
+    "org": "European Medicines Agency (EMA)",
+    "kind": "regulator_notices",
+    "feed": "ema_dhpc",
+    "enabled": true,
+    "country": "European Union",
+    "url": "https://www.ema.europa.eu/en/documents/report/dhpc-output-json-report_en.json"
+  },
+  {
+    "id": "WHO",
+    "org": "World Health Organization (WHO)",
+    "kind": "regulator_notices",
+    "feed": "who",
+    "enabled": true,
+    "url": "https://www.who.int/teams/regulation-prequalification/incidents-and-SF/full-list-of-who-medical-product-alerts"
   },
   {
     "id": "EXAMPLE_API",

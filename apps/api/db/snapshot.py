@@ -30,6 +30,10 @@ def connection() -> Iterator[sqlite3.Connection]:
     db = sqlite3.connect(path())
     db.row_factory = sqlite3.Row
     try:
+        from ..services import publication
+
+        if publication.enabled():
+            publication.overlay(db)
         yield db
     finally:
         db.close()

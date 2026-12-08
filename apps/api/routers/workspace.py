@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 
 from ..core import content, settings
-from ..dependencies import WORKSPACE
+from ..dependencies import ADMIN, WORKSPACE, require_admin
+from ..schemas.auth import SessionUser
 from ..schemas.drugs import DrugsResponse
 from ..schemas.research import ResearchQuestion
 from ..schemas.review import ReviewActionResult, ReviewItem, ReviewPage, ReviewUpdate
@@ -77,7 +78,7 @@ def ask_research_question(payload: ResearchQuestion) -> dict:
     return research.answer(payload.question.strip())
 
 
-@router.get("/api/review/pending", response_model=ReviewPage)
+@router.get("/api/review/pending", dependencies=ADMIN, response_model=ReviewPage)
 def review_pending() -> dict:
     return review.pending()
 
@@ -94,7 +95,7 @@ def _review_write_error(error: Exception) -> HTTPException:
     )
 
 
-@router.patch("/api/review/{record_id}", response_model=ReviewItem)
+@router.patch("/api/review/{record_id}", dependencies=ADMIN, response_model=ReviewItem)
 def review_update(record_id: str, payload: ReviewUpdate) -> dict:
     fields = payload.model_dump(exclude_unset=True)
     if not fields:
@@ -109,22 +110,24 @@ def review_update(record_id: str, payload: ReviewUpdate) -> dict:
 
 
 @router.post("/api/review/{record_id}/approve", response_model=ReviewActionResult)
-def review_approve(record_id: str) -> dict:
+def review_approve(record_id: str, user: SessionUser = Depends(require_admin)) -> dict:
     try:
-        return review.approve(record_id)
+        return review.approve(record_id, user.id)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
     except (review.NotFound, review.WriteUnavailable) as error:
         raise _review_write_error(error) from error
 
 
 @router.post("/api/review/{record_id}/reject", response_model=ReviewActionResult)
-def review_reject(record_id: str) -> dict:
+def review_reject(record_id: str, user: SessionUser = Depends(require_admin)) -> dict:
     try:
-        return review.reject(record_id)
+        return review.reject(record_id, user.id)
     except (review.NotFound, review.WriteUnavailable) as error:
         raise _review_write_error(error) from error
 
 
-@router.delete("/api/review/{record_id}", response_model=ReviewActionResult)
+@router.delete("/api/review/{record_id}", dependencies=ADMIN, response_model=ReviewActionResult)
 def review_delete(record_id: str) -> dict:
     try:
         return review.remove(record_id)

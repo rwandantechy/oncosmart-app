@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from apps.api.db import snapshot
 from apps.api.services.grounded_ai import deterministic_explanation
 from integrations.v1.import_snapshot import import_snapshot
 
@@ -78,7 +79,11 @@ def test_research_report_is_snapshot_derived(workspace_client):
 
     assert response.status_code == 200
     body = response.json()
-    assert body["scope"]["records"] == 139
-    assert body["scope"]["earliest"] == "2020-01-06"
-    assert body["scope"]["latest"] == "2026-03-12"
-    assert sum(item["records"] for item in body["notice_categories"]) == 139
+    with sqlite3.connect(snapshot.path()) as connection:
+        records, earliest, latest = connection.execute(
+            "SELECT COUNT(*), MIN(publish_date), MAX(publish_date) FROM alerts"
+        ).fetchone()
+    assert body["scope"]["records"] == records
+    assert body["scope"]["earliest"] == earliest
+    assert body["scope"]["latest"] == latest
+    assert sum(item["records"] for item in body["notice_categories"]) == records

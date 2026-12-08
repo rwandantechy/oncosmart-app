@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Any
+from uuid import uuid4
 
 from pymongo import ASCENDING, ReturnDocument
 
 from ..core import settings
 from ..db import mongo
+from .publication import change_status
 from .source_links import with_official_source_url
 
 EDITABLE_FIELDS = frozenset(
@@ -32,12 +34,11 @@ def _collection():
     return mongo.collection(settings.REVIEW_COLLECTION)
 
 
-def _alerts():
-    return mongo.collection(settings.ALERTS_COLLECTION)
-
-
 def _as_item(doc: dict[str, Any]) -> dict[str, Any]:
-    payload = {key: value for key, value in doc.items() if key != "_id"}
+    payload = {key: value for key, value in doc.items() if key in EDITABLE_FIELDS | {
+        "record_id", "source_id", "source_org", "source_url", "scraped_at",
+        "status", "validation_errors", "extraction_method", "raw_path",
+    }}
     payload.setdefault("record_id", doc.get("_id") or doc.get("record_id"))
     payload.setdefault("validation_errors", [])
     payload.setdefault("extraction_method", "existing_scraper")
@@ -53,18 +54,14 @@ def hydrate_from_sqlite_if_empty(sqlite_pending: list[dict[str, Any]]) -> None:
         return
     collection.create_index([("status", ASCENDING)])
     now = datetime.now(timezone.utc).isoformat()
-    docs = []
     for item in sqlite_pending:
         record_id = item.get("record_id")
-        if not record_id:
-            continue
-        doc = dict(item)
-        doc["_id"] = record_id
-        doc["status"] = "pending"
-        doc.setdefault("scraped_at", now)
-        docs.append(doc)
-    if docs:
-        collection.insert_many(docs, ordered=False)
+        if record_id:
+            collection.update_one(
+                {"_id": record_id},
+                {"$setOnInsert": {**item, "status": "pending", "scraped_at": item.get("scraped_at") or now}},
+                upsert=True,
+            )
 
 
 def pending() -> list[dict[str, Any]]:
@@ -83,38 +80,11 @@ def update(record_id: str, fields: dict[str, Any]) -> dict[str, Any] | None:
             payload[key] = value.strip() or None
     doc = _collection().find_one_and_update(
         {"_id": record_id, "status": "pending"},
-        {"$set": payload},
+        {"$set": {**payload, "revision": uuid4().hex}},
         return_document=ReturnDocument.AFTER,
     )
     return _as_item(doc) if doc else None
 
 
-def approve(record_id: str) -> bool:
-    collection = _collection()
-    doc = collection.find_one({"_id": record_id, "status": "pending"})
-    if not doc:
-        return False
-    alert = {key: value for key, value in doc.items() if key not in {"_id", "status", "validation_errors", "extraction_method", "raw_path"}}
-    alert["record_id"] = record_id
-    # Keep published snapshot_id if already present; otherwise mark as review-approved.
-    alert.setdefault("snapshot_id", f"review-approved-{datetime.now(timezone.utc):%Y%m%d}")
-    _alerts().update_one(
-        {"_id": record_id},
-        {"$set": {key: value for key, value in alert.items() if key != "record_id"}},
-        upsert=True,
-    )
-    collection.update_one({"_id": record_id}, {"$set": {"status": "approved"}})
-    return True
-
-
-def reject(record_id: str) -> bool:
-    result = _collection().update_one(
-        {"_id": record_id, "status": "pending"},
-        {"$set": {"status": "rejected"}},
-    )
-    return result.matched_count > 0
-
-
 def remove(record_id: str) -> bool:
-    result = _collection().delete_one({"_id": record_id, "status": "pending"})
-    return result.deleted_count > 0
+    return change_status(record_id, "discarded", "reviewer")

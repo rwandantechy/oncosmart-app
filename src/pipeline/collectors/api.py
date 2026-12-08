@@ -31,12 +31,15 @@ def collect_api(
         },
     )
     response.raise_for_status()
+    meta = {"status_code": response.status_code, "collector": "api"}
+    if "X-WP-TotalPages" in response.headers:
+        meta["total_pages"] = int(response.headers["X-WP-TotalPages"])
     capture = save_original(
         source_id=source_id,
         source_org=source_org,
         source_url=str(response.url),
         body=response.text,
         content_type=response.headers.get("Content-Type", "application/json"),
-        meta={"status_code": response.status_code, "collector": "api"},
+        meta=meta,
     )
     return capture, response.json()
