@@ -1838,8 +1838,7 @@
     "match_token": "gemcitabine",
     "aliases": [
       "Gemzar (Gemcitabine Hydrochloride)",
-      "Infugem",
-      "(Gemcitabine Hydrochloride)"
+      "Infugem"
     ]
   },
   {
@@ -2058,10 +2057,7 @@
     "id": "idarubicinhydrochloride",
     "name": "Idarubicin Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/idarubicinhydrochloride",
-    "match_token": "idarubicin",
-    "aliases": [
-      "Idamycin PFS\u00a0(Idarubicin Hydrochloride)"
-    ]
+    "match_token": "idarubicin"
   },
   {
     "id": "idelalisib",
@@ -2588,6 +2584,7 @@
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/midostaurin",
     "match_token": "midostaurin",
     "aliases": [
+      "Midostaurin",
       "Rydapt (Midostaurin)"
     ]
   },
