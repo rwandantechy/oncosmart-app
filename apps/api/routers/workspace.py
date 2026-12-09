@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 
 from ..core import content, settings
-from ..dependencies import ADMIN, WORKSPACE, require_admin
+from ..dependencies import ADMIN, WORKSPACE, current_user, is_admin, require_admin
 from ..schemas.auth import SessionUser
 from ..schemas.drugs import DrugsResponse
 from ..schemas.research import ResearchQuestion
@@ -74,8 +74,14 @@ def download_report() -> StreamingResponse:
 
 
 @router.post("/api/research/ask")
-def ask_research_question(payload: ResearchQuestion) -> dict:
-    return research.answer(payload.question.strip())
+def ask_research_question(payload: ResearchQuestion, user: SessionUser = Depends(current_user)) -> dict:
+    can_review = is_admin(user)
+    if payload.review_record_id and not can_review:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, content.ERRORS["admin_required"])
+    try:
+        return research.answer(payload.question.strip(), can_review=can_review, review_record_id=payload.review_record_id)
+    except review.NotFound as error:
+        raise _review_write_error(error) from error
 
 
 @router.get("/api/review/pending", dependencies=ADMIN, response_model=ReviewPage)

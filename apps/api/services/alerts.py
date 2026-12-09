@@ -22,7 +22,7 @@ ALL_COLUMNS = "SELECT * FROM alerts"
 
 EVIDENCE_COLUMNS = (
     "SELECT record_id, source_org, source_country, product_name, publish_date, "
-    "scraped_at, reason FROM alerts ORDER BY publish_date DESC"
+    "scraped_at, reason, source_id, source_url FROM alerts ORDER BY publish_date DESC"
 )
 
 REPORT_QUERY = (

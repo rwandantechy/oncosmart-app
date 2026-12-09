@@ -110,16 +110,53 @@ def _snapshot_answer(
     }
 
 
+def _review_answer(context: dict[str, Any]) -> dict[str, Any]:
+    if not context["available"]:
+        text = "The pending review queue could not be read. Open Notice review to check the record or retry."
+    elif not context["total_pending"]:
+        text = "There are no notices currently pending in the review queue."
+    else:
+        lines = []
+        for item in context["items"][:3]:
+            product = item.get("product_name") or "Unnamed product"
+            regulator = item.get("source_org") or "Regulator not recorded"
+            date = item.get("publish_date") or "Publication date not recorded"
+            issues = ", ".join(item.get("validation_errors") or []) or "no automated validation flags recorded"
+            reason = item.get("reason") or "Recall reason not recorded."
+            inn = ", ".join(item.get("matched_inns") or []) or "No confirmed catalog match"
+            lines.append(f"- {product} ({regulator}, {date}): {reason} INN: {inn}. Check: {issues}.")
+        intro = "Here is the selected pending notice." if context["selected_record_id"] else (
+            f"{context['total_pending']} notices are pending, including {context['flagged_drafts']} with validation flags."
+        )
+        text = (
+            f"{intro}\n\n" + "\n".join(lines)
+            + "\n\nBefore publishing, compare the product, strength, and any stated lots against the original regulator notice. "
+            "Confirm the product is within scope and resolve any flagged fields."
+        )
+    return {
+        "enabled": False,
+        "provider": PROVIDERS["snapshot_fallback"],
+        "answer": text,
+        "evidence_used": ["Pending notice review queue"] if context["available"] else [],
+        "limitations": ["This is a record summary. The authorized reviewer decides whether to publish."],
+    }
+
+
 def answer_research_question(
     question: str,
     records: list[dict[str, Any]],
     summary: dict[str, Any],
+    *,
+    relevant: list[dict[str, Any]] | None = None,
+    review_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     question_lower = question.lower()
-    if rules.match_keywords(question_lower, rules.LATEST_QUESTION_TERMS):
+    if review_context is None and not summary.get("matched_records") and rules.match_keywords(question_lower, rules.LATEST_QUESTION_TERMS):
         return _latest_notices(records, summary)
 
     if not settings.ai_enabled():
+        if review_context is not None:
+            return _review_answer(review_context)
         return {
             "enabled": False,
             "provider": PROVIDERS["unavailable"],
@@ -128,7 +165,18 @@ def answer_research_question(
             "limitations": list(ASSISTANT["disabled_limitations"]),
         }
 
-    evidence = {"snapshot": summary, "records": records[: settings.EVIDENCE_RECORD_LIMIT]}
+    sample = records if relevant is None else relevant
+    evidence = {
+        "published_summary": summary,
+        "published_records": sample[: settings.EVIDENCE_RECORD_LIMIT],
+        "review_workflow": (
+            "Open a pending notice in Notice review. Compare the official source and product details, "
+            "check the catalog match and validation issues, save any corrections, then approve or reject. "
+            "Publication depends on the workspace's live publication configuration."
+        ),
+    }
+    if review_context is not None:
+        evidence["pending_review"] = review_context
     prompt = prompts.RESEARCH_ANSWER.format(
         question=question,
         evidence=json.dumps(evidence, ensure_ascii=False),
@@ -140,12 +188,16 @@ def answer_research_question(
         )
     except ProviderError as exc:
         logger.warning("Research answer fell back to the snapshot: %s", exc)
+        if review_context is not None:
+            return _review_answer(review_context)
         return _snapshot_answer(question_lower, records, summary)
 
     try:
         parsed = ResearchAnswer.model_validate(payload)
-    except ValidationError as exc:
-        logger.warning("Research answer had an unusable shape (%s): %s", provider.name, exc)
+    except ValidationError:
+        logger.warning("Research answer had an unusable shape (%s)", provider.name)
+        if review_context is not None:
+            return _review_answer(review_context)
         return _snapshot_answer(question_lower, records, summary)
 
     return {
