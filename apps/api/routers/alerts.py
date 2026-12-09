@@ -4,13 +4,19 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Path, status
+from fastapi.responses import RedirectResponse
 
 from ..core import content
 from ..schemas.alerts import Alert, AlertFilters
 from ..services import alerts, insights
 from ..services.grounded_ai import explain_alert_record
-from ..services.source_links import fda_enforcement_record
+from ..services.source_links import (
+    FDA_DRUG_RECALL_PATTERN,
+    fda_enforcement_record,
+    fda_recall_data_url,
+    resolve_fda_recall_event,
+)
 
 router = APIRouter(tags=["alerts"])
 
@@ -33,6 +39,18 @@ def alert_geo() -> dict:
         "countries": insights.country_counts(),
         "regulators": sorted(filter(None, regulators)),
     }
+
+
+@router.get("/api/alerts/fda/{recall_number}/source", response_class=RedirectResponse)
+def fda_recall_source(
+    recall_number: Annotated[str, Path(pattern=f"^{FDA_DRUG_RECALL_PATTERN}$")],
+) -> RedirectResponse:
+    event_url = resolve_fda_recall_event(recall_number)
+    return RedirectResponse(
+        event_url or fda_recall_data_url(recall_number),
+        status_code=status.HTTP_302_FOUND,
+        headers={"Cache-Control": "public, max-age=3600" if event_url else "no-store"},
+    )
 
 
 @router.get("/api/alerts/{record_id}", response_model=Alert)

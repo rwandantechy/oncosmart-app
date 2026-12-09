@@ -6,7 +6,12 @@ import re
 from typing import Any, Mapping, MutableMapping
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from src.scrapers.utils import normalize_source_url
+import requests
+
+from src.scrapers.config import FDA_US
+from src.scrapers.utils import fda_enforcement_html_url, normalize_source_url
+
+FDA_DRUG_RECALL_PATTERN = r"D-[0-9]{4}-[0-9]{4}"
 
 
 def with_official_source_url(record: Mapping[str, Any]) -> dict[str, Any]:
@@ -36,11 +41,34 @@ def fda_enforcement_record(source_id: str | None, source_url: str | None) -> tup
     params = parse_qs(address.query)
     if address.hostname == "www.accessdata.fda.gov" and address.path == "/scripts/ires/index.cfm":
         recall_number = params.get("Product", [""])[0]
-        if re.fullmatch(r"D-\d{4}-\d{4}", recall_number):
-            query = urlencode({"search": f'recall_number:"{recall_number}"'})
-            return recall_number, f"https://api.fda.gov/drug/enforcement.json?{query}"
+        if re.fullmatch(FDA_DRUG_RECALL_PATTERN, recall_number):
+            return recall_number, fda_recall_data_url(recall_number)
         event_id = params.get("Event", [""])[0]
         if re.fullmatch(r"[0-9]+", event_id):
             query = urlencode({"search": f"event_id:{event_id}"})
             return None, f"https://api.fda.gov/drug/enforcement.json?{query}"
     return None, None
+
+
+def fda_recall_data_url(recall_number: str) -> str:
+    query = urlencode({"search": f'recall_number:"{recall_number}"'})
+    return f'{FDA_US["api_endpoint"]}?{query}'
+
+
+def resolve_fda_recall_event(recall_number: str) -> str | None:
+    """Resolve a stored FDA product recall number when its link is opened."""
+    try:
+        response = requests.get(fda_recall_data_url(recall_number), timeout=3)
+        response.raise_for_status()
+        results = response.json()["results"]
+    except (requests.RequestException, KeyError, ValueError, TypeError):
+        return None
+
+    if not isinstance(results, list):
+        return None
+    for record in results:
+        if isinstance(record, dict) and record.get("recall_number") == recall_number:
+            event_id = str(record.get("event_id", ""))
+            if re.fullmatch(r"[0-9]+", event_id):
+                return fda_enforcement_html_url(event_id=event_id)
+    return None
