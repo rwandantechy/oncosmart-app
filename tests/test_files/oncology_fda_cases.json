@@ -1,0 +1,179 @@
+[
+  {
+    "expected": "eligible",
+    "record": {
+      "recall_number": "D-0076-2027",
+      "event_id": "100046",
+      "product_description": "Abirtega (abiraterone acetate) USP, 250 mg, 120-count bottles, Rx only, Rx only, Mfd for: Hikma Pharmaceuticals USA Inc., Berkley Heights, NJ 07922 USA by: Arab Pharmaceuticals Manufacturing PSC PO Box 41, Sahab-Jordon, NDC 82249-011-12.",
+      "code_info": "Lot #: 3047, Exp Date July 2027.",
+      "report_date": "20261028",
+      "country": "United States",
+      "reason_for_recall": "Failed Tablet/Capsule Specifications: Failed tablet specifications for weight uniformity.",
+      "openfda": {
+        "generic_name": [
+          "ABIRATERONE ACETATE"
+        ]
+      }
+    }
+  },
+  {
+    "expected": "eligible",
+    "record": {
+      "recall_number": "D-0875-2026",
+      "event_id": "99795",
+      "product_description": "Zoladex (goserelin) implant, 3.6 mg, One single-Use Syringe packaged in a carton, Rx only, Manufactured for: TerSera therapeutics LLC, Deerfield, IL 60015, BY: AstraZeneca UK Limited, Macclesfield, England, Product of Switzerland, website at www.zoladex.com, NDC 70720-950-36.",
+      "code_info": "Lot#: YN0099, Exp 01/31/2028",
+      "report_date": "20261007",
+      "country": "United States",
+      "reason_for_recall": "Temperature Abuse: Product sat in a non-temperature-controlled FedEx trailer at ambient outdoor conditions for 25.5 hours.",
+      "openfda": {
+        "generic_name": [
+          "GOSERELIN"
+        ]
+      }
+    }
+  },
+  {
+    "expected": "conditional",
+    "record": {
+      "recall_number": "D-0126-2027",
+      "event_id": "100168",
+      "product_description": "DEXAMETHASONE PHOSPHATE (MDV) 24MG/ML **1ML**, VMC, Victory Medical Center Pharmacy, Austin, Texas",
+      "code_info": "Lot, expiry:  Lot  1953348 , exp 10/21/2026;  Lot  2071537 , exp 11/2/2026",
+      "report_date": "20261111",
+      "country": "United States",
+      "reason_for_recall": "Lack of Processing Controls",
+      "openfda": {
+        "generic_name": []
+      }
+    }
+  },
+  {
+    "expected": "eligible",
+    "record": {
+      "recall_number": "D-0074-2027",
+      "event_id": "100128",
+      "product_description": "Abiraterone Acetate Tablets USP 500 mg, 60-count bottles, Rx only, Distributed by: Glenmark Pharmaceuticals USA, Elmwood Park, NJ 07407, NDC 68462-882-60",
+      "code_info": "Lot #: 13250135, Exp. Date 11/2027",
+      "report_date": "20261104",
+      "country": "United States",
+      "reason_for_recall": "Labeling: Not Elsewhere Classified",
+      "openfda": {
+        "generic_name": [
+          "ABIRATERONE ACETATE"
+        ]
+      }
+    }
+  },
+  {
+    "expected": "excluded",
+    "record": {
+      "recall_number": "D-0194-2027",
+      "event_id": "100387",
+      "product_description": "Propranolol Hydrochloride, 60 mg, Extended-Release Capsules, USP, 100-count bottles, Rx only, Manufactured by: Adare Pharmaceuticals Inc., Vandalia, OH 04377; Distributed by: Breckenridge Pharmaceutical, Inc., Berkeley Heights, NJ 07922. NDC: 51991-817-01",
+      "code_info": "Lot #: PK25110035, Exp Date: 05/2029",
+      "report_date": "20261202",
+      "country": "United States",
+      "reason_for_recall": "Presence of Foreign Substance: metal contamination identified as austenitic stainless steel",
+      "openfda": {
+        "generic_name": [
+          "PROPRANOLOL HYDROCHLORIDE"
+        ]
+      }
+    }
+  },
+  {
+    "expected": "excluded",
+    "record": {
+      "recall_number": "D-0246-2026",
+      "event_id": "98233",
+      "product_description": "Ondansetron Orally Disintegrating Tablets, USP, 4mg, 30 Tablets (3 blistercards each containing 10 tablets), Rx only, Manufactured for: Glenmark Pharmaceuticals Inc., USA Mahwah, NJ 07430, Product of India, NDC 68462-157-13",
+      "code_info": "Lot #: 19251311, Exp Date April 2027",
+      "report_date": "20260107",
+      "country": "United States",
+      "reason_for_recall": "Defective container: Preferred Pharmaceuticals received a letter from the manufacturer Glenmark, that the blister packs are not fully sealed and tablets falling out. Preferred Pharmaceuticals purchased the finished product and repackaged the product for sale.",
+      "openfda": {
+        "generic_name": [
+          "ONDANSETRON"
+        ]
+      }
+    }
+  },
+  {
+    "expected": "excluded",
+    "record": {
+      "recall_number": "D-0285-2025",
+      "event_id": "96325",
+      "product_description": "Neupogen (filgrastim) For Injection, 300mcg/1 mL, 1 mL Single Dose Vials, Rx Only, For Subcutaneous or Intravenous Use Only, Sterile Solution - No Preservative, Amgen Inc., Thousand Oaks, CA 91320, NDC 55513-530-01 (vial), NDC 55513-530-10 (box).",
+      "code_info": "Lot #: 1147300, 1147300A, Exp.: 2/28/2025; 1152064, Exp.:3/31/2025; 1154734, 1156806, Exp.: 8/31/2025; 1159109, Exp.: 10/31/2025; 1163909, Exp.: 2/28/2026; 1164631, Exp.: 5/31/2026; 1171366, 1182097, Exp.:8/31/2026; 1176114, Exp.: 2/28/2027; 1182094, Exp.:7/31/2027.",
+      "report_date": "20250326",
+      "country": "United States",
+      "reason_for_recall": "Stability data does not support expiry: the products have the potential to be out of specification at the time of expiry of 36-months.",
+      "openfda": {
+        "generic_name": [
+          "FILGRASTIM"
+        ]
+      }
+    }
+  },
+  {
+    "expected": "excluded",
+    "record": {
+      "recall_number": "D-0248-2025",
+      "event_id": "96306",
+      "product_description": "Avastin 1.25 mg/0.05 mL in 0.25 mL Syringe, For Intravitreal Injection Only, Office Use Only - Not for Resale - Single Use, This drug product was repackaged by Turbare Manufacturing, 925 Jeanette Drive, Conway, AR 72032, NDC: 83556-0101-01.",
+      "code_info": "Lot #s: 12122024@2 (BUD: 3/12/2025); 12192024@2 (BUD: 4/18/2025).",
+      "report_date": "20250305",
+      "country": "United States",
+      "reason_for_recall": "Lack of Assurance of Sterility: due to a quality control process deviation",
+      "openfda": {
+        "generic_name": []
+      }
+    }
+  },
+  {
+    "expected": "excluded",
+    "record": {
+      "recall_number": "D-0284-2026",
+      "event_id": "98239",
+      "product_description": "LUCKY ICE, Cool Mouthwash, Alcohol Free, 16.9oz, 12CT, UPC: 808829108989",
+      "code_info": "All lots within expiry distributed by Gold Star Distribution.",
+      "report_date": "20260121",
+      "country": "United States",
+      "reason_for_recall": "CGMP Deviations: Insanitary conditions including rodent exposure/activity in their distribution center.",
+      "openfda": {
+        "generic_name": []
+      }
+    }
+  },
+  {
+    "expected": "excluded",
+    "record": {
+      "recall_number": "D-0528-2026",
+      "event_id": "98503",
+      "product_description": "Webcol Alcohol Prep pad (70% isopropyl alcohol) 2 ply, 200 count boxes, Cardinal Health 200 LLC 3651 Birchwood Drive, Waukegan, IL 60085.",
+      "code_info": "Lot #: 25H065362; 25J013962; 25J034762; 25J064562; 25K004962; 25K041262; 25K065062;  25L015362; 25H065462; 25J014062; 25J035762; 25J064762; 25K005062; 25K041362;  25K065162; 25L015462; 25H066062; 25J014862; 25J035862; 25J064862; 25K006162;  25K041462; 25K065262; 25L015662; 25H066162; 25J014962; 25J035962; 25J064962;  25K006262; 25K041562; 25K065362; 25L016362; 25H066262; 25J033962; 25J050362; 25J065762; 25K006362; 25K041662; 25K064562; 25L015962; 25H066362; 25J034862;  25J050462; 25J066262; 25K005162; 25K040462; 25K064662; 25L016062; 25H066462;  25J034062; 25J050562; 25J066362; 25K006462; 25K040562; 25K065462; 25L030162;  25J013462; 25J034162; 25J050962; 25K004062; 25K019662; 25K040662; 25K065562; 25L058062; 25J013562; 25J034262; 25J051062; 25K004162; 25K020862; 25K040762;  25K065662; 25M022362; 25J014362; 25J034362; 25J051262; 25K005262; 25K020962;  25K040962; 25K066262; 25M028462; 25J014462; 25J034462; 25J051362; 25J065962;  25K019762; 25K041062; 25K066162; 25H065962; 25J034962; 25J051462; 25J065062;  25K019862; 25K041162; 25K064862; 25H065762; 25J035062; 25J051762; 25J065162;  25K021062; 25K041762; 25K065862; 25H065862; 25J035162; 25J051862; 25J066062; 25K021162; 25K041862; 25K079962; 25H066862; 25J035262; 25J051962; 25J066162;  25K021262; 25K041962; 25K080962; 25H066962; 25J035362; 25J075762;25K004262;  25K019962; 25K042162; 25K081062; 25J013162; 25J013662; 25J051162; 25K004362;  25K020062; 25K042262; 25K080062; 25J013262; 25J014562; 25J052062; 25K004462;  25K021362; 25K040862; 25K080162; 25J013362; 25J014662; 25J052162; 25K004562; 25K021462; 25K042062; 25K080262; 25J014162; 25J014762; 25J052262; 25K004662;  25K021562; 25K063862; 25K080362; 25J014262; 25J034562; 25J052362; 25K005362;  25K020162; 25K020562; 25K080462; 25H065562; 25J034662; 25J064362; 25K005462;  25K020262; 25K020362; 25K081162; 25H065662; 25J035462; 25J064462; 25K005562; 25K020662; 25K020462; 25K081262; 25H066562; 25J035562; 25J064662; 25K005662;  25K021662; 25K021962; 25K081362; 25H066662; 25J035662; 25J065262; 25K005762; 25K021762; 25K022062; 25K081462; 25H066762;25J050662; 25J065362; 25K004762;  25K021862; 25K063962; 25K081562; 25J012962; 25J050762; 25J065462; 25K004862;  25K040062; 25K064062; 25K080562; 25J013062; 25J050862; 25J065562; 25K005862;  25K040162; 25K064162; 25L014062; 25J013762;  25J051562;  25J065662; 25K005962;  25K040262; 25K064262; 25L014162; 25J013862; 25J051662; 25J065862; 25K006062;  25K040362; 25K064462; 25L015262 within Expiry",
+      "report_date": "20260325",
+      "country": "United States",
+      "reason_for_recall": "Non-Sterility: microbial contamination identified as Paenibacillus phoenicis",
+      "openfda": {
+        "generic_name": []
+      }
+    }
+  },
+  {
+    "expected": "excluded",
+    "record": {
+      "recall_number": "D-0250-2026",
+      "event_id": "98181",
+      "product_description": "Dexamethasone  Moxifloxacin  Ketorolac, 1 mg/mL, 0.5 mg/mL, 0.4 mg/mL) Single-Use Intraocular Injection, Imprimis NJOF, LLC., 1705 Route 46 West, Unit 6B, Ledgewood, NJ 07852, NDC 71384-513-01.",
+      "code_info": "Lot: 25APR001A, 25APR001B, Expires: 04/03/2026.",
+      "report_date": "20260114",
+      "country": "United States",
+      "reason_for_recall": "Presence of particulate matter - Glass like particles.",
+      "openfda": {
+        "generic_name": []
+      }
+    }
+  }
+]

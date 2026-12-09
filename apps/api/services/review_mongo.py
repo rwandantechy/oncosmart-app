@@ -22,6 +22,7 @@ EDITABLE_FIELDS = frozenset(
         "distributor",
         "publish_date",
         "source_country",
+        "affected_product",
     }
 )
 

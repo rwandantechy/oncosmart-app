@@ -54,7 +54,7 @@ def _inn(ingredient: str) -> str:
 
 
 class OncologyMedicines:
-    def __init__(self, catalog: list[dict]):
+    def __init__(self, catalog: list[dict], *, include_verified_aliases: bool = True):
         aliases = defaultdict(set)
         labels = [
             label for entry in catalog for label in [entry["name"], *entry.get("aliases", [])]
@@ -67,6 +67,13 @@ class OncologyMedicines:
                 self._index(aliases, brand[2], brand[1])
             else:
                 self._index(aliases, label)
+        for entry in catalog:
+            brand = BRAND_LABEL.fullmatch(entry["name"])
+            ingredients = entry.get("eligibility_ingredients") or [
+                _inn(part) for part in _ingredients(brand[2] if brand else entry["name"])
+            ]
+            for alias in entry.get("verified_aliases", []) if include_verified_aliases else ():
+                aliases[normalize_drug_name(alias)].update(ingredients)
         for brand_name, ingredients in REGULATOR_LABELS.items():
             aliases[normalize_drug_name(brand_name)] = set(_ingredients(ingredients))
 
@@ -94,9 +101,9 @@ class OncologyMedicines:
             aliases[normalize_drug_name(brand)].update(ingredients.values())
 
     @classmethod
-    def load(cls, path: Path = CATALOG_PATH) -> OncologyMedicines:
+    def load(cls, path: Path = CATALOG_PATH, **options) -> OncologyMedicines:
         with path.open(encoding="utf-8") as handle:
-            return cls(json.load(handle))
+            return cls(json.load(handle), **options)
 
     def match(self, text: str | None) -> MedicineMatch | None:
         if not text or _looks_non_oncology_product(text):

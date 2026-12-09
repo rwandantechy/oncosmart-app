@@ -18,6 +18,7 @@ EDITABLE_FIELDS = frozenset(
         "distributor",
         "publish_date",
         "source_country",
+        "affected_product",
     }
 )
 
@@ -30,6 +31,7 @@ def route_alert(alert: DraftAlert) -> str:
             settings.auto_approve_valid()
             and alert.status == ReviewStatus.approved
             and not alert.validation_errors
+            and not validate_alert(alert).validation_errors
         ):
             db.upsert_approved(connection, alert)
             connection.commit()
@@ -50,9 +52,13 @@ def pending() -> list[DraftAlert]:
 def approve(record_id: str) -> bool:
     with db.connect() as connection:
         db.ensure_schema(connection)
+        connection.execute("BEGIN IMMEDIATE")
         alert = db.get_review(connection, record_id)
-        if alert is None:
+        if alert is None or alert.status != ReviewStatus.pending:
             return False
+        checked = validate_alert(alert)
+        if checked.validation_errors:
+            raise ValueError(" ".join(checked.validation_errors))
         alert.status = ReviewStatus.approved
         alert.validation_errors = []
         db.upsert_approved(connection, alert)
@@ -80,6 +86,7 @@ def update(record_id: str, fields: dict[str, Any]) -> DraftAlert | None:
 
     with db.connect() as connection:
         db.ensure_schema(connection)
+        connection.execute("BEGIN IMMEDIATE")
         alert = db.get_review(connection, record_id)
         if alert is None or alert.status != ReviewStatus.pending:
             return None

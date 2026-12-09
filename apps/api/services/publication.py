@@ -12,6 +12,7 @@ from pymongo.errors import DuplicateKeyError
 from apps.api.core import settings
 from apps.api.db import mongo
 from apps.api.schemas.alerts import Alert
+from src.scrapers.eligibility import publication_decision
 
 FIELDS = tuple(Alert.model_fields)
 COMPARABLE = set(FIELDS) - {"scraped_at"}
@@ -40,15 +41,40 @@ def notice(record):
     return Alert.model_validate(candidate).model_dump()
 
 
+def _staged_record_id(collection, candidate):
+    record_id = candidate["record_id"]
+    product = candidate.get("affected_product") or {}
+    source_key = product.get("source_key") or ""
+    if candidate["source_id"] != "FDA_US" or not source_key.startswith("D-"):
+        return record_id
+    # FDA event URLs can cover several affected packs. Once an exact recall
+    # number has a stored ID, reuse it even if the displayed name changes.
+    existing = collection.find_one(
+        {"source_id": "FDA_US", "source_product_key": source_key}, {"_id": 1}
+    )
+    if existing:
+        return existing["_id"]
+    legacy = collection.find_one({"_id": record_id}, {"source_product_key": 1, "more_info": 1})
+    if legacy and (
+        (legacy.get("source_product_key") and legacy["source_product_key"] != source_key)
+        or (not legacy.get("source_product_key") and not (legacy.get("more_info") or "").startswith(product["name"]))
+    ):
+        return hashlib.sha256(f"FDA_US||{source_key}".encode()).hexdigest()
+    return record_id
+
+
 def stage_draft(alert):
     candidate = alert.model_dump()
-    record_id = alert.record_id
-    values = {key: candidate.get(key) for key in COMPARABLE}
+    collection = review_records()
+    record_id = _staged_record_id(collection, candidate)
+    candidate["record_id"] = record_id
+    candidate["source_product_key"] = (candidate.get("affected_product") or {}).get("source_key")
+    values = {key: candidate.get(key) for key in COMPARABLE | {"affected_product"}}
     signature = hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
     candidate.update(status="pending", source_signature=signature, revision=uuid4().hex)
     candidate.pop("raw_path", None)
     try:
-        result = review_records().update_one(
+        result = collection.update_one(
             {"_id": record_id, "source_signature": {"$ne": signature}},
             {"$set": candidate},
             upsert=True,
@@ -76,8 +102,14 @@ def change_status(record_id, status, actor):
         source = urlsplit(published["source_url"])
         if source.scheme not in {"https", "http"} or not source.hostname:
             raise ValueError("Provide a valid regulator notice URL before publication.")
-        fields.update(published=published, withdrawn=False)
+        decision = publication_decision(record, settings.drugs_catalog_path())
+        if decision.status != "eligible":
+            raise ValueError(f"Oncology eligibility {decision.status}: {decision.reason}")
+        fields.update(published=published, withdrawn=False,
+                      published_affected_product=record["affected_product"])
         event["notice"] = published
+        event["affected_product"] = record["affected_product"]
+        event["eligibility_evidence"] = list(decision.evidence)
     update = collection.update_one(
         {"_id": record_id, "status": "pending", "revision": record.get("revision")},
         {
@@ -91,6 +123,7 @@ def change_status(record_id, status, actor):
 def correction(record, actor):
     record_id = record["record_id"]
     collection = review_records()
+    stored = collection.find_one({"_id": record_id}, {"published_affected_product": 1})
     # Preserve an existing draft so concurrent requests cannot reset edited fields.
     try:
         result = collection.update_one(
@@ -98,6 +131,7 @@ def correction(record, actor):
             {
                 "$set": {
                     **notice(record),
+                    "affected_product": (stored or {}).get("published_affected_product"),
                     "status": "pending",
                     "validation_errors": [],
                     "extraction_method": "manual_correction",

@@ -8,6 +8,7 @@ from typing import Any, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.models import DrugAlert
+from src.scrapers.eligibility import AffectedProduct
 
 
 class ReviewStatus(str, Enum):
@@ -37,6 +38,7 @@ class DraftAlert(DrugAlert):
     validation_errors: list[str] = Field(default_factory=list)
     extraction_method: str = "existing_scraper"
     raw_path: Optional[str] = None
+    affected_product: AffectedProduct | None = None
 
     @classmethod
     def from_drug_alert(

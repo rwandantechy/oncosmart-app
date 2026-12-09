@@ -15,6 +15,7 @@ from apps.api.db import mongo
 from apps.api.schemas.auth import SessionUser
 from apps.api.services import product, publication
 from src.pipeline.models import DraftAlert
+from src.scrapers.eligibility import AffectedProduct
 
 
 @pytest.fixture
@@ -48,7 +49,8 @@ def stage_alert():
         source_org="U.S. FDA",
         source_country="United States",
         source_url="https://www.fda.gov/example-medicine-notice",
-        product_name="Fictional Medicine X",
+        product_name="Dasatinib",
+        affected_product=AffectedProduct(name="Dasatinib Tablets 100 mg", source_url="https://www.fda.gov/example-medicine-notice"),
         publish_date=date.today().isoformat(),
         scraped_at=publication.now().isoformat(),
         reason="Fictional recall notice.",
@@ -69,7 +71,7 @@ def test_approval_correction_and_withdrawal(product_client):
     response = client.post("/api/review/fictional-notice/approve", headers=admin)
     assert response.status_code == 200, response.text
     assert client.get("/api/alerts/fictional-notice").json()["product_name"] == alert.product_name
-    assert client.get("/api/alerts", params={"q": "Fictional Medicine X"}).json()["total"] == 1
+    assert client.get("/api/alerts", params={"q": "Dasatinib", "from": alert.publish_date}).json()["total"] == 1
     assert not publication.stage_draft(alert)
 
     base = "/api/admin/product/alerts/fictional-notice"
@@ -103,6 +105,40 @@ def test_approval_correction_and_withdrawal(product_client):
     )
 
 
+def test_mongo_approval_blocks_unrelated_or_unresolved_evidence(product_client):
+    client, admin, _ = product_client
+    for name in ("Propranolol 60 mg Capsules", "Unidentified product"):
+        alert = stage_alert()
+        alert.product_name = name
+        alert.affected_product = AffectedProduct(name=name, source_url=alert.source_url)
+        assert publication.stage_draft(alert)
+        response = client.post("/api/review/fictional-notice/approve", headers=admin)
+        assert response.status_code == 422
+        assert "Oncology eligibility" in response.json()["detail"]
+        assert client.get("/api/alerts/fictional-notice").status_code == 404
+
+
+def test_fda_drafts_preserve_public_id_when_another_pack_uses_the_same_event_id(product_client):
+    client, admin, _ = product_client
+    original = stage_alert()
+    original.affected_product.source_key = "D-0002-2027"
+    original.affected_product.batches = ["ORIGINAL"]
+    assert publication.stage_draft(original)
+    assert client.post("/api/review/fictional-notice/approve", headers=admin).status_code == 200
+
+    new_pack = original.model_copy(deep=True)
+    new_pack.affected_product.source_key = "D-0001-2027"
+    new_pack.affected_product.batches = ["SEPARATE"]
+    assert publication.stage_draft(new_pack)
+    original.record_id = "recomputed-id"
+    assert not publication.stage_draft(original)
+    rows = list(publication.review_records().find())
+    assert {row["source_product_key"] for row in rows} == {"D-0001-2027", "D-0002-2027"}
+    approved = publication.review_records().find_one({"_id": "fictional-notice"})
+    assert approved["published_affected_product"]["batches"] == ["ORIGINAL"]
+    assert approved["status"] == "approved"
+
+
 def test_match_requires_evidence_and_an_active_partner_agreement(product_client):
     client, admin, _ = product_client
     assert publication.stage_draft(stage_alert())
@@ -122,7 +158,7 @@ def test_match_requires_evidence_and_an_active_partner_agreement(product_client)
     assert response.status_code == 201, response.text
     agreement_id = response.json()["id"]
     identity = {
-        "brand": "Fictional Medicine X",
+        "brand": "Dasatinib",
         "licence_holder": "Example Holder",
         "manufacturer": "Example Manufacturer",
         "strength": "100 mg",

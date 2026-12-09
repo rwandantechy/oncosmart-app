@@ -1,8 +1,8 @@
 """Exercise the configured regulator sources with small offline responses."""
 
 import json
-from datetime import datetime
 import unittest
+from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
@@ -11,6 +11,7 @@ from bs4 import BeautifulSoup
 
 from src.pipeline.flows.ingest import process_source
 from src.pipeline.settings import load_sources
+from src.scrapers.eligibility import publication_decision
 from src.scrapers.nafdac import NafDacScraper
 
 
@@ -68,6 +69,10 @@ class RegulatorNoticesTest(unittest.TestCase):
             + """
         <div class="govuk-pagination__next"><a href="?page=2">Next</a></div>"""
         )
+        safety_url = "https://www.gov.uk/drug-safety-update/fluoropyrimidines"
+        safety_listing = row("fluoropyrimidines", "5-fluorouracil (intravenous), capecitabine and tegafur: DPD testing").replace(
+            "/drug-device-alerts/", "/drug-safety-update/"
+        )
         ema = self.sources["EMA_EU"]
         ema_notice = {
             "category": "Human",
@@ -92,6 +97,15 @@ class RegulatorNoticesTest(unittest.TestCase):
         )
         fixtures = {
             mhra["url"]: response(mhra["url"], html=listing),
+            mhra["safety_updates_url"]: response(mhra["safety_updates_url"], html=safety_listing),
+            "https://www.gov.uk/drug-device-alerts/bexarotene": response(
+                "https://www.gov.uk/drug-device-alerts/bexarotene",
+                html='<div class="govspeak"><h2>Medicine Details</h2><h3>Bexarotene 75 mg soft capsules</h3></div>',
+            ),
+            "https://www.gov.uk/drug-device-alerts/metronidazole": response(
+                "https://www.gov.uk/drug-device-alerts/metronidazole",
+                html='<div class="govspeak"><h2>Medicine Details</h2><h3>Metronidazole</h3></div>',
+            ),
             mhra_next: response(
                 mhra_next, html=row("metronidazole", "Medicine recall: Metronidazole")
             ),
@@ -127,11 +141,17 @@ class RegulatorNoticesTest(unittest.TestCase):
                 ]:
                     with self.subTest(source=source["id"]):
                         result = process_source(source)
-                        self.assertEqual(len(result), 1)
-                        self.assertEqual(result[0].source_url, url)
-                        self.assertEqual(result[0].publish_date, "2026-07-03")
-                        self.assertTrue(Path(result[0].raw_path).is_file())
-                self.assertEqual(request.call_count, 4)
+                        eligible = [draft for draft in result if publication_decision(draft.model_dump()).status == "eligible"]
+                        main = next(draft for draft in eligible if draft.source_url == url)
+                        self.assertEqual(main.publish_date, "2026-07-03")
+                        self.assertTrue(Path(main.raw_path).is_file())
+                        if source["id"] == "MHRA_UK":
+                            self.assertEqual({draft.product_name for draft in eligible if draft.source_url == safety_url},
+                                             {"5-fluorouracil (intravenous)", "capecitabine", "tegafur"})
+                            self.assertEqual(len(eligible), 4)
+                        else:
+                            self.assertEqual(len(eligible), 1)
+                self.assertEqual(request.call_count, 7)
 
     def test_ghana_collects_public_pdf_notices_across_searches(self):
         source = self.sources["FDA_GH"]
