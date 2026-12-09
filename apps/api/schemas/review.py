@@ -25,6 +25,10 @@ class ReviewItem(BaseModel):
     status: str
     validation_errors: list[str]
     extraction_method: str
+    catalog_match: Optional[str] = None
+    matched_inns: list[str] = Field(default_factory=list)
+    source_recall_number: Optional[str] = None
+    source_fallback_url: Optional[str] = None
 
 
 class ReviewPage(BaseModel):

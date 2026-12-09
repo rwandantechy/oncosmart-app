@@ -10,6 +10,7 @@ from src.pipeline.review import service as queue
 
 from ..core import content
 from . import publication, review_mongo
+from .review_evidence import with_review_evidence
 from .source_links import with_official_source_url
 
 logger = logging.getLogger(__name__)
@@ -44,10 +45,9 @@ def pending() -> dict:
             sqlite_items = []
         review_mongo.hydrate_from_sqlite_if_empty(sqlite_items)
         items = review_mongo.pending()
-        return {"items": items, "total": len(items)}
-
-    items = [_item(alert) for alert in queue.pending()]
-    return {"items": items, "total": len(items)}
+    else:
+        items = [_item(alert) for alert in queue.pending()]
+    return {"items": [with_review_evidence(item) for item in items], "total": len(items)}
 
 
 def approve(record_id: str, actor: str = "reviewer") -> dict:
@@ -84,11 +84,11 @@ def update(record_id: str, fields: dict) -> dict:
             item = review_mongo.update(record_id, fields)
             if item is None:
                 raise NotFound(record_id)
-            return item
+            return with_review_evidence(item)
         alert = queue.update(record_id, fields)
         if alert is None:
             raise NotFound(record_id)
-        return _item(alert)
+        return with_review_evidence(_item(alert))
     except sqlite3.OperationalError as error:
         raise WriteUnavailable(content.ERRORS["review_write_unavailable"]) from error
 
