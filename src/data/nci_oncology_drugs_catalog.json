@@ -36,6 +36,9 @@
     "eligibility_ingredients": [
       "abiraterone"
     ],
+    "verified_aliases": [
+      "Abirtega"
+    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Referenced medicine has an established direct cancer treatment indication.",
@@ -43,10 +46,7 @@
         "https://www.cancer.gov/about-cancer/treatment/drugs/abirateroneacetate",
         "https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0076-2027%22"
       ]
-    },
-    "verified_aliases": [
-      "Abirtega"
-    ]
+    }
   },
   {
     "id": "nanoparticlepaclitaxel",
@@ -1648,6 +1648,9 @@
       "Prolia (Denosumab)",
       "Xgeva (Denosumab)"
     ],
+    "verified_aliases": [
+      "Ponlimsi"
+    ],
     "oncology_eligibility": {
       "status": "excluded",
       "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
@@ -1655,10 +1658,7 @@
         "https://www.cancer.gov/about-cancer/treatment/drugs/denosumab",
         "https://www.ema.europa.eu/en/medicines/human/EPAR/ponlimsi"
       ]
-    },
-    "verified_aliases": [
-      "Ponlimsi"
-    ]
+    }
   },
   {
     "id": "dexamethasone",
@@ -1741,6 +1741,10 @@
     "aliases": [
       "Doxorubicin Hydrochloride Liposome"
     ],
+    "verified_aliases": [
+      "Caelyx",
+      "Caelyx pegylated liposomal"
+    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Referenced medicine has an established direct cancer treatment indication.",
@@ -1748,11 +1752,7 @@
         "https://www.cancer.gov/about-cancer/treatment/drugs/doxorubicin-hydrochloride-liposome",
         "https://www.ema.europa.eu/en/medicines/human/EPAR/caelyx-pegylated-liposomal"
       ]
-    },
-    "verified_aliases": [
-      "Caelyx",
-      "Caelyx pegylated liposomal"
-    ]
+    }
   },
   {
     "id": "durvalumab",
@@ -2086,6 +2086,9 @@
     "eligibility_ingredients": [
       "fluorouracil"
     ],
+    "verified_aliases": [
+      "5-Fluorouracil"
+    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Systemic fluorouracil has established direct cancer use.",
@@ -2098,10 +2101,7 @@
       "deny_routes": [
         "topical"
       ]
-    },
-    "verified_aliases": [
-      "5-Fluorouracil"
-    ]
+    }
   },
   {
     "id": "toremifene",
@@ -2474,6 +2474,9 @@
     "aliases": [
       "Zoladex (Goserelin Acetate)"
     ],
+    "verified_aliases": [
+      "Zoladex"
+    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Referenced medicine has an established direct cancer treatment indication.",
@@ -2481,10 +2484,7 @@
         "https://www.cancer.gov/about-cancer/treatment/drugs/goserelinacetate",
         "https://seer.cancer.gov/seertools/seerrx/"
       ]
-    },
-    "verified_aliases": [
-      "Zoladex"
-    ]
+    }
   },
   {
     "id": "treosulfan",
@@ -2902,6 +2902,9 @@
     "aliases": [
       "Ruxolitinib Phosphate"
     ],
+    "verified_aliases": [
+      "Jakavi"
+    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Oral ruxolitinib has established direct cancer use.",
@@ -2922,10 +2925,7 @@
       "deny_names": [
         "opzelura"
       ]
-    },
-    "verified_aliases": [
-      "Jakavi"
-    ]
+    }
   },
   {
     "id": "pirtobrutinib",
@@ -2950,16 +2950,16 @@
     "aliases": [
       "Mitomycin"
     ],
+    "verified_aliases": [
+      "Mitomycin-C"
+    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Referenced medicine has an established direct cancer treatment indication.",
       "evidence": [
         "https://www.cancer.gov/about-cancer/treatment/drugs/mitomycin"
       ]
-    },
-    "verified_aliases": [
-      "Mitomycin-C"
-    ]
+    }
   },
   {
     "id": "zidesmatinib",
@@ -3284,16 +3284,16 @@
     "eligibility_ingredients": [
       "lutetium lu 177 vipivotide tetraxetan"
     ],
+    "verified_aliases": [
+      "Pluvicto"
+    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Referenced medicine has an established direct cancer treatment indication.",
       "evidence": [
         "https://www.cancer.gov/about-cancer/treatment/drugs/lutetium-lu-177-vipivotide-tetraxetan"
       ]
-    },
-    "verified_aliases": [
-      "Pluvicto"
-    ]
+    }
   },
   {
     "id": "olaparib",
@@ -3399,6 +3399,9 @@
       "Trexall (Methotrexate Sodium)",
       "Xatmep (Methotrexate Sodium)"
     ],
+    "verified_aliases": [
+      "JAMP Methotrexate"
+    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Methotrexate has established direct cancer use and non-cancer uses.",
@@ -3410,10 +3413,7 @@
         "intravitreal",
         "ophthalmic"
       ]
-    },
-    "verified_aliases": [
-      "JAMP Methotrexate"
-    ]
+    }
   },
   {
     "id": "methylnaltrexonebromide",
@@ -3442,6 +3442,10 @@
     "aliases": [
       "Zusduri (Mitomycin Intravesical Solution)"
     ],
+    "verified_aliases": [
+      "Mitomycin medac",
+      "Mito-Medac"
+    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Referenced medicine has an established direct cancer treatment indication.",
@@ -3449,11 +3453,7 @@
         "https://www.cancer.gov/about-cancer/treatment/drugs/mitomycin-intravesical-solution",
         "https://assets.hpra.ie/products/Human/19351/5c329661-5585-4448-8376-194ab70a995c.pdf"
       ]
-    },
-    "verified_aliases": [
-      "Mitomycin medac",
-      "Mito-Medac"
-    ]
+    }
   },
   {
     "id": "mitoxantronehydrochloride",
@@ -3851,6 +3851,10 @@
     "aliases": [
       "Phesgo (Pertuzumab, Trastuzumab, and Hyaluronidase-zzxf)"
     ],
+    "verified_aliases": [
+      "Phesgo",
+      "Pertuzumab and Trastuzumab"
+    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Referenced medicine has an established direct cancer treatment indication.",
@@ -3858,11 +3862,7 @@
         "https://www.cancer.gov/about-cancer/treatment/drugs/pertuzumabtrastuzumabandhyaluronidase-zzxf",
         "https://www.ema.europa.eu/en/medicines/human/EPAR/phesgo"
       ]
-    },
-    "verified_aliases": [
-      "Phesgo",
-      "Pertuzumab and Trastuzumab"
-    ]
+    }
   },
   {
     "id": "pexidartinib",
@@ -4021,6 +4021,9 @@
       "Ruxience (Rituximab)",
       "Truxima (Rituximab)"
     ],
+    "verified_aliases": [
+      "MabThera"
+    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Referenced medicine has an established direct cancer treatment indication.",
@@ -4029,10 +4032,7 @@
         "https://www.ema.europa.eu/en/medicines/human/EPAR/mabthera",
         "https://seer.cancer.gov/seertools/seerrx/"
       ]
-    },
-    "verified_aliases": [
-      "MabThera"
-    ]
+    }
   },
   {
     "id": "r-ice",
