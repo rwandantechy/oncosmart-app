@@ -10,19 +10,29 @@ from ..core import content
 from ..schemas.alerts import Alert, AlertFilters
 from ..services import alerts, insights
 from ..services.grounded_ai import explain_alert_record
+from ..services.source_links import fda_enforcement_record
 
 router = APIRouter(tags=["alerts"])
 
 
 @router.get("/api/alerts")
 def list_alerts(filters: Annotated[AlertFilters, Depends(AlertFilters.as_query)]) -> dict:
-    return alerts.search(filters)
+    page = alerts.search(filters)
+    for record in page["items"]:
+        _, fallback = fda_enforcement_record(record.get("source_id"), record.get("source_url"))
+        if fallback:
+            record["source_fallback_url"] = fallback
+    return page
 
 
 @router.get("/api/alerts/geo")
 def alert_geo() -> dict:
-    """Public country counts for the world map on search and workspace views."""
-    return {"countries": insights.country_counts()}
+    """Public filter options from the same notices served by search."""
+    regulators = {row["reporting_regulator"] for row in insights.sources()}
+    return {
+        "countries": insights.country_counts(),
+        "regulators": sorted(filter(None, regulators)),
+    }
 
 
 @router.get("/api/alerts/{record_id}", response_model=Alert)
