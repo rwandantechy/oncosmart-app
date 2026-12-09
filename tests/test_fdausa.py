@@ -66,6 +66,7 @@ def test_standardize_mocked(fdausa_scraper, monkeypatch) -> None:
     sample_records = [
         {
             "event_id": "9999",
+            "recall_number": "D-0122-2021",
             "country": "United States",
             "product_description": "Herceptin, 10 mg/4 mL, Mfd by: ProRx, Exton, PA. NDC: 84139",
             "reason_for_recall": "Lack of Assurance of Sterility",
@@ -97,11 +98,15 @@ def test_standardize_mocked(fdausa_scraper, monkeypatch) -> None:
     )
 
 
-def test_official_html_url_prefers_recall_number(fdausa_scraper) -> None:
-    """Product-level iRES HTML is preferred when recall_number is present."""
+def test_official_html_url_prefers_event_id(fdausa_scraper) -> None:
     url = fdausa_scraper._official_html_url(
         {"event_id": "86749", "recall_number": "D-0122-2021"}
     )
+    assert url == "https://www.accessdata.fda.gov/scripts/ires/index.cfm?Event=86749"
+
+
+def test_official_html_url_can_fall_back_to_recall_number(fdausa_scraper) -> None:
+    url = fdausa_scraper._official_html_url({"recall_number": "D-0122-2021"})
     assert url == (
         "https://www.accessdata.fda.gov/scripts/ires/index.cfm?Product=D-0122-2021"
     )

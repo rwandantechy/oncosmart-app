@@ -61,14 +61,14 @@ def fda_enforcement_html_url(
     event_id: str | None = None,
     recall_number: str | None = None,
 ) -> str:
-    """Official FDA Enforcement Report HTML page (not openFDA JSON)."""
+    """Link to the FDA enforcement event when openFDA provides its ID."""
 
     recall_number = (recall_number or "").strip()
     event_id = (event_id or "").strip()
-    if recall_number:
-        return FDA_IRES_PRODUCT_URL.format(recall_number=recall_number)
     if event_id:
         return FDA_IRES_EVENT_URL.format(event_id=event_id)
+    if recall_number:
+        return FDA_IRES_PRODUCT_URL.format(recall_number=recall_number)
     return FDA_RECALLS_HOME
 
 
