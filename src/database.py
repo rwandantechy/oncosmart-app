@@ -1,11 +1,14 @@
 """Database connection utilities."""
 
+import json
 import sqlite3
 from pathlib import Path
 
 import pandas as pd
 
 from src.models import DrugAlert
+from src.pipeline.storage.db import ensure_affected_product_column
+from src.scrapers.eligibility import publication_decision
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 DB_PATH = DATA_DIR / "recalls.db"
@@ -43,7 +46,19 @@ def upsert_df(conn: sqlite3.Connection, data: list[DrugAlert]) -> None:
 
     if not data:
         return None
-    data = [alert.model_dump() for alert in data]
+    rows = []
+    for alert in data:
+        record = alert.model_dump()
+        if publication_decision(record).status == "eligible":
+            rows.append({
+                **alert.model_dump(include=set(DrugAlert.model_fields)),
+                "affected_product": json.dumps(record["affected_product"]),
+            })
+    data = rows
+    if not data:
+        return None
+
+    ensure_affected_product_column(conn, "recalls")
     cols = list(data[0].keys())
 
     placeholders = ", ".join(["?"] * len(cols))
@@ -65,6 +80,7 @@ def upsert_df(conn: sqlite3.Connection, data: list[DrugAlert]) -> None:
         publish_date   = COALESCE(excluded.publish_date, recalls.publish_date),
         reason         = COALESCE(excluded.reason, recalls.reason),
         more_info      = COALESCE(excluded.more_info, recalls.more_info),
+        affected_product = excluded.affected_product,
 
         -- scraped_at: keep the most recent non-null timestamp
         scraped_at = CASE
@@ -85,7 +101,9 @@ def create_csv():
     with sqlite3.connect(DB_PATH) as conn:
         cursor = conn.cursor()
 
-        query = "SELECT * FROM recalls"
+        query = """SELECT record_id, source_id, source_org, source_url, product_name,
+                          source_country, manufacturer, distributor, publish_date,
+                          scraped_at, reason, more_info FROM recalls"""
         cursor.execute(query)
         data = cursor.fetchall()
 

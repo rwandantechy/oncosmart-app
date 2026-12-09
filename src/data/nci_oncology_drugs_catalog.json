@@ -15,7 +15,14 @@
     "match_token": "abemaciclib",
     "aliases": [
       "Verzenio (Abemaciclib)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/abemaciclib"
+      ]
+    }
   },
   {
     "id": "abirateroneacetate",
@@ -25,6 +32,20 @@
     "aliases": [
       "Yonsa (Abiraterone Acetate)",
       "Zytiga (Abiraterone Acetate)"
+    ],
+    "eligibility_ingredients": [
+      "abiraterone"
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/abirateroneacetate",
+        "https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0076-2027%22"
+      ]
+    },
+    "verified_aliases": [
+      "Abirtega"
     ]
   },
   {
@@ -68,7 +89,14 @@
     "match_token": "acalabrutinib",
     "aliases": [
       "Calquence (Acalabrutinib Maleate Monohydrate)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/acalabrutinib"
+      ]
+    }
   },
   {
     "id": "ac-t",
@@ -83,7 +111,14 @@
     "match_token": "actemra",
     "aliases": [
       "Tocilizumab"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/tocilizumab"
+      ]
+    }
   },
   {
     "id": "adagrasib",
@@ -116,7 +151,14 @@
     "match_token": "ado-trastuzumab",
     "aliases": [
       "Kadcyla (Ado-Trastuzumab Emtansine)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/ado-trastuzumab-emtansine"
+      ]
+    }
   },
   {
     "id": "doxorubicinhydrochloride",
@@ -125,7 +167,14 @@
     "match_token": "adriamycin",
     "aliases": [
       "Doxorubicin Hydrochloride"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/doxorubicinhydrochloride"
+      ]
+    }
   },
   {
     "id": "nadofaragene-firadenovec-vncg",
@@ -161,7 +210,14 @@
     "match_token": "afinitor",
     "aliases": [
       "Everolimus"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "This product or use needs formulation-specific or clinical evidence.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/everolimus"
+      ]
+    }
   },
   {
     "id": "niraparib-tosylate-monohydrate-and-abiraterone-acetate",
@@ -170,7 +226,14 @@
     "match_token": "akeega",
     "aliases": [
       "Niraparib Tosylate Monohydrate and Abiraterone Acetate"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/niraparib-tosylate-monohydrate-and-abiraterone-acetate"
+      ]
+    }
   },
   {
     "id": "netupitant-palonosetronhydrochloride",
@@ -180,7 +243,14 @@
     "aliases": [
       "Netupitant and Palonosetron Hydrochloride",
       "Palonosetron Hydrochloride and Netupitant"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Antiemetic or prevention of treatment-related nausea.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/netupitant-palonosetronhydrochloride"
+      ]
+    }
   },
   {
     "id": "imiquimod",
@@ -210,7 +280,14 @@
     "match_token": "alecensa",
     "aliases": [
       "Alectinib"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/alectinib"
+      ]
+    }
   },
   {
     "id": "alemtuzumab",
@@ -219,7 +296,14 @@
     "match_token": "alemtuzumab",
     "aliases": [
       "Campath (Alemtuzumab)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "This product or use needs formulation-specific or clinical evidence.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/alemtuzumab"
+      ]
+    }
   },
   {
     "id": "pemetrexeddisodium",
@@ -228,7 +312,14 @@
     "match_token": "alimta",
     "aliases": [
       "Pemetrexed Disodium"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/pemetrexeddisodium"
+      ]
+    }
   },
   {
     "id": "melphalan-hydrochloride",
@@ -257,7 +348,14 @@
     "match_token": "aloxi",
     "aliases": [
       "Palonosetron Hydrochloride"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Antiemetic or prevention of treatment-related nausea.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/palonosetronhydrochloride"
+      ]
+    }
   },
   {
     "id": "alpelisib",
@@ -287,7 +385,21 @@
       "Bevacizumab",
       "Mvasi (Bevacizumab)",
       "Zirabev (Bevcizumab)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Systemic oncology presentation has established direct use.",
+      "evidence": [
+        "https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/125085s340lbl.pdf"
+      ],
+      "deny_routes": [
+        "intravitreal",
+        "ophthalmic"
+      ],
+      "deny_names": [
+        "lytenava"
+      ]
+    }
   },
   {
     "id": "aminolevulinicacid",
@@ -306,7 +418,14 @@
     "match_token": "amifostine",
     "aliases": [
       "Ethyol (Amifostine)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/amifostine"
+      ]
+    }
   },
   {
     "id": "amivantamab-and-hyaluronidase",
@@ -342,7 +461,14 @@
     "match_token": "anastrozole",
     "aliases": [
       "Arimidex (Anastrozole)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/anastrozole"
+      ]
+    }
   },
   {
     "id": "nogapendekin-alfa-inbakicept-pmln",
@@ -369,7 +495,14 @@
     "match_token": "aprepitant",
     "aliases": [
       "Emend (Aprepitant)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Antiemetic or prevention of treatment-related nausea.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/aprepitant"
+      ]
+    }
   },
   {
     "id": "darbepoetinalfa",
@@ -378,7 +511,14 @@
     "match_token": "aranesp",
     "aliases": [
       "Darbepoetin Alfa"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Supportive care for treatment complications.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/darbepoetinalfa"
+      ]
+    }
   },
   {
     "id": "pamidronatedisodium",
@@ -387,7 +527,14 @@
     "match_token": "aredia",
     "aliases": [
       "Pamidronate Disodium"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/pamidronatedisodium"
+      ]
+    }
   },
   {
     "id": "exemestane",
@@ -405,7 +552,14 @@
     "match_token": "arranon",
     "aliases": [
       "Nelarabine"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/nelarabine"
+      ]
+    }
   },
   {
     "id": "arsenictrioxide",
@@ -423,7 +577,14 @@
     "match_token": "arzerra",
     "aliases": [
       "Ofatumumab"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "This product or use needs formulation-specific or clinical evidence.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/ofatumumab"
+      ]
+    }
   },
   {
     "id": "asciminib-hydrochloride",
@@ -468,7 +629,14 @@
     "match_token": "atezolizumab",
     "aliases": [
       "Tecentriq (Atezolizumab)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/atezolizumab"
+      ]
+    }
   },
   {
     "id": "atezolizumab-and-hyaluronidase-tqjs",
@@ -522,7 +690,14 @@
     "match_token": "axicabtagene",
     "aliases": [
       "Yescarta (Axicabtagene Ciloleucel)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/axicabtageneciloleucel"
+      ]
+    }
   },
   {
     "id": "axitinib",
@@ -541,7 +716,14 @@
     "aliases": [
       "Onureg (Azacitidine)",
       "Vidaza (Azacitidine)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/azacitidine"
+      ]
+    }
   },
   {
     "id": "iobenguanei131",
@@ -602,7 +784,14 @@
     "aliases": [
       "Bendeka (Bendamustine Hydrochloride)",
       "Treanda (Bendamustine Hydrochloride)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/bendamustinehydrochloride"
+      ]
+    }
   },
   {
     "id": "bep",
@@ -644,7 +833,14 @@
     "match_token": "bexarotene",
     "aliases": [
       "Targretin (Bexarotene)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/bexarotene"
+      ]
+    }
   },
   {
     "id": "bicalutamide",
@@ -653,7 +849,14 @@
     "match_token": "bicalutamide",
     "aliases": [
       "Casodex (Bicalutamide)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/bicalutamide"
+      ]
+    }
   },
   {
     "id": "carmustine",
@@ -671,7 +874,14 @@
     "match_token": "binimetinib",
     "aliases": [
       "Mektovi (Binimetinib)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/binimetinib"
+      ]
+    }
   },
   {
     "id": "zenocutuzumab-zbco",
@@ -686,7 +896,14 @@
     "id": "bleomycin",
     "name": "Bleomycin Sulfate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/bleomycin",
-    "match_token": "bleomycin"
+    "match_token": "bleomycin",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/bleomycin"
+      ]
+    }
   },
   {
     "id": "blinatumomab",
@@ -704,7 +921,14 @@
     "match_token": "bortezomib",
     "aliases": [
       "Velcade (Bortezomib)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/bortezomib"
+      ]
+    }
   },
   {
     "id": "bosutinib",
@@ -765,7 +989,14 @@
     "aliases": [
       "Busulfex (Busulfan)",
       "Myleran (Busulfan)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/busulfan"
+      ]
+    }
   },
   {
     "id": "cabazitaxel",
@@ -774,7 +1005,14 @@
     "match_token": "cabazitaxel",
     "aliases": [
       "Jevtana (Cabazitaxel)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/cabazitaxel"
+      ]
+    }
   },
   {
     "id": "caplacizumab-yhdp",
@@ -826,7 +1064,14 @@
     "match_token": "camptosar",
     "aliases": [
       "Irinotecan Hydrochloride"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/irinotecanhydrochloride"
+      ]
+    }
   },
   {
     "id": "capecitabine",
@@ -835,7 +1080,14 @@
     "match_token": "capecitabine",
     "aliases": [
       "Xeloda (Capecitabine)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/capecitabine"
+      ]
+    }
   },
   {
     "id": "capivasertib",
@@ -872,7 +1124,17 @@
       "Fluoroplex (Fluorouracil Topical)",
       "Fluorouracil Topical",
       "Tolak (Fluorouracil Topical)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "Topical oncology eligibility depends on the specific labelled product.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/fluorouracil-topical"
+      ],
+      "deny_names": [
+        "carac"
+      ]
+    }
   },
   {
     "id": "carboplatin",
@@ -881,7 +1143,14 @@
     "match_token": "carboplatin",
     "aliases": [
       "Paraplatin (Carboplatin)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/carboplatin"
+      ]
+    }
   },
   {
     "id": "carboplatin-taxol",
@@ -929,7 +1198,14 @@
     "match_token": "cemiplimab-rwlc",
     "aliases": [
       "Libtayo (Cemiplimab-rwlc)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/cemiplimab-rwlc"
+      ]
+    }
   },
   {
     "id": "ceritinib",
@@ -957,7 +1233,14 @@
     "match_token": "cetuximab",
     "aliases": [
       "Erbitux (Cetuximab)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/cetuximab"
+      ]
+    }
   },
   {
     "id": "cev",
@@ -972,7 +1255,14 @@
     "match_token": "chlorambucil",
     "aliases": [
       "Leukeran (Chlorambucil)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/chlorambucil"
+      ]
+    }
   },
   {
     "id": "chlorambucil-prednisone",
@@ -990,13 +1280,31 @@
     "id": "cisplatin",
     "name": "Cisplatin",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/cisplatin",
-    "match_token": "cisplatin"
+    "match_token": "cisplatin",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/cisplatin"
+      ]
+    }
   },
   {
     "id": "cladribine",
     "name": "Cladribine",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/cladribine",
-    "match_token": "cladribine"
+    "match_token": "cladribine",
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "Mavenclad is for multiple sclerosis. Other presentations need indication evidence.",
+      "evidence": [
+        "https://www.ema.europa.eu/en/medicines/human/EPAR/mavenclad",
+        "https://www.cancer.gov/about-cancer/treatment/drugs/cladribine"
+      ],
+      "deny_names": [
+        "mavenclad"
+      ]
+    }
   },
   {
     "id": "clofarabine",
@@ -1095,7 +1403,14 @@
     "id": "cyclophosphamide",
     "name": "Cyclophosphamide",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/cyclophosphamide",
-    "match_token": "cyclophosphamide"
+    "match_token": "cyclophosphamide",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/cyclophosphamide"
+      ]
+    }
   },
   {
     "id": "ramucirumab",
@@ -1110,7 +1425,14 @@
     "id": "cytarabine",
     "name": "Cytarabine",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/cytarabine",
-    "match_token": "cytarabine"
+    "match_token": "cytarabine",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/cytarabine"
+      ]
+    }
   },
   {
     "id": "dabrafenib",
@@ -1125,7 +1447,14 @@
     "id": "dacarbazine",
     "name": "Dacarbazine",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/dacarbazine",
-    "match_token": "dacarbazine"
+    "match_token": "dacarbazine",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/dacarbazine"
+      ]
+    }
   },
   {
     "id": "decitabine",
@@ -1134,7 +1463,14 @@
     "match_token": "dacogen",
     "aliases": [
       "Decitabine"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/decitabine"
+      ]
+    }
   },
   {
     "id": "dacomitinib",
@@ -1161,7 +1497,14 @@
     "match_token": "daratumumab",
     "aliases": [
       "Darzalex (Daratumumab)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/daratumumab"
+      ]
+    }
   },
   {
     "id": "daratumumabandhyaluronidase-fihj",
@@ -1197,7 +1540,14 @@
     "match_token": "dasatinib",
     "aliases": [
       "Sprycel (Dasatinib)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/dasatinib"
+      ]
+    }
   },
   {
     "id": "datopotamab-deruxtecan-dlnk",
@@ -1212,7 +1562,14 @@
     "id": "daunorubicinhydrochloride",
     "name": "Daunorubicin Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/daunorubicinhydrochloride",
-    "match_token": "daunorubicin"
+    "match_token": "daunorubicin",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/daunorubicinhydrochloride"
+      ]
+    }
   },
   {
     "id": "daunorubicinhydrochlorideandcytarabineliposome",
@@ -1248,7 +1605,14 @@
     "match_token": "defibrotide",
     "aliases": [
       "Defitelio (Defibrotide Sodium)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/defibrotide-sodium"
+      ]
+    }
   },
   {
     "id": "degarelix",
@@ -1257,7 +1621,14 @@
     "match_token": "degarelix",
     "aliases": [
       "Firmagon (Degarelix)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/degarelix"
+      ]
+    }
   },
   {
     "id": "denileukindiftitox-cxdl",
@@ -1276,13 +1647,31 @@
     "aliases": [
       "Prolia (Denosumab)",
       "Xgeva (Denosumab)"
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/denosumab",
+        "https://www.ema.europa.eu/en/medicines/human/EPAR/ponlimsi"
+      ]
+    },
+    "verified_aliases": [
+      "Ponlimsi"
     ]
   },
   {
     "id": "dexamethasone",
     "name": "Dexamethasone",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/dexamethasone",
-    "match_token": "dexamethasone"
+    "match_token": "dexamethasone",
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "This product or use needs formulation-specific or clinical evidence.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/dexamethasone"
+      ]
+    }
   },
   {
     "id": "dexrazoxanehydrochloride",
@@ -1292,7 +1681,14 @@
     "aliases": [
       "Totect (Dexrazoxane Hydrochloride)",
       "Zinecard (Dexrazoxane Hydrochloride)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/dexrazoxanehydrochloride"
+      ]
+    }
   },
   {
     "id": "dinutuximab",
@@ -1310,7 +1706,14 @@
     "match_token": "docetaxel",
     "aliases": [
       "Taxotere (Docetaxel)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/docetaxel"
+      ]
+    }
   },
   {
     "id": "dordaviprone-hydrochloride",
@@ -1337,6 +1740,18 @@
     "match_token": "doxil",
     "aliases": [
       "Doxorubicin Hydrochloride Liposome"
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/doxorubicin-hydrochloride-liposome",
+        "https://www.ema.europa.eu/en/medicines/human/EPAR/caelyx-pegylated-liposomal"
+      ]
+    },
+    "verified_aliases": [
+      "Caelyx",
+      "Caelyx pegylated liposomal"
     ]
   },
   {
@@ -1346,7 +1761,14 @@
     "match_token": "durvalumab",
     "aliases": [
       "Imfinzi (Durvalumab)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/durvalumab"
+      ]
+    }
   },
   {
     "id": "eflornithine-hydrochloride",
@@ -1355,7 +1777,14 @@
     "match_token": "eflornithine",
     "aliases": [
       "Iwilfin (Eflornithine Hydrochloride)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/eflornithine-hydrochloride"
+      ]
+    }
   },
   {
     "id": "elacestrant-dihydrochloride",
@@ -1383,7 +1812,14 @@
     "aliases": [
       "Leuprolide Acetate",
       "Lupron Depot (Leuprolide Acetate)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/leuprolideacetate"
+      ]
+    }
   },
   {
     "id": "rasburicase",
@@ -1392,7 +1828,14 @@
     "match_token": "elitek",
     "aliases": [
       "Rasburicase"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/rasburicase"
+      ]
+    }
   },
   {
     "id": "epirubicinhydrochloride",
@@ -1419,7 +1862,14 @@
     "match_token": "eloxatin",
     "aliases": [
       "Oxaliplatin"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/oxaliplatin"
+      ]
+    }
   },
   {
     "id": "elranatamab-bcmm",
@@ -1473,7 +1923,14 @@
     "match_token": "enasidenib",
     "aliases": [
       "Idhifa (Enasidenib Mesylate)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/enasidenibmesylate"
+      ]
+    }
   },
   {
     "id": "enfortumabvedotin-ejfv",
@@ -1518,7 +1975,14 @@
     "match_token": "enzalutamide",
     "aliases": [
       "Xtandi (Enzalutamide)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/enzalutamide"
+      ]
+    }
   },
   {
     "id": "epcoritamab-bysp",
@@ -1544,7 +2008,14 @@
       "Epogen (Epoetin Alfa)",
       "Procrit (Epoetin Alfa)",
       "Retacrit (Epoetin Alfa)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Supportive care for treatment complications.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/epoetinalfa"
+      ]
+    }
   },
   {
     "id": "eribulinmesylate",
@@ -1586,7 +2057,14 @@
     "id": "etoposide",
     "name": "Etoposide",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/etoposide",
-    "match_token": "etoposide"
+    "match_token": "etoposide",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/etoposide"
+      ]
+    }
   },
   {
     "id": "raloxifenehydrochloride",
@@ -1604,6 +2082,25 @@
     "match_token": "5-fu",
     "aliases": [
       "Fluorouracil Injection"
+    ],
+    "eligibility_ingredients": [
+      "fluorouracil"
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Systemic fluorouracil has established direct cancer use.",
+      "evidence": [
+        "https://www.gov.uk/drug-safety-update/5-fluorouracil-intravenous-capecitabine-tegafur-dpd-testing-recommended-before-initiation-to-identify-patients-at-increased-risk-of-severe-and-fatal-toxicity"
+      ],
+      "require_routes": [
+        "systemic"
+      ],
+      "deny_routes": [
+        "topical"
+      ]
+    },
+    "verified_aliases": [
+      "5-Fluorouracil"
     ]
   },
   {
@@ -1622,7 +2119,14 @@
     "match_token": "faslodex",
     "aliases": [
       "Fulvestrant"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/fulvestrant"
+      ]
+    }
   },
   {
     "id": "fec",
@@ -1637,7 +2141,14 @@
     "match_token": "fedratinib",
     "aliases": [
       "Inrebic (Fedratinib Hydrochloride)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/fedratinibhydrochloride"
+      ]
+    }
   },
   {
     "id": "letrozole",
@@ -1658,13 +2169,27 @@
       "Neupogen (Filgrastim)",
       "Nivestym (Filgrastim)",
       "Zarxio (Filgrastim)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Supportive care for treatment complications.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/filgrastim"
+      ]
+    }
   },
   {
     "id": "fludarabinephosphate",
     "name": "Fludarabine Phosphate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/fludarabinephosphate",
-    "match_token": "fludarabine"
+    "match_token": "fludarabine",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/fludarabinephosphate"
+      ]
+    }
   },
   {
     "id": "flutamide",
@@ -1749,7 +2274,14 @@
       "Pegfilgrastim",
       "Undencyca (Pegfilgrastim)",
       "Ziextenzo (Pegfilgrastim)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Supportive care for treatment complications.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/pegfilgrastim"
+      ]
+    }
   },
   {
     "id": "fu-lv",
@@ -1773,7 +2305,14 @@
     "match_token": "fyarro",
     "aliases": [
       "Sirolimus Protein-Bound Particles"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/sirolimus-protein-bound-particles"
+      ]
+    }
   },
   {
     "id": "recombinant-hpv-quadrivalent-vaccine",
@@ -1811,7 +2350,14 @@
     "match_token": "gazyva",
     "aliases": [
       "Obinutuzumab"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/obinutuzumab"
+      ]
+    }
   },
   {
     "id": "gedatolisib",
@@ -1839,7 +2385,14 @@
     "aliases": [
       "Gemzar (Gemcitabine Hydrochloride)",
       "Infugem"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/gemcitabinehydrochloride"
+      ]
+    }
   },
   {
     "id": "gemcitabine-intravesical-system",
@@ -1888,7 +2441,14 @@
     "aliases": [
       "Imatinib Mesylate",
       "Imkeldi (Imatinib Mesylate)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/imatinibmesylate"
+      ]
+    }
   },
   {
     "id": "glucarpidase",
@@ -1897,7 +2457,14 @@
     "match_token": "glucarpidase",
     "aliases": [
       "Voraxaze (Glucarpidase)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/glucarpidase"
+      ]
+    }
   },
   {
     "id": "goserelinacetate",
@@ -1906,6 +2473,17 @@
     "match_token": "goserelin",
     "aliases": [
       "Zoladex (Goserelin Acetate)"
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/goserelinacetate",
+        "https://seer.cancer.gov/seertools/seerrx/"
+      ]
+    },
+    "verified_aliases": [
+      "Zoladex"
     ]
   },
   {
@@ -1925,13 +2503,27 @@
     "aliases": [
       "Sancuso (Granisetron)",
       "Sustol (Granisetron)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Antiemetic or prevention of treatment-related nausea.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/granisetron"
+      ]
+    }
   },
   {
     "id": "granisetronhydrochloride",
     "name": "Granisetron Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/granisetronhydrochloride",
-    "match_token": "granisetron"
+    "match_token": "granisetron",
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Antiemetic or prevention of treatment-related nausea.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/granisetronhydrochloride"
+      ]
+    }
   },
   {
     "id": "propranolol-hydrochloride",
@@ -1940,7 +2532,14 @@
     "match_token": "hemangeol",
     "aliases": [
       "Propranolol Hydrochloride"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Hemangioma is benign. No established direct cancer indication for the recalled propranolol product.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/propranolol-hydrochloride"
+      ]
+    }
   },
   {
     "id": "trastuzumabandhyaluronidase-oysk",
@@ -1949,7 +2548,14 @@
     "match_token": "herceptin",
     "aliases": [
       "Trastuzumab and Hyaluronidase-oysk"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/trastuzumabandhyaluronidase-oysk"
+      ]
+    }
   },
   {
     "id": "trastuzumab",
@@ -1958,7 +2564,14 @@
     "match_token": "herceptin",
     "aliases": [
       "Trastuzumab"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/trastuzumab"
+      ]
+    }
   },
   {
     "id": "zongertinib",
@@ -1976,7 +2589,14 @@
     "match_token": "hycamtin",
     "aliases": [
       "Topotecan Hydrochloride"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/topotecanhydrochloride"
+      ]
+    }
   },
   {
     "id": "hydroxyurea",
@@ -1985,7 +2605,14 @@
     "match_token": "hydrea",
     "aliases": [
       "Hydroxyurea"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "This product or use needs formulation-specific or clinical evidence.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/hydroxyurea"
+      ]
+    }
   },
   {
     "id": "hyper-cvad",
@@ -2009,7 +2636,14 @@
     "match_token": "ibrance",
     "aliases": [
       "Palbociclib"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/palbociclib"
+      ]
+    }
   },
   {
     "id": "ibritumomabtiuxetan",
@@ -2027,7 +2661,14 @@
     "match_token": "ibrutinib",
     "aliases": [
       "Imbruvica (Ibrutinib)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/ibrutinib"
+      ]
+    }
   },
   {
     "id": "taletrectinib",
@@ -2051,13 +2692,27 @@
     "match_token": "iclusig",
     "aliases": [
       "Ponatinib Hydrochloride"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/ponatinibhydrochloride"
+      ]
+    }
   },
   {
     "id": "idarubicinhydrochloride",
     "name": "Idarubicin Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/idarubicinhydrochloride",
-    "match_token": "idarubicin"
+    "match_token": "idarubicin",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/idarubicinhydrochloride"
+      ]
+    }
   },
   {
     "id": "idelalisib",
@@ -2075,7 +2730,14 @@
     "match_token": "ifex",
     "aliases": [
       "Ifosfamide"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/ifosfamide"
+      ]
+    }
   },
   {
     "id": "tarlatamab-dlle",
@@ -2129,7 +2791,14 @@
     "match_token": "inavolisib",
     "aliases": [
       "Itovebi (Inavolisib)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/inavolisib"
+      ]
+    }
   },
   {
     "id": "recombinant-interferon-alfa-2b",
@@ -2139,7 +2808,14 @@
     "aliases": [
       "Intron A (Recombinant Interferon Alfa-2b)",
       "Recombinant Interferon Alfa-2b"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "This product or use needs formulation-specific or clinical evidence.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/recombinant-interferon-alfa-2b"
+      ]
+    }
   },
   {
     "id": "ipilimumab",
@@ -2166,7 +2842,14 @@
     "match_token": "isatuximab-irfc",
     "aliases": [
       "Sarclisa (Isatuximab-irfc)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/isatuximab-irfc"
+      ]
+    }
   },
   {
     "id": "romidepsin",
@@ -2175,7 +2858,14 @@
     "match_token": "istodax",
     "aliases": [
       "Romidepsin"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/romidepsin"
+      ]
+    }
   },
   {
     "id": "ivosidenib",
@@ -2211,6 +2901,30 @@
     "match_token": "jakafi",
     "aliases": [
       "Ruxolitinib Phosphate"
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Oral ruxolitinib has established direct cancer use.",
+      "evidence": [
+        "https://www.ema.europa.eu/en/medicines/human/EPAR/jakavi",
+        "https://seer.cancer.gov/seertools/seerrx/"
+      ],
+      "require_routes": [
+        "oral"
+      ],
+      "allow_names": [
+        "jakafi",
+        "jakavi"
+      ],
+      "deny_routes": [
+        "topical"
+      ],
+      "deny_names": [
+        "opzelura"
+      ]
+    },
+    "verified_aliases": [
+      "Jakavi"
     ]
   },
   {
@@ -2235,6 +2949,16 @@
     "match_token": "jelmyto",
     "aliases": [
       "Mitomycin"
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/mitomycin"
+      ]
+    },
+    "verified_aliases": [
+      "Mitomycin-C"
     ]
   },
   {
@@ -2253,7 +2977,14 @@
     "match_token": "kepivance",
     "aliases": [
       "Palifermin"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Supportive care for treatment complications.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/palifermin"
+      ]
+    }
   },
   {
     "id": "pembrolizumab",
@@ -2262,7 +2993,14 @@
     "match_token": "keytruda",
     "aliases": [
       "Pembrolizumab"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/pembrolizumab"
+      ]
+    }
   },
   {
     "id": "pembrolizumab-and-berahyaluronidase-alfa-pmph",
@@ -2280,7 +3018,14 @@
     "match_token": "kimmtrak",
     "aliases": [
       "Tebentafusp-tebn"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/tebentafusp-tebn"
+      ]
+    }
   },
   {
     "id": "ribociclib",
@@ -2334,7 +3079,17 @@
     "match_token": "lanreotide",
     "aliases": [
       "Somatuline Depot (Lanreotide Acetate)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "The specified injectable presentation has established direct GEP-NET use.",
+      "evidence": [
+        "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/215395s007lbl.pdf"
+      ],
+      "require_routes": [
+        "systemic"
+      ]
+    }
   },
   {
     "id": "lapatinibditosylate",
@@ -2352,7 +3107,14 @@
     "match_token": "larotrectinib",
     "aliases": [
       "Vitrakvi (Larotrectinib Sulfate)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/larotrectinibsulfate"
+      ]
+    }
   },
   {
     "id": "lazertinib-mesylate-hydrate",
@@ -2370,7 +3132,14 @@
     "match_token": "lenalidomide",
     "aliases": [
       "Revlimid (Lenalidomide)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/lenalidomide"
+      ]
+    }
   },
   {
     "id": "lenvatinibmesylate",
@@ -2385,7 +3154,14 @@
     "id": "leucovorincalcium",
     "name": "Leucovorin Calcium",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/leucovorincalcium",
-    "match_token": "leucovorin"
+    "match_token": "leucovorin",
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "This product or use needs formulation-specific or clinical evidence.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/leucovorincalcium"
+      ]
+    }
   },
   {
     "id": "relacorilant",
@@ -2418,7 +3194,14 @@
     "match_token": "lonsurf",
     "aliases": [
       "Trifluridine and Tipiracil Hydrochloride"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/trifluridine-tipiracilhydrochloride"
+      ]
+    }
   },
   {
     "id": "toripalimab-tpzi",
@@ -2481,7 +3264,14 @@
     "match_token": "lutathera",
     "aliases": [
       "Lutetium (Lu 177-Dotatate)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/lutetiumlu177-dotatate"
+      ]
+    }
   },
   {
     "id": "lutetium-lu-177-vipivotide-tetraxetan",
@@ -2490,6 +3280,19 @@
     "match_token": "lutetium",
     "aliases": [
       "Pluvicto (Lutetium Lu 177 Vipivotide Tetraxetan)"
+    ],
+    "eligibility_ingredients": [
+      "lutetium lu 177 vipivotide tetraxetan"
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/lutetium-lu-177-vipivotide-tetraxetan"
+      ]
+    },
+    "verified_aliases": [
+      "Pluvicto"
     ]
   },
   {
@@ -2523,13 +3326,27 @@
     "id": "mechlorethaminehydrochloride",
     "name": "Mechlorethamine Hydrochloride",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/mechlorethaminehydrochloride",
-    "match_token": "mechlorethamine"
+    "match_token": "mechlorethamine",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/mechlorethaminehydrochloride"
+      ]
+    }
   },
   {
     "id": "megestrolacetate",
     "name": "Megestrol Acetate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/megestrolacetate",
-    "match_token": "megestrol"
+    "match_token": "megestrol",
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "This product or use needs formulation-specific or clinical evidence.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/megestrolacetate"
+      ]
+    }
   },
   {
     "id": "trametinib",
@@ -2548,7 +3365,14 @@
     "aliases": [
       "Purinethol (Mercaptopurine)",
       "Purixan (Mercaptopurine)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/mercaptopurine"
+      ]
+    }
   },
   {
     "id": "mesna",
@@ -2557,7 +3381,14 @@
     "match_token": "mesna",
     "aliases": [
       "Mesnex (Mesna)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/mesna"
+      ]
+    }
   },
   {
     "id": "methotrexate-sodium",
@@ -2567,6 +3398,21 @@
     "aliases": [
       "Trexall (Methotrexate Sodium)",
       "Xatmep (Methotrexate Sodium)"
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Methotrexate has established direct cancer use and non-cancer uses.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/methotrexate-sodium",
+        "https://recalls-rappels.canada.ca/en/alert-recall/jamp-methotrexate-10-mg-tablets-affected-lots-may-contain-oversized-tablets"
+      ],
+      "deny_routes": [
+        "intravitreal",
+        "ophthalmic"
+      ]
+    },
+    "verified_aliases": [
+      "JAMP Methotrexate"
     ]
   },
   {
@@ -2595,6 +3441,18 @@
     "match_token": "mitomycin",
     "aliases": [
       "Zusduri (Mitomycin Intravesical Solution)"
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/mitomycin-intravesical-solution",
+        "https://assets.hpra.ie/products/Human/19351/5c329661-5585-4448-8376-194ab70a995c.pdf"
+      ]
+    },
+    "verified_aliases": [
+      "Mitomycin medac",
+      "Mito-Medac"
     ]
   },
   {
@@ -2643,7 +3501,14 @@
     "match_token": "mozobil",
     "aliases": [
       "Plerixafor"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/plerixafor"
+      ]
+    }
   },
   {
     "id": "mvac",
@@ -2694,7 +3559,14 @@
     "match_token": "nilotinib",
     "aliases": [
       "Tasigna (Nilotinib)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/nilotinib"
+      ]
+    }
   },
   {
     "id": "niraparibtosylatemonohydrate",
@@ -2703,7 +3575,14 @@
     "match_token": "niraparib",
     "aliases": [
       "Zejula (Niraparib Tosylate Monohydrate)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/niraparibtosylatemonohydrate"
+      ]
+    }
   },
   {
     "id": "nirogacestat",
@@ -2721,7 +3600,14 @@
     "match_token": "nivolumab",
     "aliases": [
       "Opdivo (Nivolumab)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/nivolumab"
+      ]
+    }
   },
   {
     "id": "nivolumab-and-hyaluronidase-nvhy",
@@ -2739,7 +3625,14 @@
     "match_token": "nivolumab",
     "aliases": [
       "Opdualag (Nivolumab and Relatlimab-rmbw)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/nivolumab-and-relatlimab-rmbw"
+      ]
+    }
   },
   {
     "id": "romiplostim",
@@ -2814,7 +3707,14 @@
     "match_token": "ondansetron",
     "aliases": [
       "Zofran (Ondansetron Hydrochloride)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Antiemetic or prevention of treatment-related nausea.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/ondansetronhydrochloride"
+      ]
+    }
   },
   {
     "id": "oppa",
@@ -2844,7 +3744,14 @@
     "id": "paclitaxel",
     "name": "Paclitaxel",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/paclitaxel",
-    "match_token": "paclitaxel"
+    "match_token": "paclitaxel",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/paclitaxel"
+      ]
+    }
   },
   {
     "id": "pacritinib-citrate",
@@ -2868,7 +3775,14 @@
     "match_token": "panitumumab",
     "aliases": [
       "Vectibix (Panitumumab)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/panitumumab"
+      ]
+    }
   },
   {
     "id": "pazopanibhydrochloride",
@@ -2877,7 +3791,14 @@
     "match_token": "pazopanib",
     "aliases": [
       "Votrient (Pazopanib Hydrochloride)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/pazopanibhydrochloride"
+      ]
+    }
   },
   {
     "id": "pcv",
@@ -2913,7 +3834,14 @@
     "match_token": "perjeta",
     "aliases": [
       "Pertuzumab"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/pertuzumab"
+      ]
+    }
   },
   {
     "id": "pertuzumabtrastuzumabandhyaluronidase-zzxf",
@@ -2922,6 +3850,18 @@
     "match_token": "pertuzumab",
     "aliases": [
       "Phesgo (Pertuzumab, Trastuzumab, and Hyaluronidase-zzxf)"
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/pertuzumabtrastuzumabandhyaluronidase-zzxf",
+        "https://www.ema.europa.eu/en/medicines/human/EPAR/phesgo"
+      ]
+    },
+    "verified_aliases": [
+      "Phesgo",
+      "Pertuzumab and Trastuzumab"
     ]
   },
   {
@@ -2955,7 +3895,14 @@
     "id": "prednisone",
     "name": "Prednisone",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/prednisone",
-    "match_token": "prednisone"
+    "match_token": "prednisone",
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "This product or use needs formulation-specific or clinical evidence.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/prednisone"
+      ]
+    }
   },
   {
     "id": "sipuleucel-t",
@@ -2991,7 +3938,14 @@
     "match_token": "radium",
     "aliases": [
       "Xofigo (Radium 223 Dichloride)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/radium-223-dichloride"
+      ]
+    }
   },
   {
     "id": "ravulizumab-cwvz",
@@ -3066,6 +4020,18 @@
       "Rituximab",
       "Ruxience (Rituximab)",
       "Truxima (Rituximab)"
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/rituximab",
+        "https://www.ema.europa.eu/en/medicines/human/EPAR/mabthera",
+        "https://seer.cancer.gov/seertools/seerrx/"
+      ]
+    },
+    "verified_aliases": [
+      "MabThera"
     ]
   },
   {
@@ -3081,7 +4047,14 @@
     "match_token": "rituxan",
     "aliases": [
       "Rituximab and Hyaluronidase Human"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/rituximabandhyaluronidasehuman"
+      ]
+    }
   },
   {
     "id": "rolapitanthydrochloride",
@@ -3090,7 +4063,14 @@
     "match_token": "rolapitant",
     "aliases": [
       "Varubi (Rolapitant Hydrochloride)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Antiemetic or prevention of treatment-related nausea.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/rolapitanthydrochloride"
+      ]
+    }
   },
   {
     "id": "vimseltinib-dihydrate",
@@ -3128,7 +4108,14 @@
       "Sterile Talc Powder (Talc)",
       "Steritalc (Talc)",
       "Talc"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "This product or use needs formulation-specific or clinical evidence.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/talc"
+      ]
+    }
   },
   {
     "id": "selinexor",
@@ -3155,7 +4142,14 @@
     "match_token": "soltamox",
     "aliases": [
       "Tamoxifen Citrate"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/tamoxifencitrate"
+      ]
+    }
   },
   {
     "id": "stanfordv",
@@ -3170,7 +4164,14 @@
     "match_token": "sunitinib",
     "aliases": [
       "Sutent (Sunitinib Malate)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/sunitinibmalate"
+      ]
+    }
   },
   {
     "id": "sunvozertinib",
@@ -3230,7 +4231,14 @@
     "match_token": "temodar",
     "aliases": [
       "Temozolomide"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/temozolomide"
+      ]
+    }
   },
   {
     "id": "temsirolimus",
@@ -3248,7 +4256,14 @@
     "match_token": "tepadina",
     "aliases": [
       "Thiotepa"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/thiotepa"
+      ]
+    }
   },
   {
     "id": "tepotinibhydrochloride",
@@ -3336,7 +4351,14 @@
     "match_token": "uridine",
     "aliases": [
       "Vistogard (Uridine Triacetate)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/uridinetriacetate"
+      ]
+    }
   },
   {
     "id": "vac",
@@ -3408,7 +4430,14 @@
     "id": "vincristinesulfate",
     "name": "Vincristine Sulfate",
     "info_url": "https://www.cancer.gov/about-cancer/treatment/drugs/vincristinesulfate",
-    "match_token": "vincristine"
+    "match_token": "vincristine",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/vincristinesulfate"
+      ]
+    }
   },
   {
     "id": "vinorelbinetartrate",
@@ -3486,6 +4515,91 @@
     "match_token": "zoledronic",
     "aliases": [
       "Zometa (Zoledronic Acid)"
-    ]
+    ],
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Documented use is supportive or outside the malignant direct-treatment scope.",
+      "evidence": [
+        "https://www.cancer.gov/about-cancer/treatment/drugs/zoledronicacid"
+      ]
+    }
+  },
+  {
+    "id": "tegafur",
+    "name": "Tegafur",
+    "info_url": "https://www.gov.uk/drug-safety-update/5-fluorouracil-intravenous-capecitabine-tegafur-dpd-testing-recommended-before-initiation-to-identify-patients-at-increased-risk-of-severe-and-fatal-toxicity",
+    "match_token": "tegafur",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.gov.uk/drug-safety-update/5-fluorouracil-intravenous-capecitabine-tegafur-dpd-testing-recommended-before-initiation-to-identify-patients-at-increased-risk-of-severe-and-fatal-toxicity"
+      ]
+    }
+  },
+  {
+    "id": "teysuno",
+    "name": "Teysuno (Tegafur, Gimeracil, and Oteracil)",
+    "info_url": "https://www.ema.europa.eu/en/medicines/human/EPAR/teysuno",
+    "match_token": "teysuno",
+    "oncology_eligibility": {
+      "status": "eligible",
+      "reason": "Referenced medicine has an established direct cancer treatment indication.",
+      "evidence": [
+        "https://www.ema.europa.eu/en/medicines/human/EPAR/teysuno"
+      ]
+    }
+  },
+  {
+    "id": "basiliximab",
+    "name": "Simulect (Basiliximab)",
+    "info_url": "https://www.ema.europa.eu/en/medicines/human/EPAR/simulect",
+    "match_token": "basiliximab",
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Prevention of transplant rejection.",
+      "evidence": [
+        "https://www.ema.europa.eu/en/medicines/human/EPAR/simulect"
+      ]
+    }
+  },
+  {
+    "id": "anagrelide",
+    "name": "Xagrid (Anagrelide)",
+    "info_url": "https://www.ema.europa.eu/en/medicines/human/EPAR/xagrid",
+    "match_token": "anagrelide",
+    "oncology_eligibility": {
+      "status": "conditional",
+      "reason": "This product or use needs formulation-specific or clinical evidence.",
+      "evidence": [
+        "https://www.ema.europa.eu/en/medicines/human/EPAR/xagrid"
+      ]
+    }
+  },
+  {
+    "id": "dexamethasone-moxifloxacin-ketorolac-intraocular",
+    "name": "Dexamethasone Moxifloxacin Ketorolac",
+    "info_url": "https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0250-2026%22",
+    "match_token": "dexamethasone-moxifloxacin-ketorolac-intraocular",
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "The affected combination is a non-oncology intraocular preparation.",
+      "evidence": [
+        "https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0250-2026%22"
+      ]
+    }
+  },
+  {
+    "id": "tretinoin-topical",
+    "name": "Tretinoin Cream",
+    "info_url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/016921s025lbl.pdf",
+    "match_token": "tretinoin-topical",
+    "oncology_eligibility": {
+      "status": "excluded",
+      "reason": "Topical acne presentation is distinct from oral leukemia therapy.",
+      "evidence": [
+        "https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/016921s025lbl.pdf"
+      ]
+    }
   }
 ]

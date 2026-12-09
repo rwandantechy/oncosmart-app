@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from pathlib import Path
 
@@ -34,7 +35,8 @@ def ensure_schema(connection: sqlite3.Connection) -> None:
             publish_date TEXT,
             scraped_at TEXT NOT NULL,
             reason TEXT,
-            more_info TEXT
+            more_info TEXT,
+            affected_product TEXT
         )
         """
     )
@@ -56,16 +58,31 @@ def ensure_schema(connection: sqlite3.Connection) -> None:
             status TEXT NOT NULL,
             validation_errors TEXT NOT NULL,
             extraction_method TEXT NOT NULL,
-            raw_path TEXT
+            raw_path TEXT,
+            affected_product TEXT
         )
         """
     )
+    ensure_affected_product_column(connection, approved)
+    ensure_affected_product_column(connection, review)
     connection.commit()
+
+
+def ensure_affected_product_column(connection: sqlite3.Connection, table: str) -> None:
+    columns = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
+    if "affected_product" not in columns:
+        try:
+            connection.execute(f"ALTER TABLE {table} ADD COLUMN affected_product TEXT")
+        except sqlite3.OperationalError:
+            columns = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
+            if "affected_product" not in columns:
+                raise
 
 
 def upsert_approved(connection: sqlite3.Connection, alert: DraftAlert) -> None:
     table = settings.approved_table()
     row = alert.as_drug_alert().model_dump()
+    row["affected_product"] = alert.affected_product.model_dump_json() if alert.affected_product else None
     columns = list(row.keys())
     placeholders = ", ".join("?" * len(columns))
     updates = ", ".join(
@@ -90,6 +107,7 @@ def upsert_review(connection: sqlite3.Connection, alert: DraftAlert) -> None:
     row = alert.model_dump()
     row["validation_errors"] = "|".join(alert.validation_errors)
     row["status"] = alert.status.value
+    row["affected_product"] = json.dumps(row["affected_product"]) if alert.affected_product else None
     columns = list(row.keys())
     placeholders = ", ".join("?" * len(columns))
     connection.execute(
@@ -112,6 +130,7 @@ def list_pending(connection: sqlite3.Connection) -> list[DraftAlert]:
     drafts: list[DraftAlert] = []
     for row in cursor.fetchall():
         data = dict(row)
+        data["affected_product"] = json.loads(data["affected_product"]) if data.get("affected_product") else None
         data["validation_errors"] = [
             part for part in (data.get("validation_errors") or "").split("|") if part
         ]
@@ -128,6 +147,7 @@ def get_review(connection: sqlite3.Connection, record_id: str) -> DraftAlert | N
     if not row:
         return None
     data = dict(row)
+    data["affected_product"] = json.loads(data["affected_product"]) if data.get("affected_product") else None
     data["validation_errors"] = [
         part for part in (data.get("validation_errors") or "").split("|") if part
     ]

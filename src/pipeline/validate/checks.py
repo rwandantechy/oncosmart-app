@@ -6,6 +6,7 @@ import re
 
 from src.pipeline import settings
 from src.pipeline.models import DraftAlert, ReviewStatus
+from src.scrapers.eligibility import publication_decision
 
 
 def validate_alert(alert: DraftAlert, seen_ids: set[str] | None = None) -> DraftAlert:
@@ -23,6 +24,10 @@ def validate_alert(alert: DraftAlert, seen_ids: set[str] | None = None) -> Draft
 
     if seen_ids is not None and alert.record_id in seen_ids:
         errors.append("duplicate record_id")
+
+    decision = publication_decision(alert.model_dump())
+    if decision.status != "eligible":
+        errors.append(f"Oncology eligibility {decision.status}: {decision.reason}")
 
     alert.validation_errors = errors
     alert.status = ReviewStatus.pending if errors else ReviewStatus.approved

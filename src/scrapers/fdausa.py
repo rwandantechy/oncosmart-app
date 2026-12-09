@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sqlite3
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from typing import List
 
@@ -13,6 +15,8 @@ import requests
 from scrapers.config import FDA_US
 from src.database import upsert_df
 from src.models import DrugAlert
+from src.pipeline.storage.raw import save_original
+from src.scrapers.eligibility import AffectedProduct
 
 from .base import BaseScraper
 from .utils import _looks_non_oncology_product, fda_enforcement_html_url, parse_date
@@ -94,6 +98,11 @@ class FDAUSAScraper(BaseScraper):
 
             resp = requests.get(endpoint, params=page_params, timeout=30)
             data = resp.json()
+            if resp.status_code == 404 and data.get("error", {}).get("code") == "NOT_FOUND" and not skip:
+                break
+            resp.raise_for_status()
+            if not isinstance(data.get("results"), list):
+                raise ValueError("FDA enforcement response is missing its results list.")
 
             results = data.get("results", [])
             if not results:
@@ -130,42 +139,48 @@ class FDAUSAScraper(BaseScraper):
 
         data = self._fetch_all_openfda(self.cfg["api_endpoint"], params)
 
-        for record in data:
+        # Stable ordering ensures rows from one FDA event do not overwrite each other.
+        seen = Counter()
+        for record in sorted(data, key=lambda item: (str(item.get("event_id") or ""), item.get("recall_number") or "")):
             description = record["product_description"]
             product_name = description.split(",")[0]
-            manufacturer = self._get_manufacturer(description)
-            distributor = self._get_distributor(description)
-            # Match against the full leading phrase so descriptors like "Sterile"
-            # are skipped and a later oncology token (e.g. Talc) can still hit.
+            generics = (record.get("openfda") or {}).get("generic_name") or []
             drug_name = self.get_nci_name(product_name)
-
             if not drug_name and not _looks_non_oncology_product(product_name):
-                generics = (record.get("openfda") or {}).get("generic_name") or []
                 drug_name = next(
-                    (name for generic in generics if (name := self.get_nci_name(generic))),
-                    None,
+                    (name for generic in generics if (name := self.get_nci_name(generic))), None
                 )
-            if not drug_name:
-                continue
-
-            record_id = self.make_record_id(self.source_id, drug_name, record["event_id"])
-
-            results.append(
-                DrugAlert(
-                    record_id=record_id,
-                    source_id=self.source_id,
-                    source_org=self.source_org,
-                    source_country=record["country"],
-                    source_url=self._official_html_url(record),
-                    publish_date=parse_date(record["report_date"]).isoformat().split("T")[0],
-                    manufacturer=manufacturer,
-                    distributor=distributor,
-                    reason=record["reason_for_recall"],
-                    more_info=description + " " + record["code_info"],
-                    product_name=drug_name,
-                    scraped_at=datetime.now(timezone.utc).isoformat(),
-                )
+            url = self._official_html_url(record)
+            number = record.get("recall_number")
+            # Keep the established ID for the first matching product. Preserve
+            # other FDA recall numbers from the same event as separate rows.
+            seed = str(record.get("event_id") or number or description)
+            identity = drug_name or product_name
+            seen[(seed, identity)] += 1
+            if seen[(seed, identity)] > 1:
+                seed = number or description
+            capture = save_original(
+                source_id=self.source_id, source_org=self.source_org, source_url=url,
+                body=json.dumps(record), content_type="application/json",
+            ) if self.collect_candidates else None
+            product = AffectedProduct(
+                name=description[:6000], source_url=url, generic_names=generics,
+                batches=[record["code_info"]] if record.get("code_info") else [],
+                source_key=number or (str(record["event_id"]) if record.get("event_id") else None),
             )
+            alert = self.evidence_alert(
+                product, record_id=self.make_record_id(self.source_id, identity, seed),
+                source_id=self.source_id, source_org=self.source_org,
+                source_country=record["country"], source_url=url,
+                publish_date=parse_date(record["report_date"]).date().isoformat(),
+                manufacturer=self._get_manufacturer(description),
+                distributor=self._get_distributor(description),
+                reason=record.get("reason_for_recall"), more_info=description + " " + (record.get("code_info") or ""),
+                product_name=(drug_name or product_name), scraped_at=datetime.now(timezone.utc).isoformat(),
+                raw_path=capture.body_path if capture else None,
+            )
+            if alert:
+                results.append(alert)
 
         if upload_to_db:
             with sqlite3.connect(self.db_path) as conn:

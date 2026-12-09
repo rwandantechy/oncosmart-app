@@ -15,6 +15,7 @@ from src.pipeline.collectors.api import collect_api
 from src.pipeline.extract.api_map import make_record_id
 from src.pipeline.models import DraftAlert, RawCapture
 from src.pipeline.storage.raw import save_original
+from src.scrapers.eligibility import AffectedProduct, load_eligibility
 from src.scrapers.oncology import OncologyMedicines
 
 
@@ -80,57 +81,115 @@ def _draft(
     )
 
 
+def _products(draft: DraftAlert, products: list[AffectedProduct], drugs: OncologyMedicines) -> list[DraftAlert]:
+    if not products:
+        return [draft]
+    # The original notice ID stays with the first previously recognized
+    # product. The other affected products get distinct deterministic IDs.
+    prior = set(draft.product_name.split(" / "))
+    labels = [drugs.match(item.name) for item in products]
+    primary = next((i for i, item in enumerate(products)
+                    if item.name in prior or (labels[i] and labels[i].label in prior)), 0)
+    return [
+        draft.model_copy(update={
+            "record_id": draft.record_id if i == primary else make_record_id(
+                draft.source_id, product.name.casefold(), draft.source_url
+            ),
+            "product_name": labels[i].label if labels[i] and len(products) == 1 and prior == {labels[i].label} else product.name,
+            "affected_product": product,
+            "more_info": "Affected batch(es): " + ", ".join(product.batches) if product.batches else draft.more_info,
+        })
+        for i, product in enumerate(products)
+    ]
+
+
+def _mhra_affected(detail: BeautifulSoup, url: str) -> list[AffectedProduct]:
+    products = []
+    for heading in detail.select(".govspeak h3"):
+        preceding = heading.find_previous("h2")
+        if not preceding or "medicine details" not in preceding.get_text(" ", strip=True).lower():
+            continue
+        name = heading.get_text(" ", strip=True)
+        batches = []
+        for sibling in heading.next_siblings:
+            if not isinstance(sibling, Tag):
+                continue
+            if sibling.name == "h3" or (sibling.name == "h2" and "batch" not in sibling.get_text(" ", strip=True).lower()):
+                break
+            if sibling.name != "table":
+                continue
+            headers = sibling.select("thead th")
+            index = next((i for i, cell in enumerate(headers)
+                          if cell.get_text(" ", strip=True).lower().startswith(("batch", "lot"))), None)
+            if index is not None:
+                for row in sibling.select("tbody tr"):
+                    cells = row.find_all(["td", "th"], recursive=False)
+                    if index < len(cells):
+                        batches.append(cells[index].get_text(" ", strip=True))
+        products.append(AffectedProduct(name=name, source_url=url, batches=batches))
+    return products
+
+
+def _safety_products(title: str, url: str) -> list[AffectedProduct]:
+    # GOV.UK safety-update headings place the affected medicine list before
+    # the colon. The remainder describes the issue and may mention comparators.
+    prefix, separator, _ = title.partition(":")
+    if not separator:
+        return []
+    names = re.split(r",\s*|\s+and\s+", prefix)
+    return [AffectedProduct(name=name.strip(), source_url=url) for name in names if name.strip()]
+
+
 def _mhra(source: dict, start: date, drugs: OncologyMedicines) -> list[DraftAlert]:
-    url = source["url"]
-    pages_seen: set[str] = set()
     notices: dict[str, DraftAlert] = {}
-    while url:
-        if url in pages_seen:
-            raise ValueError("Repeated MHRA listing page")
-        pages_seen.add(url)
-        capture, page = _html_page(source, url)
-        rows = page.select(".gem-c-document-list__item")
-        if not rows:
-            raise ValueError("MHRA listing contains no recognisable notice records")
-
-        latest: date | None = None
-        for row in rows:
-            published = date.fromisoformat(
-                _required_element(row, "time[datetime]")["datetime"]
-            )
-            latest = max(latest, published) if latest else published
-            if published < start:
-                continue
-            link = _required_element(row, ".gem-c-document-list__item-title a[href]")
-            title = link.get_text(" ", strip=True)
-            match = drugs.match(title)
-            if not match:
-                continue
-            notice_url = _notice_url(
-                source["url"], link["href"], "/drug-device-alerts/"
-            )
-            summary = row.select_one(".gem-c-document-list__item-description")
-            notices[notice_url] = _draft(
-                source,
-                capture,
-                url=notice_url,
-                published=published,
-                product=match.label,
-                reason=title,
-                more_info=summary.get_text(" ", strip=True) if summary else None,
-            )
-
-        next_page = page.select_one(".govuk-pagination__next a[href]")
-        if next_page is None or latest < start:
-            break
-        url = urljoin(capture.source_url, next_page["href"])
-        next_address = urlsplit(url)
-        if (
-            next_address.scheme != "https"
-            or next_address.netloc != urlsplit(source["url"]).netloc
-            or next_address.path != "/drug-device-alerts"
-        ):
-            raise ValueError("Unexpected MHRA pagination link")
+    starting_urls = [source["url"]]
+    if source.get("safety_updates_url"):
+        starting_urls.append(source["safety_updates_url"])
+    for starting_url in starting_urls:
+        listing_path = urlsplit(starting_url).path
+        safety_update = listing_path == "/drug-safety-update"
+        url = starting_url
+        pages_seen: set[str] = set()
+        while url:
+            if url in pages_seen:
+                raise ValueError("Repeated MHRA listing page")
+            pages_seen.add(url)
+            capture, page = _html_page(source, url)
+            rows = page.select(".gem-c-document-list__item")
+            if not rows:
+                raise ValueError("MHRA listing contains no recognisable notice records")
+            latest = date.min
+            for row in rows:
+                published = date.fromisoformat(_required_element(row, "time[datetime]")["datetime"])
+                latest = max(latest, published)
+                if published < start:
+                    continue
+                link = _required_element(row, ".gem-c-document-list__item-title a[href]")
+                title = link.get_text(" ", strip=True)
+                notice_url = _notice_url(starting_url, link["href"], listing_path + "/")
+                summary = row.select_one(".gem-c-document-list__item-description")
+                if safety_update:
+                    products = _safety_products(title, notice_url)
+                else:
+                    detail_capture, detail = _html_page(source, notice_url)
+                    products = _mhra_affected(detail, notice_url)
+                match = drugs.match(title)
+                draft = _draft(
+                    source, capture if safety_update else detail_capture, url=notice_url,
+                    published=published, product=match.label if match else title,
+                    reason=title, more_info=summary.get_text(" ", strip=True) if summary else None,
+                )
+                for item in _products(draft, products, drugs):
+                    notices[item.record_id] = item
+            next_page = page.select_one(".govuk-pagination__next a[href]")
+            if next_page is None or latest < start:
+                break
+            url = urljoin(capture.source_url, next_page["href"])
+            next_address = urlsplit(url)
+            if (next_address.scheme, next_address.netloc, next_address.path) != (
+                "https", urlsplit(starting_url).netloc, listing_path
+            ):
+                raise ValueError("Unexpected MHRA pagination link")
     return list(notices.values())
 
 
@@ -148,22 +207,20 @@ def _ema(source: dict, start: date, drugs: OncologyMedicines) -> list[DraftAlert
             continue
         product = row["name_of_medicine"].strip()
         active = row.get("active_substances") or ""
-        if not drugs.match(active or product):
-            continue
         published = datetime.strptime(row["first_published_date"], "%d/%m/%Y").date()
         if published < start:
             continue
         notice_url = _notice_url(source["url"], row["dhpc_url"], "/en/medicines/dhpc/")
         notice_type = row.get("dhpc_type") or "Medicine safety communication"
-        notices[notice_url] = _draft(
-            source,
-            capture,
-            url=notice_url,
-            published=published,
-            product=product,
-            reason=notice_type,
-            more_info=row.get("regulatory_outcome") or None,
-        )
+        names = [value.strip() for value in product.split(" / ") if value.strip()]
+        products = [AffectedProduct(
+            name=name, source_url=notice_url,
+            generic_names=[value.strip() for value in active.split(";") if value.strip()] if len(names) == 1 else [],
+        ) for name in names]
+        draft = _draft(source, capture, url=notice_url, published=published, product=product,
+                       reason=notice_type, more_info=row.get("regulatory_outcome") or None)
+        for item in _products(draft, products, drugs):
+            notices[item.record_id] = item
     return list(notices.values())
 
 
@@ -177,21 +234,21 @@ def _who(source: dict, start: date, drugs: OncologyMedicines) -> list[DraftAlert
     for row in rows:
         title = _required_element(row, ".heading").get_text(" ", strip=True)
         match = drugs.match(title)
-        if not match:
-            continue
         published_text = _required_element(row, ".timestamp").get_text(" ", strip=True)
         published = datetime.strptime(published_text, "%d %B %Y").date()
         if published < start:
             continue
         notice_url = _notice_url(source["url"], row["href"], "/news/item/")
-        notices[notice_url] = _draft(
-            source,
-            capture,
-            url=notice_url,
-            published=published,
-            product=match.label,
-            reason=title,
-        )
+        affected = re.search(r"\b(?:falsified(?: and contaminated)?|substandard)\s+(.+)$", title, re.I)
+        names = re.split(r"\s+and\s+", affected[1]) if affected else []
+        products = [
+            AffectedProduct(name=re.sub(r"\s*\([^()]*\)\s*$", "", name).strip(), source_url=notice_url)
+            for name in names if name.strip()
+        ]
+        draft = _draft(source, capture, url=notice_url, published=published,
+                       product=match.label if match else title, reason=title)
+        for item in _products(draft, products, drugs):
+            notices[item.record_id] = item
     return list(notices.values())
 
 
@@ -227,22 +284,19 @@ def _ghana(source: dict, start: date, drugs: OncologyMedicines) -> list[DraftAle
                     flags=re.I,
                 )
                 match = drugs.match(searchable)
-                if not match:
-                    continue
                 published = datetime.fromisoformat(row["date_gmt"]).date()
                 if published < start:
                     continue
                 notice_url = _notice_url(
                     source["url"], row["source_url"], "/wp-content/uploads/"
                 )
-                notices[notice_url] = _draft(
-                    source,
-                    capture,
-                    url=notice_url,
-                    published=published,
-                    product=match.label,
-                    reason=title,
-                )
+                declaration = re.sub(r"^ROCHE\s+|\s+ALERT(?:[_ -]Q\d+)?$", "", searchable.strip(), flags=re.I)
+                product = (AffectedProduct(name=declaration, source_url=notice_url)
+                           if load_eligibility().identify(declaration) else None)
+                draft = _draft(source, capture, url=notice_url, published=published,
+                               product=match.label if match else title, reason=title)
+                for item in _products(draft, [product] if product else [], drugs):
+                    notices[item.record_id] = item
 
             if page_number >= capture.meta.get("total_pages", 1):
                 break

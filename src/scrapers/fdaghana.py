@@ -13,6 +13,8 @@ from bs4 import BeautifulSoup
 
 from src.database import upsert_df
 from src.models import DrugAlert
+from src.pipeline.storage.raw import save_original
+from src.scrapers.eligibility import AffectedProduct
 
 from .base import BaseScraper
 from .config import FDA_GH
@@ -339,7 +341,7 @@ class FDAGhanaScraper(BaseScraper):
 
         # Match full product phrase so descriptor tokens (e.g. Sterile) are skipped.
         nci_name = self.get_nci_name(raw_product_name)
-        if not nci_name:
+        if not source_url:
             return None
         product_name = nci_name or raw_product_name
 
@@ -372,14 +374,19 @@ class FDAGhanaScraper(BaseScraper):
         # FIXME using rowid is not good it changes depending on what the rendering is
         record_id = self.make_record_id(self.source_id, product_name, row_id)
 
-        return DrugAlert(
+        source_url = normalize_source_url(self.source_id, source_url)
+        capture = save_original(
+            source_id=self.source_id, source_org=self.source_org, source_url=source_url,
+            body=json.dumps(row), content_type="application/json",
+        ) if self.collect_candidates else None
+        return self.evidence_alert(
+            AffectedProduct(name=raw_product_name, source_url=source_url,
+                            batches=[batches] if batches else [], source_key=row_id),
             record_id=record_id,
             source_id=self.source_id,
             source_org=self.source_org,
             source_country=self.source_country,
-            source_url=normalize_source_url(
-                self.source_id, source_url or self.cfg["listing_url"]
-            ),
+            source_url=source_url,
             publish_date=publish_dt.isoformat().split("T")[0] if publish_dt else None,
             manufacturer=manufacturer,
             distributor=recalling_firm,
@@ -387,6 +394,7 @@ class FDAGhanaScraper(BaseScraper):
             more_info=more_info,
             product_name=product_name,
             scraped_at=datetime.now(timezone.utc).isoformat(),
+            raw_path=capture.body_path if capture else None,
         )
 
     def standardize(self, upload_to_db: bool = False) -> List[DrugAlert]:

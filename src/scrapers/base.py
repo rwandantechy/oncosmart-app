@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-from abc import ABC, abstractmethod
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, final
@@ -11,6 +10,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from src.models import DrugAlert
+from src.scrapers.eligibility import AffectedProduct, load_eligibility
 
 from .oncology import OncologyMedicines
 from .utils import (
@@ -23,8 +23,10 @@ from .utils import (
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
-class BaseScraper(ABC):
-    """Abstract base class for all site-specific scrapers."""
+class BaseScraper:
+    """Base class for site-specific scrapers and catalogue refresh."""
+
+    collect_candidates = False
 
     def __init__(
         self,
@@ -57,7 +59,7 @@ class BaseScraper(ABC):
         )
         catalog_path = Path(self.oncology_drugs_catalog_path)
         self.oncology_drugs = (
-            OncologyMedicines.load(catalog_path)
+            OncologyMedicines.load(catalog_path, include_verified_aliases=False)
             if catalog_path.is_file()
             else read_json(self.oncology_drugs_path)
         )
@@ -82,6 +84,7 @@ class BaseScraper(ABC):
             "final_url": resp.url,
             "status_code": resp.status_code,
             "html": soup,
+            "body": resp.content,
         }
 
     def get_json(self, url: str, params: dict) -> Dict:
@@ -180,10 +183,33 @@ class BaseScraper(ABC):
                 entries_by_page[page_id] = entry
                 catalog.append(entry)
 
-        self.oncology_drugs = OncologyMedicines(catalog)
+        previous = Path(self.oncology_drugs_catalog_path)
+        if previous.is_file():
+            previous_entries = read_json(str(previous))
+            fields = {"oncology_eligibility", "eligibility_ingredients", "verified_aliases"}
+            for entry in previous_entries:
+                target = entries_by_page.get(entry["id"])
+                if target is None:
+                    catalog.append(entry)
+                else:
+                    target.update({key: entry[key] for key in fields if key in entry})
+                    aliases = [*target.get("aliases", []), *entry.get("aliases", [])]
+                    if entry["name"] != target["name"]:
+                        aliases.append(entry["name"])
+                    if aliases:
+                        target["aliases"] = list(dict.fromkeys(aliases))
+        self.oncology_drugs = OncologyMedicines(catalog, include_verified_aliases=False)
         self._legacy_tokens = drug_names
         with open(self.oncology_drugs_path, "w", encoding="utf-8") as handle:
             json.dump(drug_names, handle, indent=2)
         with open(self.oncology_drugs_catalog_path, "w", encoding="utf-8") as handle:
             json.dump(catalog, handle, indent=2)
         return drug_names
+
+    def evidence_alert(self, product: AffectedProduct, **fields):
+        from src.pipeline.models import DraftAlert
+
+        classification = load_eligibility(Path(self.oncology_drugs_catalog_path)).classify(product)
+        if not self.collect_candidates and classification.status != "eligible":
+            return None
+        return DraftAlert(**fields, affected_product=product)

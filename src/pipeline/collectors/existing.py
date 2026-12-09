@@ -36,4 +36,6 @@ def run_existing_scraper(scraper_key: str) -> list[DrugAlert]:
     module = __import__(module_name, fromlist=[class_name])
     scraper_cls = getattr(module, class_name)
     start = datetime.strptime(settings.start_date(), "%Y-%m-%d")
-    return scraper_cls(start).standardize(upload_to_db=False)
+    scraper = scraper_cls(start)
+    scraper.collect_candidates = True
+    return scraper.standardize(upload_to_db=False)

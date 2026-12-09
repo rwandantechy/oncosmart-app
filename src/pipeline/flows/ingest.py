@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+from collections import Counter
 from typing import Any
 
 from src.pipeline import settings
@@ -17,6 +18,7 @@ from src.pipeline.extract.page_text import draft_from_page_text
 from src.pipeline.models import DraftAlert
 from src.pipeline.review.service import route_alert
 from src.pipeline.validate.checks import validate_alert
+from src.scrapers.eligibility import publication_decision
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +31,7 @@ def process_source(source: dict[str, Any]) -> list[DraftAlert]:
     if kind == "existing_scraper":
         alerts = run_existing_scraper(source.get("scraper") or "")
         return [
+            alert if isinstance(alert, DraftAlert) else
             DraftAlert.from_drug_alert(alert, extraction_method="existing_scraper")
             for alert in alerts
         ]
@@ -118,11 +121,16 @@ def run_ingest() -> dict[str, int]:
         try:
             drafts = process_source(source)
             staged = 0
+            outcomes = Counter()
             for draft in drafts:
                 if draft.record_id in seen:
                     continue
                 seen.add(draft.record_id)
                 checked = validate_alert(draft)
+                decision = publication_decision(checked.model_dump())
+                outcomes[decision.status] += 1
+                if decision.status == "excluded":
+                    continue
                 if use_mongo:
                     staged += int(publication.stage_draft(checked))
                 else:
@@ -133,7 +141,9 @@ def run_ingest() -> dict[str, int]:
                 publication.source_runs().update_one(
                     {"_id": source_id},
                     {"$set": {"started_at": started, "last_success_at": publication.now(),
-                              "last_result": "success", "collected": len(drafts), "staged": staged}},
+                              "last_result": "success", "collected": len(drafts), "staged": staged,
+                              "eligible": outcomes["eligible"], "conditional": outcomes["conditional"],
+                              "excluded": outcomes["excluded"]}},
                     upsert=True,
                 )
         except Exception:

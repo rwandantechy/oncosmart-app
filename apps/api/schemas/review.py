@@ -6,6 +6,8 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from src.scrapers.eligibility import AffectedProduct
+
 
 class ReviewItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -29,6 +31,10 @@ class ReviewItem(BaseModel):
     matched_inns: list[str] = Field(default_factory=list)
     source_recall_number: Optional[str] = None
     source_fallback_url: Optional[str] = None
+    affected_product: AffectedProduct | None = None
+    oncology_eligibility: str | None = None
+    eligibility_reason: str | None = None
+    eligibility_evidence: list[str] = Field(default_factory=list)
 
 
 class ReviewPage(BaseModel):
@@ -53,3 +59,4 @@ class ReviewUpdate(BaseModel):
     distributor: Optional[str] = Field(default=None, max_length=500)
     publish_date: Optional[str] = Field(default=None, max_length=32)
     source_country: Optional[str] = Field(default=None, max_length=120)
+    affected_product: AffectedProduct | None = None

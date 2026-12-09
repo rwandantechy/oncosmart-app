@@ -34,6 +34,7 @@
     "org": "Medicines and Healthcare products Regulatory Agency (MHRA)",
     "kind": "regulator_notices",
     "feed": "mhra",
+    "safety_updates_url": "https://www.gov.uk/drug-safety-update?therapeutic_area=cancer",
     "enabled": true,
     "country": "United Kingdom",
     "url": "https://www.gov.uk/drug-device-alerts?alert_type%5B%5D=medicines-recall-notification&alert_type%5B%5D=national-patient-safety"

@@ -29,6 +29,7 @@ def _item(alert: DraftAlert) -> dict:
     payload["status"] = alert.status.value
     payload["validation_errors"] = list(alert.validation_errors)
     payload["extraction_method"] = alert.extraction_method
+    payload["affected_product"] = alert.affected_product.model_dump() if alert.affected_product else None
     return with_official_source_url(payload)
 
 

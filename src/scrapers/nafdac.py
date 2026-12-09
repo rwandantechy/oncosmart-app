@@ -13,6 +13,8 @@ from bs4 import BeautifulSoup, Tag
 from scrapers.config import NAFDAC_NG
 from src.database import upsert_df
 from src.models import DrugAlert
+from src.pipeline.storage.raw import save_original
+from src.scrapers.eligibility import AffectedProduct
 
 from .base import BaseScraper
 from .utils import absolutize, normalize_source_url, parse_date
@@ -291,6 +293,51 @@ class NafDacScraper(BaseScraper):
                 parsed_table.update(table_specs)
         return parsed_table
 
+    def _affected_rows(self, soup: BeautifulSoup) -> list[tuple[str, list[str]]]:
+        """Extract names and lots from the same official product table row."""
+        products: dict[str, list[str]] = {}
+        for table in soup.find_all("table"):
+            rows = _table_to_grid(table)
+            if not rows:
+                continue
+            headers = [re.sub(r"[^a-z ]", "", value.lower()).strip() for value in rows[0]]
+            name_index = next(
+                (i for i, label in enumerate(headers) if label in {"product name", "product", "name of product"}),
+                None,
+            )
+            if name_index is None:
+                continue
+            if len(headers) == 2 and not headers[1].startswith(("batch", "lot", "expiry")):
+                detail = self._parse_nafdac_table(table)
+                for name in detail.get("product_name", []):
+                    products.setdefault(name, [])
+                if len(products) == 1:
+                    batches = next(iter(products.values()))
+                    batches.extend(value for value in detail.get("batch_number", []) if value not in batches)
+                continue
+            batch_index = next((i for i, label in enumerate(headers) if label.startswith(("batch", "lot"))), None)
+            for row in rows[1:]:
+                name = row[name_index].strip()
+                if not name:
+                    continue
+                batches = products.setdefault(name, [])
+                if batch_index is not None and (batch := row[batch_index].strip()) and batch not in batches:
+                    batches.append(batch)
+        if products:
+            return list(products.items())
+        # A two-column specifications table (or labelled paragraph) describes
+        # one product. Only keep a lot association when there is one name.
+        detail = self._parse_detail_page(soup)
+        names = detail.get("product_name") or []
+        if isinstance(names, str):
+            names = [names]
+        if len(names) == 1:
+            return [(names[0], detail.get("batch_number") or [])]
+        if names:
+            return [(name, []) for name in names]
+        brand, generic = detail.get("brand_name"), detail.get("generic_name")
+        return [(f"{brand} ({generic})", [])] if brand and generic else []
+
     def _parse_listing_page(self, soup: BeautifulSoup, listing_url: str) -> List[DrugAlert]:
         """Reads table rows from tbody and extracts all necessary info."""
 
@@ -325,49 +372,42 @@ class NafDacScraper(BaseScraper):
                 continue
 
             detail_scraped = self.scrape(detail_url)
-            parsed = self._parse_detail_page(detail_scraped["html"])
-            product_names = parsed.get("product_name") or []
-            if isinstance(product_names, str):
-                product_names = [product_names]
-            candidates = [
-                *product_names,
-                parsed.get("brand_name"),
-                parsed.get("generic_name"),
-                parsed.get("title"),
-            ]
-            drug_name = next((match for name in candidates if name and (match := self.get_nci_name(name))), None)
-            if not drug_name:
-                drug_name = self.get_nci_name(self._extract_product_name_from_text(detail_scraped["html"]))
-            if not drug_name:
-                continue
-
+            detail = detail_scraped["html"]
+            parsed = self._parse_detail_page(detail)
+            affected_rows = self._affected_rows(detail)
+            url = normalize_source_url(self.source_id, detail_url)
+            source_key = parsed.get("nafdac_record_id") or detail_url
+            capture = save_original(
+                source_id=self.source_id, source_org=self.source_org, source_url=url,
+                body=detail_scraped.get("body") or str(detail), content_type="text/html",
+            ) if self.collect_candidates else None
             manufacturer = _select_one_text(row, fields["company"])
-            record_id = self.make_record_id(
-                self.source_id, drug_name, parsed.get("nafdac_record_id") or detail_url
-            )
-
-            more_info = ""
-
-            if parsed.get("batch_number"):
-                more_info += "Batch Number: " + ", ".join(parsed.get("batch_number"))
-            if parsed.get("expiry_date"):
-                more_info += " Expiry Date: " + ", ".join(parsed.get("expiry_date"))
-
-            results.append(
-                DrugAlert(
-                    record_id=record_id,
-                    source_id=self.source_id,
-                    source_org=self.source_org,
+            notice_title = parsed.get("title")
+            occurrences = set()
+            for name, batches in affected_rows or [(notice_title, [])]:
+                if not name:
+                    continue
+                label = self.get_nci_name(name) or name
+                seed = source_key if label not in occurrences else f"{source_key}:{name}"
+                occurrences.add(label)
+                fields_for_product = dict(
+                    record_id=self.make_record_id(self.source_id, label, seed),
+                    source_id=self.source_id, source_org=self.source_org, source_url=url,
                     source_country=parsed.get("source_country") or "Nigeria",
-                    source_url=normalize_source_url(self.source_id, detail_url),
                     publish_date=publish_date.date().isoformat() if publish_date else None,
-                    manufacturer=manufacturer,
-                    reason=parsed.get("title"),
-                    product_name=drug_name,
-                    scraped_at=datetime.now(timezone.utc).isoformat(),
-                    more_info=more_info,
+                    manufacturer=manufacturer, reason=notice_title,
+                    product_name=label, scraped_at=datetime.now(timezone.utc).isoformat(),
+                    more_info="Batch Number: " + ", ".join(batches) if batches else None,
+                    raw_path=capture.body_path if capture else None,
                 )
-            )
+                if affected_rows:
+                    product = AffectedProduct(name=name, batches=batches, source_key=source_key, source_url=url)
+                    alert = self.evidence_alert(product, **fields_for_product)
+                    if alert:
+                        results.append(alert)
+                elif self.collect_candidates:
+                    from src.pipeline.models import DraftAlert
+                    results.append(DraftAlert(**fields_for_product))
         return results
 
     def _parse_detail_page(self, soup: BeautifulSoup) -> Dict[str, Any]:
