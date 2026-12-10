@@ -30,7 +30,7 @@ COMMON_WORDS = frozenset(
 )
 REVIEW_FIELDS = (
     "record_id", "product_name", "source_id", "source_org", "source_country", "source_url", "publish_date",
-    "reason", "matched_inns", "validation_errors", "source_recall_number",
+    "reason", "matched_inns", "validation_errors", "source_recall_number", "manufacturer", "distributor",
 )
 
 
@@ -57,7 +57,21 @@ def _ranked_matches(records: list[dict[str, Any]], question: str) -> list[dict[s
     return [record for rank, record in sorted(scored, key=lambda entry: entry[0], reverse=True) if rank]
 
 
+def _draft_evidence(item: dict) -> dict:
+    entry = {key: item.get(key) for key in REVIEW_FIELDS}
+    entry["reason"] = str(entry["reason"] or "")[:1000]
+    entry["product_details"] = str(item.get("more_info") or "")[:1400]
+    return entry
+
+
 def _review_context(question: str, selected_id: str | None) -> dict[str, Any]:
+    if selected_id:
+        return {
+            "available": True,
+            "selected_record_id": selected_id,
+            "items": [_draft_evidence(review.pending_item(selected_id))],
+        }
+
     try:
         queue = review.pending()["items"]
     except (PyMongoError, sqlite3.Error):
@@ -65,29 +79,15 @@ def _review_context(question: str, selected_id: str | None) -> dict[str, Any]:
         return {"available": False, "items": []}
 
     ordered = sorted(queue, key=lambda row: row.get("publish_date") or "", reverse=True)
-    if selected_id:
-        selected = next((item for item in ordered if item["record_id"] == selected_id), None)
-        if selected is None:
-            raise review.NotFound(selected_id)
-        candidates = [selected]
-    else:
-        candidates = _ranked_matches(ordered, question) or ordered
-
-    items = []
-    for item in candidates[: settings.EVIDENCE_RECORD_LIMIT]:
-        entry = {key: item.get(key) for key in REVIEW_FIELDS}
-        entry["reason"] = str(entry["reason"] or "")[:1000]
-        entry["product_details"] = str(item.get("more_info") or "")[:1400]
-        items.append(entry)
+    candidates = _ranked_matches(ordered, question) or ordered
     return {
         "available": True,
         "total_pending": len(queue),
-        "selected_record_id": selected_id,
         "flagged_drafts": sum(bool(row.get("validation_errors")) for row in queue),
         "validation_issues": dict(Counter(
             issue for row in queue for issue in (row.get("validation_errors") or [])
         )),
-        "items": items,
+        "items": [_draft_evidence(item) for item in candidates[: settings.EVIDENCE_RECORD_LIMIT]],
     }
 
 
@@ -109,7 +109,10 @@ def _source_links(records: list[dict[str, Any]], status: str) -> list[dict[str, 
     return links
 
 
-def answer(question: str, *, can_review: bool = False, review_record_id: str | None = None) -> dict[str, Any]:
+def answer(
+    question: str, *, can_review: bool = False, review_record_id: str | None = None,
+    history: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
     records = alerts.evidence()
     publication_start, publication_end = publication_range(records)
     matches = _ranked_matches(records, question)
@@ -126,8 +129,16 @@ def answer(question: str, *, can_review: bool = False, review_record_id: str | N
     context = None
     if can_review and (review_record_id or REVIEW_QUESTION.search(question)):
         context = _review_context(question, review_record_id)
-    relevant = matches or records
-    response = answer_research_question(question, records, summary, relevant=relevant, review_context=context)
+    if context and review_record_id:
+        selected = context["items"][0]
+        product = selected.get("product_name") or ""
+        relevant = _ranked_matches(records, product) if product else []
+    else:
+        relevant = matches or records
+    response = answer_research_question(
+        question, records, summary, relevant=relevant, review_context=context,
+        history=history if context and review_record_id else None,
+    )
     if context is not None:
         sources = _source_links(context["items"], "Pending review")
         if response["enabled"] and not review_record_id:

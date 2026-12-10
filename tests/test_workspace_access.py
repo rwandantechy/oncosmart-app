@@ -58,11 +58,13 @@ def test_public_endpoints_stay_open(api_client, path):
     assert api_client.get(path).status_code != 401
 
 
-def test_public_alert_explanation_stays_open(api_client):
-    """Someone reading a notice must never be asked to sign in."""
+def test_published_notice_is_public_but_explanation_requires_workspace(api_client, access_token):
     record_id = api_client.get("/api/alerts").json()["items"][0]["record_id"]
+    path = f"/api/alerts/{record_id}"
 
-    assert api_client.post(f"/api/alerts/{record_id}/explain").status_code == 200
+    assert api_client.get(path).status_code == 200
+    assert api_client.post(f"{path}/explain").status_code == 401
+    assert api_client.post(f"{path}/explain", headers=bearer(access_token())).status_code == 200
 
 
 def test_an_expired_token_is_refused(api_client, access_token):

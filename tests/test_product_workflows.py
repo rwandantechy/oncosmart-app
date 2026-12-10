@@ -13,9 +13,32 @@ from apps.api.app import app
 from apps.api.core import security
 from apps.api.db import mongo
 from apps.api.schemas.auth import SessionUser
+from apps.api.schemas.product import Concern
 from apps.api.services import product, publication
 from src.pipeline.models import DraftAlert
 from src.scrapers.eligibility import AffectedProduct
+
+
+def test_rwanda_handoff_opens_official_poor_quality_reporting_form():
+    data = Concern.model_construct(
+        product_name="Fictional Medicine X", country=" Rwanda ", batch="FIXTURE-01",
+        expiry="", source="", observation="Damaged packaging",
+    )
+    result = product.handoff(data)
+    assert result["label"] == "Rwanda FDA poor-quality product report"
+    assert result["url"] == "https://monitoring.rwandafda.gov.rw/poor-quality-monitoring/form/"
+    assert "Batch: FIXTURE-01" in result["summary"]
+    assert product.handoff(data.model_copy(update={"country": "Other market"}))["url"] is None
+
+
+def test_market_resources_reuse_reporting_destinations_and_offer_a_directory():
+    result = product.market_resources()
+    markets = {entry["name"]: entry["links"] for entry in result["markets"]}
+    assert set(markets) == set(product.MARKET_NAMES.values())
+    for key, name in product.MARKET_NAMES.items():
+        label, url = product.HANDOFFS[key]
+        assert {"label": label, "url": url} in markets[name]
+    assert urlsplit(result["directory_url"]).hostname == "www.who.int"
 
 
 @pytest.fixture

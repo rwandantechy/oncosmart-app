@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, status
 from fastapi.responses import RedirectResponse
 
 from ..core import content
+from ..dependencies import WORKSPACE
 from ..schemas.alerts import Alert, AlertFilters
 from ..services import alerts, insights
 from ..services.grounded_ai import explain_alert_record
@@ -64,7 +65,7 @@ def alert_detail(record_id: str) -> Alert:
     return Alert(**record)
 
 
-@router.post("/api/alerts/{record_id}/explain")
+@router.post("/api/alerts/{record_id}/explain", dependencies=WORKSPACE)
 def explain_alert(record_id: str) -> dict:
     record = alerts.get(record_id)
     if record is None:

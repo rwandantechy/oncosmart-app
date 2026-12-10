@@ -72,6 +72,11 @@ def pending() -> list[dict[str, Any]]:
     return [_as_item(doc) for doc in cursor]
 
 
+def pending_item(record_id: str) -> dict[str, Any] | None:
+    doc = _collection().find_one({"_id": record_id, "status": "pending"})
+    return _as_item(doc) if doc else None
+
+
 def update(record_id: str, fields: dict[str, Any]) -> dict[str, Any] | None:
     payload = {key: fields[key] for key in EDITABLE_FIELDS if key in fields}
     if not payload:

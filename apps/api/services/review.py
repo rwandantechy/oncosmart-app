@@ -5,6 +5,8 @@ from __future__ import annotations
 import logging
 import sqlite3
 
+from pymongo.errors import PyMongoError
+
 from src.pipeline.models import DraftAlert
 from src.pipeline.review import service as queue
 
@@ -22,6 +24,10 @@ class NotFound(LookupError):
 
 class WriteUnavailable(RuntimeError):
     """The review store cannot accept writes in this environment."""
+
+
+class ReadUnavailable(RuntimeError):
+    """The review store could not load a pending notice."""
 
 
 def _item(alert: DraftAlert) -> dict:
@@ -49,6 +55,19 @@ def pending() -> dict:
     else:
         items = [_item(alert) for alert in queue.pending()]
     return {"items": [with_review_evidence(item) for item in items], "total": len(items)}
+
+
+def pending_item(record_id: str) -> dict:
+    try:
+        if _use_mongo():
+            item = review_mongo.pending_item(record_id)
+        else:
+            item = next((_item(alert) for alert in queue.pending() if alert.record_id == record_id), None)
+    except (PyMongoError, sqlite3.Error) as error:
+        raise ReadUnavailable("The pending notice could not be loaded. Try again shortly.") from error
+    if item is None:
+        raise NotFound(record_id)
+    return with_review_evidence(item)
 
 
 def approve(record_id: str, actor: str = "reviewer") -> dict:

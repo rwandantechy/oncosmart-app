@@ -30,6 +30,37 @@ HANDOFFS = {
         "NAFDAC Med Safety",
         "https://nafdac.gov.ng/nafdac-introduces-improved-med-safety-app-for-reporting-substandard-and-falsified-medical-products/",
     ),
+    "rwanda": (
+        "Rwanda FDA poor-quality product report",
+        "https://monitoring.rwandafda.gov.rw/poor-quality-monitoring/form/",
+    ),
+}
+REGULATOR_DIRECTORY_URL = (
+    "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/"
+    "regulatory-convergence-networks/certification-scheme/contacts"
+)
+MARKET_NAMES = {
+    "ca": "Canada", "gh": "Ghana", "ng": "Nigeria", "rwanda": "Rwanda",
+    "uk": "United Kingdom", "us": "United States",
+}
+ISO_MARKET_CODES = {"uk": "GB", "rwanda": "RW"}
+MARKET_SOURCE_LINKS = {
+    "ca": (
+        ("Health Canada recalls and safety alerts", "https://recalls-rappels.canada.ca/en"),
+        ("Health Canada Drug Product Database", "https://health-products.canada.ca/dpd-bdpp/search"),
+    ),
+    "rwanda": (
+        ("Rwanda FDA recalls", "https://monitoring.rwandafda.gov.rw/recalls/"),
+        ("Rwanda medicines register", "https://monitoring.rwandafda.gov.rw/register/hmdr/"),
+    ),
+    "uk": (
+        ("MHRA alerts and recalls", "https://www.gov.uk/drug-device-alerts"),
+        ("MHRA medicine product information", "https://products.mhra.gov.uk/"),
+    ),
+    "us": (
+        ("U.S. FDA recall announcements", "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts"),
+        ("Drugs@FDA approvals database", "https://www.fda.gov/drugsatfda"),
+    ),
 }
 ALIASES = {
     "united states": "us",
@@ -233,8 +264,26 @@ def visible_matches(alert):
     return sorted(result, key=lambda row: row["country"])
 
 
+def market_resources():
+    return {
+        "directory_url": REGULATOR_DIRECTORY_URL,
+        "markets": [
+            {
+                "name": name,
+                "code": ISO_MARKET_CODES.get(market, market.upper()),
+                "links": [
+                    {"label": label, "url": url}
+                    for label, url in (*MARKET_SOURCE_LINKS.get(market, ()), HANDOFFS[market])
+                ],
+            }
+            for market, name in sorted(MARKET_NAMES.items(), key=lambda item: item[1])
+        ],
+    }
+
+
 def handoff(data):
-    destination = HANDOFFS.get(ALIASES.get(_normalized(data.country)))
+    country = _normalized(data.country)
+    destination = HANDOFFS.get(ALIASES.get(country, country))
     fields = [
         ("Product", data.product_name),
         ("Batch", data.batch),
@@ -246,8 +295,7 @@ def handoff(data):
     return {
         "label": destination[0] if destination else "Your national medicines regulator",
         "url": destination[1] if destination else None,
-        "directory_url": "https://www.who.int/teams/regulation-prequalification/regulation-and-safety/"
-        "regulatory-convergence-networks/certification-scheme/contacts",
+        "directory_url": REGULATOR_DIRECTORY_URL,
         "summary": "\n".join(f"{key}: {value}" for key, value in fields if value),
     }
 
