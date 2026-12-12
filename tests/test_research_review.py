@@ -86,12 +86,35 @@ def test_review_summary_uses_official_notice_evidence():
     assert response.status_code == 200
     assert response.json() == {
         "generated": True, "source_scope": "official_source", "source_url": url,
-        **payload, "affected": None, "uncertainty": None,
+        **payload, "affected": None, "uncertainty": None, "oncology_context": None,
     }
     read.assert_called_once_with(url)
     prompt = generate.call_args.args[0]
     assert "Only batch ABC123 is affected." in prompt
     assert "private data" not in prompt
+
+
+def test_indirect_context_requires_the_quoted_evidence_and_cannot_override_direct_review():
+    source_url = "https://www.gov.uk/drug-device-alerts/fixture"
+    draft = {**DRAFT, "source_url": source_url}
+    passage = "For bowel preparation before colonoscopy."
+    provider = SimpleNamespace(explain_timeout=10)
+    payload = {
+        "overview": "Fixture recall.",
+        "oncology_context": {"remark": "Used for diagnostic preparation.", "evidence_quote": passage},
+    }
+    with (
+        patch.object(notice_summary.settings, "ai_enabled", return_value=True),
+        patch.object(notice_summary, "_official_evidence", return_value=(source_url, passage)),
+        patch.object(notice_summary, "active_provider", return_value=provider),
+        patch.object(notice_summary, "generate_json_with_failover", return_value=(provider, payload)),
+    ):
+        assert notice_summary.summarize(draft)["oncology_context"] == {
+            "remark": "Used for diagnostic preparation.", "source_url": source_url,
+        }
+        assert notice_summary.summarize({**draft, "oncology_eligibility": "eligible"})["oncology_context"] is None
+        payload["oncology_context"]["evidence_quote"] = "A passage absent from the registered evidence."
+        assert notice_summary.summarize(draft)["oncology_context"] is None
 
 
 def test_review_summary_does_not_fetch_an_unconfigured_host():
