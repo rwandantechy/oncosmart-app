@@ -10,7 +10,7 @@ from uuid import uuid4
 from pymongo.errors import DuplicateKeyError
 
 from apps.api.core import settings
-from apps.api.db import mongo
+from apps.api.db import mongo, snapshot
 from apps.api.schemas.alerts import Alert
 from src.scrapers.eligibility import publication_decision
 
@@ -179,6 +179,7 @@ def withdraw(record, reason, actor):
 
 def overlay(db):
     """Apply reviewed publications without writing to the historical SQLite file."""
+    excluded = snapshot.excluded_record_ids(db)
     records = list(
         review_records().find(
             {
@@ -199,6 +200,8 @@ def overlay(db):
     params = ", ".join("?" for _ in range(len(FIELDS) + 1))
     sql = f"INSERT OR REPLACE INTO alerts({keys}) VALUES ({params})"
     for record in records:
+        if record["_id"] in excluded:
+            continue
         if record.get("withdrawn"):
             db.execute("DELETE FROM alerts WHERE record_id=?", (record["_id"],))
             continue

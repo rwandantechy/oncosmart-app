@@ -122,10 +122,15 @@ def run_ingest() -> dict[str, int]:
             drafts = process_source(source)
             staged = 0
             outcomes = Counter()
+            with_product = with_batches = duplicates = 0
             for draft in drafts:
                 if draft.record_id in seen:
+                    duplicates += 1
                     continue
                 seen.add(draft.record_id)
+                if draft.affected_product:
+                    with_product += 1
+                    with_batches += bool(draft.affected_product.batches)
                 checked = validate_alert(draft)
                 decision = publication_decision(checked.model_dump())
                 outcomes[decision.status] += 1
@@ -136,6 +141,12 @@ def run_ingest() -> dict[str, int]:
                 else:
                     bucket = route_alert(checked)
                     summary[bucket] += 1
+            logger.info(
+                "Source %s: collected=%d duplicates=%d with_product=%d with_batches=%d "
+                "eligible=%d conditional=%d excluded=%d staged=%d",
+                source_id, len(drafts), duplicates, with_product, with_batches,
+                outcomes["eligible"], outcomes["conditional"], outcomes["excluded"], staged,
+            )
             if use_mongo:
                 summary["review"] += staged
                 publication.source_runs().update_one(
