@@ -103,18 +103,23 @@ def _products(draft: DraftAlert, products: list[AffectedProduct], drugs: Oncolog
     ]
 
 
+def _is_lot_heading(heading: Tag) -> bool:
+    return re.search(r"\b(?:batches?|lots?)\b", heading.get_text(" ", strip=True), re.I) is not None
+
+
 def _mhra_affected(detail: BeautifulSoup, url: str) -> list[AffectedProduct]:
     products = []
-    for heading in detail.select(".govspeak h3"):
+    for heading in detail.select(".gem-c-govspeak h3, .govspeak h3"):
         preceding = heading.find_previous("h2")
-        if not preceding or "medicine details" not in preceding.get_text(" ", strip=True).lower():
+        if (not preceding or "medicine details" not in preceding.get_text(" ", strip=True).lower()
+                or _is_lot_heading(heading)):
             continue
         name = heading.get_text(" ", strip=True)
         batches = []
         for sibling in heading.next_siblings:
             if not isinstance(sibling, Tag):
                 continue
-            if sibling.name == "h3" or (sibling.name == "h2" and "batch" not in sibling.get_text(" ", strip=True).lower()):
+            if sibling.name in {"h2", "h3"} and not _is_lot_heading(sibling):
                 break
             if sibling.name != "table":
                 continue

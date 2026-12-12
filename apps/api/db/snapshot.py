@@ -22,6 +22,16 @@ def exists() -> bool:
     return path().is_file()
 
 
+def excluded_record_ids(db: sqlite3.Connection) -> set[str]:
+    exists = db.execute(
+        "SELECT 1 FROM main.sqlite_master WHERE type='table' "
+        "AND name='historical_alert_exclusions'"
+    ).fetchone()
+    if not exists:
+        return set()
+    return {row[0] for row in db.execute("SELECT record_id FROM main.historical_alert_exclusions")}
+
+
 @contextmanager
 def connection() -> Iterator[sqlite3.Connection]:
     """A read connection that is always closed, with rows as mappings."""

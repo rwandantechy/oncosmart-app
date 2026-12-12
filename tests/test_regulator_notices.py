@@ -100,7 +100,14 @@ class RegulatorNoticesTest(unittest.TestCase):
             mhra["safety_updates_url"]: response(mhra["safety_updates_url"], html=safety_listing),
             "https://www.gov.uk/drug-device-alerts/bexarotene": response(
                 "https://www.gov.uk/drug-device-alerts/bexarotene",
-                html='<div class="govspeak"><h2>Medicine Details</h2><h3>Bexarotene 75 mg soft capsules</h3></div>',
+                html="""
+                <div class="gem-c-govspeak">
+                  <h2>Medicine Details</h2><h3>Bexarotene 75 mg soft capsules</h3>
+                  <h3>Affected Lot Batch Numbers</h3>
+                  <table><thead><tr><th>Batch No.</th></tr></thead>
+                  <tbody><tr><td>5GJ0551</td></tr></tbody></table>
+                </div>
+                """,
             ),
             "https://www.gov.uk/drug-device-alerts/metronidazole": response(
                 "https://www.gov.uk/drug-device-alerts/metronidazole",
@@ -146,6 +153,8 @@ class RegulatorNoticesTest(unittest.TestCase):
                         self.assertEqual(main.publish_date, "2026-07-03")
                         self.assertTrue(Path(main.raw_path).is_file())
                         if source["id"] == "MHRA_UK":
+                            self.assertEqual(main.affected_product.batches, ["5GJ0551"])
+                            self.assertEqual(sum(draft.source_url == url for draft in result), 1)
                             self.assertEqual({draft.product_name for draft in eligible if draft.source_url == safety_url},
                                              {"5-fluorouracil (intravenous)", "capecitabine", "tegafur"})
                             self.assertEqual(len(eligible), 4)
