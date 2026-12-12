@@ -11,7 +11,7 @@ from ..schemas.auth import SessionUser
 from ..schemas.drugs import DrugsResponse
 from ..schemas.research import ResearchQuestion
 from ..schemas.review import ReviewActionResult, ReviewItem, ReviewPage, ReviewUpdate
-from ..services import alerts, drugs, insights, research, review
+from ..services import alerts, drugs, insights, notice_summary, research, review
 
 router = APIRouter(tags=["workspace"], dependencies=WORKSPACE)
 
@@ -110,6 +110,15 @@ def review_detail(record_id: str) -> dict:
         return review.pending_item(record_id)
     except (review.NotFound, review.ReadUnavailable) as error:
         raise _review_error(error) from error
+
+
+@router.post("/api/review/{record_id}/summary", dependencies=ADMIN)
+def review_summary(record_id: str) -> dict:
+    try:
+        record = review.pending_item(record_id)
+    except (review.NotFound, review.ReadUnavailable) as error:
+        raise _review_error(error) from error
+    return notice_summary.summarize(record)
 
 
 @router.patch("/api/review/{record_id}", dependencies=ADMIN, response_model=ReviewItem)

@@ -38,7 +38,7 @@ def _collection():
 def _as_item(doc: dict[str, Any]) -> dict[str, Any]:
     payload = {key: value for key, value in doc.items() if key in EDITABLE_FIELDS | {
         "record_id", "source_id", "source_org", "source_url", "scraped_at",
-        "status", "validation_errors", "extraction_method", "raw_path",
+        "status", "validation_errors", "extraction_method", "raw_path", "source_product_key",
     }}
     payload.setdefault("record_id", doc.get("_id") or doc.get("record_id"))
     payload.setdefault("validation_errors", [])

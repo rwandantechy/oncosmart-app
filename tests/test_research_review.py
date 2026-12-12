@@ -8,7 +8,7 @@ from apps.api.core.settings import ADMIN_ROLE
 from apps.api.dependencies import current_user
 from apps.api.routers.workspace import router
 from apps.api.schemas.auth import SessionUser
-from apps.api.services import grounded_ai, research
+from apps.api.services import grounded_ai, notice_summary, research
 
 DRAFT = {
     "record_id": "pending-draft",
@@ -44,11 +44,55 @@ def test_pending_research_is_admin_only():
         })
         allowed = client.post("/api/research/ask", json={"question": "What is in the review queue?"})
         detail = client.get(f'/api/review/{DRAFT["record_id"]}')
+        summary = client.post(f'/api/review/{DRAFT["record_id"]}/summary')
     assert denied.status_code == 403
     assert allowed.status_code == 200
     assert detail.status_code == 403
+    assert summary.status_code == 403
     pending.assert_not_called()
     pending_item.assert_not_called()
+
+
+def test_review_summary_uses_official_notice_evidence():
+    url = "https://www.gov.uk/drug-device-alerts/fixture"
+    draft = {**DRAFT, "source_id": "MHRA_UK", "source_url": url}
+    source = b"<main><article><p>Only batch ABC123 is affected.</p><p>Stop supplying it.</p></article></main>"
+    payload = {"overview": "The notice covers batch ABC123.", "instructions": "Stop supplying batch ABC123."}
+    provider = SimpleNamespace(explain_timeout=10)
+    with (
+        _client(ADMIN_ROLE) as client,
+        patch.object(research.review, "pending_item", return_value=draft),
+        patch.object(notice_summary.settings, "ai_enabled", return_value=True),
+        patch.object(notice_summary, "_read_source", return_value=("text/html", source)) as read,
+        patch.object(notice_summary, "active_provider", return_value=provider),
+        patch.object(notice_summary, "generate_json_with_failover", return_value=(provider, payload)) as generate,
+    ):
+        response = client.post(f'/api/review/{DRAFT["record_id"]}/summary')
+    assert response.status_code == 200
+    assert response.json() == {
+        "generated": True, "source_scope": "official_source", "source_url": url,
+        **payload, "affected": None, "uncertainty": None,
+    }
+    read.assert_called_once_with(url)
+    prompt = generate.call_args.args[0]
+    assert "Only batch ABC123 is affected." in prompt
+    assert "private data" not in prompt
+
+
+def test_review_summary_does_not_fetch_an_unconfigured_host():
+    draft = {**DRAFT, "source_id": "MHRA_UK", "reason": "Saved reason", "more_info": "Saved lot list"}
+    with (
+        patch.object(notice_summary.settings, "ai_enabled", return_value=True),
+        patch.object(notice_summary, "_read_source") as read,
+        patch.object(notice_summary, "active_provider", return_value=SimpleNamespace(explain_timeout=10)),
+        patch.object(notice_summary, "generate_json_with_failover", return_value=(None, {})),
+    ):
+        result = notice_summary.summarize(draft)
+    read.assert_not_called()
+    assert result["source_scope"] == "saved_record"
+    assert result["overview"] == "Saved reason"
+    assert result["affected"] == "Saved lot list"
+    assert result["generated"] is False
 
 
 def test_selected_draft_guidance_is_available_without_provider():
