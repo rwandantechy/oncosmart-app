@@ -26,6 +26,10 @@ class WriteUnavailable(RuntimeError):
     """The review store cannot accept writes in this environment."""
 
 
+class PublicationDisabled(WriteUnavailable):
+    """Approval requires live publication to be enabled."""
+
+
 class ReadUnavailable(RuntimeError):
     """The review store could not load a pending notice."""
 
@@ -74,7 +78,10 @@ def approve(record_id: str, actor: str = "reviewer") -> dict:
     try:
         if _use_mongo():
             if not publication.enabled():
-                raise WriteUnavailable("Enable live publication before approving a notice.")
+                raise PublicationDisabled(
+                    "Live publication is disabled. An administrator must enable it "
+                    "before you can approve this notice."
+                )
             ok = publication.change_status(record_id, "approved", actor)
         else:
             ok = queue.approve(record_id)

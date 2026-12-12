@@ -53,6 +53,21 @@ def test_pending_research_is_admin_only():
     pending_item.assert_not_called()
 
 
+def test_disabled_publication_explains_why_approval_is_blocked_but_allows_reject():
+    with (
+        _client(ADMIN_ROLE) as client,
+        patch.object(research.review, "_use_mongo", return_value=True),
+        patch.object(research.review.publication, "enabled", return_value=False),
+        patch.object(research.review.publication, "change_status", return_value=True) as save,
+    ):
+        approve = client.post('/api/review/pending-draft/approve')
+        reject = client.post('/api/review/pending-draft/reject')
+    assert approve.status_code == 409
+    assert "Live publication is disabled" in approve.json()["detail"]
+    assert reject.status_code == 200
+    save.assert_called_once_with("pending-draft", "rejected", "fixture-user")
+
+
 def test_review_summary_uses_official_notice_evidence():
     url = "https://www.gov.uk/drug-device-alerts/fixture"
     draft = {**DRAFT, "source_id": "MHRA_UK", "source_url": url}
