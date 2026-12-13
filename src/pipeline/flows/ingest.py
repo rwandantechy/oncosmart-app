@@ -7,6 +7,8 @@ import os
 from collections import Counter
 from typing import Any
 
+from requests import HTTPError
+
 from src.pipeline import settings
 from src.pipeline.collectors.api import collect_api
 from src.pipeline.collectors.browser import collect_browser_page
@@ -113,13 +115,15 @@ def run_ingest() -> dict[str, int]:
         publication.review_records().create_index("status")
 
     seen: set[str] = set()
-    summary = {"approved": 0, "review": 0, "errors": 0, "sources": 0}
+    summary = {"approved": 0, "review": 0, "errors": 0, "unavailable": 0, "sources": 0}
     for source in sources:
         summary["sources"] += 1
         source_id = source["id"]
         started = publication.now()
+        collected = False
         try:
             drafts = process_source(source)
+            collected = True
             staged = 0
             outcomes = Counter()
             with_product = with_batches = duplicates = 0
@@ -157,9 +161,18 @@ def run_ingest() -> dict[str, int]:
                               "excluded": outcomes["excluded"]}},
                     upsert=True,
                 )
-        except Exception:
-            logger.exception("Source %s failed", source_id)
+        except Exception as exc:
             summary["errors"] += 1
+            status = (
+                exc.response.status_code
+                if not collected and isinstance(exc, HTTPError) and exc.response is not None
+                else None
+            )
+            if status is not None and status in source.get("unavailable_http_statuses", []):
+                summary["unavailable"] += 1
+                logger.warning("Source %s could not be collected (HTTP %s)", source_id, status)
+            else:
+                logger.exception("Source %s failed", source_id)
             if use_mongo:
                 publication.source_runs().update_one(
                     {"_id": source_id},

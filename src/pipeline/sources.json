@@ -20,6 +20,7 @@
     "feed": "ghana",
     "enabled": true,
     "country": "Ghana",
+    "unavailable_http_statuses": [403],
     "url": "https://fdaghana.gov.gh/wp-json/wp/v2/media"
   },
   {

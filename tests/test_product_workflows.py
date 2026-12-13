@@ -291,7 +291,7 @@ def test_scheduled_intake_records_failure_and_queues_without_publishing(
 
     monkeypatch.setattr(ingest, "process_source", collect)
     result = ingest.run_ingest()
-    assert result == {"approved": 0, "review": 1, "errors": 1, "sources": 2}
+    assert result == {"approved": 0, "review": 1, "errors": 1, "unavailable": 0, "sources": 2}
     assert ingest.run_ingest()["review"] == 0
     assert client.get("/api/alerts/fictional-notice").status_code == 404
     pending = client.get("/api/review/pending", headers=admin).json()

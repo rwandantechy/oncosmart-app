@@ -67,7 +67,14 @@ def main(argv: list[str] | None = None) -> int:
     summary = ingest_flow()
     print(summary)
     if os.getenv("PIPELINE_REVIEW_STORE") == "mongo":
-        return int(summary.get("errors", 0) > 0)
+        errors = summary["errors"]
+        unavailable = summary["unavailable"]
+        if unavailable and os.getenv("GITHUB_ACTIONS") == "true":
+            print(
+                f"::warning::{unavailable} regulator source(s) could not be checked. "
+                "See the collection log and source coverage."
+            )
+        return int(errors > unavailable or (errors > 0 and errors == summary["sources"]))
     # Partial source failures (timeouts, site changes) are expected. Only fail
     # the process when nothing useful was written.
     wrote = summary.get("approved", 0) + summary.get("review", 0)
