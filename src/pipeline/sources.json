@@ -57,6 +57,25 @@
     "url": "https://www.who.int/teams/regulation-prequalification/incidents-and-SF/full-list-of-who-medical-product-alerts"
   },
   {
+    "id": "AEMPS_ES",
+    "org": "Spanish Agency for Medicines and Medical Devices (AEMPS)",
+    "kind": "regulator_notices",
+    "feed": "aemps",
+    "enabled": true,
+    "country": "Spain",
+    "url": "https://www.aemps.gob.es/comunicacion/alertas/alertas-farmaceuticas-y-retiradas-de-lotes-de-medicamentos-de-uso-humano-por-defectos-de-calidad/",
+    "document_url": "https://localizador.aemps.es/localizador/localizador.do"
+  },
+  {
+    "id": "SAHPRA_ZA",
+    "org": "South African Health Products Regulatory Authority (SAHPRA)",
+    "kind": "regulator_notices",
+    "feed": "sahpra",
+    "enabled": true,
+    "country": "South Africa",
+    "url": "https://www.sahpra.org.za/product-recalls/"
+  },
+  {
     "id": "EXAMPLE_API",
     "org": "Example regulator API",
     "kind": "api",

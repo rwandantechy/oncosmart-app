@@ -32,7 +32,7 @@ COLLECTOR_ORIGINS = {
     item["source_id"]: item
     for item in (FDA_GH, FDA_US, HEALTH_CANADA, NAFDAC_NG)
 }
-URL_KEYS = ("url", "base_url", "listing_url", "api_endpoint", "safety_updates_url")
+URL_KEYS = ("url", "base_url", "listing_url", "api_endpoint", "safety_updates_url", "document_url")
 RECORD_FIELDS = ("product_name", "source_org", "source_country", "publish_date", "reason", "more_info")
 FDA_FIELDS = (
     "product_description", "reason_for_recall", "recall_number", "code_info",
@@ -118,7 +118,12 @@ def _read_source(url: str, *, media_types=("text/html", "application/json")) -> 
 
 def _html_notice(body: bytes) -> str:
     soup = BeautifulSoup(body, "html.parser")
-    notice = soup.select_one(".gem-c-govspeak") or soup.select_one("main article") or soup.select_one("main")
+    notice = (
+        soup.select_one(".gem-c-govspeak")
+        or soup.select_one("article.doc_categories-product-recall .dlp-single-left")
+        or soup.select_one("main article")
+        or soup.select_one("main")
+    )
     if not notice:
         return ""
     for element in notice.select("script, style, nav, footer, form, [hidden]"):
@@ -210,10 +215,22 @@ def _official_evidence(record: dict) -> tuple[str, str]:
         host = _source_host(url)
         if not host or host not in {_source_host(origin) for origin in origins}:
             return "", ""
-        media_type, body = _read_source(url)
-        text = _html_notice(body) if media_type == "text/html" else ""
+        document_origin = config.get("document_url")
+        if (
+            document_origin
+            and host == _source_host(document_origin)
+            and urlsplit(url).path == urlsplit(document_origin).path
+        ):
+            media_type, body = _read_source(url, media_types=("application/pdf",))
+            if media_type != "application/pdf":
+                return "", ""
+            reader = PdfReader(BytesIO(body))
+            text = "\n".join(page.extract_text() for page in reader.pages[:6]).strip()
+        else:
+            media_type, body = _read_source(url)
+            text = _html_notice(body) if media_type == "text/html" else ""
         return (url, text) if text else ("", "")
-    except (requests.RequestException, OSError, ValueError, KeyError, TypeError):
+    except (requests.RequestException, PyPdfError, OSError, ValueError, KeyError, TypeError):
         return "", ""
 
 
