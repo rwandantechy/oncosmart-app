@@ -41,11 +41,11 @@
         "https://api.fda.gov/drug/enforcement.json?search=recall_number%3A%22D-0076-2027%22"
       ]
     },
-    "verified_aliases": [
-      "Abirtega"
-    ],
     "eligibility_ingredients": [
       "abiraterone"
+    ],
+    "verified_aliases": [
+      "Abirtega"
     ]
   },
   {
@@ -2096,11 +2096,11 @@
         "topical"
       ]
     },
-    "verified_aliases": [
-      "5-Fluorouracil"
-    ],
     "eligibility_ingredients": [
       "fluorouracil"
+    ],
+    "verified_aliases": [
+      "5-Fluorouracil"
     ]
   },
   {
@@ -3288,11 +3288,11 @@
         "https://www.cancer.gov/about-cancer/treatment/drugs/lutetium-lu-177-vipivotide-tetraxetan"
       ]
     },
-    "verified_aliases": [
-      "Pluvicto"
-    ],
     "eligibility_ingredients": [
       "lutetium lu 177 vipivotide tetraxetan"
+    ],
+    "verified_aliases": [
+      "Pluvicto"
     ]
   },
   {
