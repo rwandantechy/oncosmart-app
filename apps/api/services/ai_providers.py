@@ -136,7 +136,11 @@ class GeminiProvider(Provider):
             "responseMimeType": "application/json",
             "maxOutputTokens": max_output_tokens,
         }
-        if self.config.thinking_budget >= 0:
+        if self.model == "gemini-3.5-flash-lite":
+            # Flash-Lite rejects the legacy token budget. MINIMAL is its
+            # documented default and keeps the summary request responsive.
+            generation["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
+        elif self.config.thinking_budget >= 0:
             generation["thinkingConfig"] = {"thinkingBudget": self.config.thinking_budget}
 
         url = f"{self.config.url}/models/{self.config.model}:generateContent"

@@ -40,6 +40,7 @@ def with_review_evidence(item: dict) -> dict:
         "matched_inns": list(decision.ingredients) if item.get("affected_product") else list(match.ingredients) if match else [],
         "validation_errors": errors,
         "oncology_eligibility": decision.status,
+        "scope_unclear": decision.scope_unclear,
         "eligibility_reason": decision.reason,
         "eligibility_evidence": list(decision.evidence),
         "source_recall_number": recall_number,

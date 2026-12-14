@@ -7,6 +7,8 @@ import os
 from collections import Counter
 from typing import Any
 
+from requests import ConnectTimeout, HTTPError
+
 from src.pipeline import settings
 from src.pipeline.collectors.api import collect_api
 from src.pipeline.collectors.browser import collect_browser_page
@@ -16,7 +18,7 @@ from src.pipeline.collectors.scrapy_runner import collect_with_scrapy
 from src.pipeline.extract.api_map import map_api_payload
 from src.pipeline.extract.page_text import draft_from_page_text
 from src.pipeline.models import DraftAlert
-from src.pipeline.review.service import route_alert
+from src.pipeline.review.service import retain_screened, route_alert
 from src.pipeline.validate.checks import validate_alert
 from src.scrapers.eligibility import publication_decision
 
@@ -99,6 +101,16 @@ def process_source(source: dict[str, Any]) -> list[DraftAlert]:
     )
 
 
+def _collect_with_connect_retry(source: dict[str, Any]) -> list[DraftAlert]:
+    try:
+        return process_source(source)
+    except ConnectTimeout:
+        if not source.get("retry_connect_timeout"):
+            raise
+        logger.warning("Source %s connection timed out; retrying once", source["id"])
+        return process_source(source)
+
+
 def run_ingest() -> dict[str, int]:
     from apps.api.db import mongo
     from apps.api.services import publication
@@ -113,29 +125,46 @@ def run_ingest() -> dict[str, int]:
         publication.review_records().create_index("status")
 
     seen: set[str] = set()
-    summary = {"approved": 0, "review": 0, "errors": 0, "sources": 0}
+    summary = {"approved": 0, "review": 0, "errors": 0, "unavailable": 0, "sources": 0}
     for source in sources:
         summary["sources"] += 1
         source_id = source["id"]
         started = publication.now()
+        collected = False
         try:
-            drafts = process_source(source)
+            drafts = _collect_with_connect_retry(source)
+            collected = True
             staged = 0
             outcomes = Counter()
+            with_product = with_batches = duplicates = 0
             for draft in drafts:
                 if draft.record_id in seen:
+                    duplicates += 1
                     continue
                 seen.add(draft.record_id)
+                if draft.affected_product:
+                    with_product += 1
+                    with_batches += bool(draft.affected_product.batches)
                 checked = validate_alert(draft)
                 decision = publication_decision(checked.model_dump())
                 outcomes[decision.status] += 1
                 if decision.status == "excluded":
+                    if use_mongo:
+                        publication.stage_draft(checked, screened=True)
+                    else:
+                        retain_screened(checked)
                     continue
                 if use_mongo:
                     staged += int(publication.stage_draft(checked))
                 else:
                     bucket = route_alert(checked)
                     summary[bucket] += 1
+            logger.info(
+                "Source %s: collected=%d duplicates=%d with_product=%d with_batches=%d "
+                "eligible=%d conditional=%d excluded=%d staged=%d",
+                source_id, len(drafts), duplicates, with_product, with_batches,
+                outcomes["eligible"], outcomes["conditional"], outcomes["excluded"], staged,
+            )
             if use_mongo:
                 summary["review"] += staged
                 publication.source_runs().update_one(
@@ -146,9 +175,21 @@ def run_ingest() -> dict[str, int]:
                               "excluded": outcomes["excluded"]}},
                     upsert=True,
                 )
-        except Exception:
-            logger.exception("Source %s failed", source_id)
+        except Exception as exc:
             summary["errors"] += 1
+            status = (
+                exc.response.status_code
+                if not collected and isinstance(exc, HTTPError) and exc.response is not None
+                else None
+            )
+            if status is not None and status in source.get("unavailable_http_statuses", []):
+                summary["unavailable"] += 1
+                logger.warning("Source %s could not be collected (HTTP %s)", source_id, status)
+            elif not collected and isinstance(exc, ConnectTimeout) and source.get("retry_connect_timeout"):
+                summary["unavailable"] += 1
+                logger.warning("Source %s could not be collected (connection timed out twice)", source_id)
+            else:
+                logger.exception("Source %s failed", source_id)
             if use_mongo:
                 publication.source_runs().update_one(
                     {"_id": source_id},

@@ -35,6 +35,11 @@ TREATMENT_ROUTES = {
     "systemic": re.compile(r"\b(?:intravenous|infusion|parenteral|injections?|i\.v\.)\b", re.I),
 }
 NON_MEDICINE = re.compile(r"\b(?:mouthwash|toothpaste|prep pads?|hand soap|nicotine gum)\b", re.I)
+ALLERGY_PRODUCTS = re.compile(
+    r"^(?:allergy vaccin(?:e|es)|allergen immunotherapy|"
+    r"vacunas? (?:individualizadas? )?(?:de|para la) alergia)\b",
+    re.I,
+)
 
 
 class AffectedProduct(BaseModel):
@@ -60,6 +65,7 @@ class Decision:
     reason: str
     ingredients: tuple[str, ...] = ()
     evidence: tuple[str, ...] = ()
+    scope_unclear: bool = False
 
 
 def key(text: str) -> str:
@@ -149,8 +155,10 @@ class Eligibility:
             found = self.identify(generic)
             unmatched_generic |= not found
             generics.update(found)
+        if not ids and not generics and not unmatched_generic and ALLERGY_PRODUCTS.match(name.strip()):
+            return Decision("excluded", "The regulator names an allergy treatment.")
         # Competing readouts are evidence to hold, never permission to publish.
-        if unmatched_generic or (ids and generics and not self._consistent(ids, generics)):
+        if (unmatched_generic and (ids or generics)) or (ids and generics and not self._consistent(ids, generics)):
             return Decision(
                 "conditional",
                 "The product name and reported active ingredients need reconciliation.",
@@ -158,7 +166,8 @@ class Eligibility:
         candidates = ids or generics
         if not candidates:
             return Decision(
-                "conditional", "No exact verified identity was found for the affected product."
+                "conditional", "No exact verified identity was found for the affected product.",
+                scope_unclear=True,
             )
         decisions = [self._classify(id, name, forms) for id in sorted(candidates)]
         if len(set(decisions)) == 1:

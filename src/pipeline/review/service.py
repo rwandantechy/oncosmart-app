@@ -43,10 +43,20 @@ def route_alert(alert: DraftAlert) -> str:
         return "review"
 
 
-def pending() -> list[DraftAlert]:
+def retain_screened(alert: DraftAlert) -> None:
     with db.connect() as connection:
         db.ensure_schema(connection)
-        return db.list_pending(connection)
+        connection.execute("BEGIN IMMEDIATE")
+        current = db.get_review(connection, alert.record_id)
+        if current is None or current.status in {ReviewStatus.pending, ReviewStatus.screened}:
+            alert.status = ReviewStatus.screened
+            db.upsert_review(connection, alert)
+
+
+def pending(*, include_screened: bool = False) -> list[DraftAlert]:
+    with db.connect() as connection:
+        db.ensure_schema(connection)
+        return db.list_pending(connection, include_screened=include_screened)
 
 
 def approve(record_id: str) -> bool:
@@ -71,7 +81,7 @@ def reject(record_id: str) -> bool:
     with db.connect() as connection:
         db.ensure_schema(connection)
         alert = db.get_review(connection, record_id)
-        if alert is None:
+        if alert is None or alert.status == ReviewStatus.screened:
             return False
         db.set_review_status(connection, record_id, ReviewStatus.rejected)
         connection.commit()

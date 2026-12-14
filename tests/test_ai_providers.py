@@ -284,3 +284,23 @@ def test_admin_settings_exclude_ollama(monkeypatch):
 
     assert "ollama" not in names
     assert names == ["gemini", "openrouter"]
+
+
+def test_gemini_35_flash_lite_sends_thinking_level_instead_of_budget(monkeypatch):
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-value")
+    monkeypatch.setenv("GEMINI_THINKING_BUDGET", "0")
+    captured = {}
+
+    def fake_post(url, payload, headers, timeout):
+        captured.update(payload=payload)
+        return {"candidates": [{"content": {"parts": [{"text": '{"overview":"Fixture"}'}]}}]}
+
+    monkeypatch.setattr(ai_providers, "_post_json", fake_post)
+    provider = ai_providers.GeminiProvider(settings.gemini_settings())
+    assert provider.generate_json("Summarize", timeout=5, max_output_tokens=100) == {
+        "overview": "Fixture",
+    }
+    assert captured["payload"]["generationConfig"]["thinkingConfig"] == {
+        "thinkingLevel": "MINIMAL",
+    }

@@ -13,9 +13,32 @@ from apps.api.app import app
 from apps.api.core import security
 from apps.api.db import mongo
 from apps.api.schemas.auth import SessionUser
+from apps.api.schemas.product import Concern
 from apps.api.services import product, publication
 from src.pipeline.models import DraftAlert
 from src.scrapers.eligibility import AffectedProduct
+
+
+def test_rwanda_handoff_opens_official_poor_quality_reporting_form():
+    data = Concern.model_construct(
+        product_name="Fictional Medicine X", country=" Rwanda ", batch="FIXTURE-01",
+        expiry="", source="", observation="Damaged packaging",
+    )
+    result = product.handoff(data)
+    assert result["label"] == "Rwanda FDA poor-quality product report"
+    assert result["url"] == "https://monitoring.rwandafda.gov.rw/poor-quality-monitoring/form/"
+    assert "Batch: FIXTURE-01" in result["summary"]
+    assert product.handoff(data.model_copy(update={"country": "Other market"}))["url"] is None
+
+
+def test_market_resources_reuse_reporting_destinations_and_offer_a_directory():
+    result = product.market_resources()
+    markets = {entry["name"]: entry["links"] for entry in result["markets"]}
+    assert set(markets) == set(product.MARKET_NAMES.values())
+    for key, name in product.MARKET_NAMES.items():
+        label, url = product.HANDOFFS[key]
+        assert {"label": label, "url": url} in markets[name]
+    assert urlsplit(result["directory_url"]).hostname == "www.who.int"
 
 
 @pytest.fixture
@@ -268,7 +291,7 @@ def test_scheduled_intake_records_failure_and_queues_without_publishing(
 
     monkeypatch.setattr(ingest, "process_source", collect)
     result = ingest.run_ingest()
-    assert result == {"approved": 0, "review": 1, "errors": 1, "sources": 2}
+    assert result == {"approved": 0, "review": 1, "errors": 1, "unavailable": 0, "sources": 2}
     assert ingest.run_ingest()["review"] == 0
     assert client.get("/api/alerts/fictional-notice").status_code == 404
     pending = client.get("/api/review/pending", headers=admin).json()
@@ -276,3 +299,27 @@ def test_scheduled_intake_records_failure_and_queues_without_publishing(
     sources = {row["id"]: row for row in client.get("/api/coverage").json()}
     assert sources["FDA_US"]["last_success_at"]
     assert sources["FDA_GH"]["last_result"] == "failed"
+
+
+def test_screened_notices_are_readable_without_resetting_rejected_records(product_client):
+    client, admin, _ = product_client
+    product_name = "Vacunas individualizadas de alergia"
+    alert = stage_alert()
+    alert.product_name = product_name
+    alert.affected_product = AffectedProduct(name=product_name, source_url=alert.source_url)
+    assert publication.stage_draft(alert, screened=True)
+    assert not publication.stage_draft(alert, screened=True)
+
+    queue = "/api/review/pending"
+    assert client.get(queue, headers=admin).json()["items"] == []
+    (archived,) = client.get(f"{queue}?include_screened=true", headers=admin).json()["items"]
+    assert archived["status"] == "screened"
+    assert archived["oncology_eligibility"] == "excluded"
+    assert client.get(f"/api/review/{alert.record_id}", headers=admin).status_code == 200
+    assert client.post(f"/api/review/{alert.record_id}/approve", headers=admin).status_code == 404
+
+    previous = stage_alert().model_copy(update={"record_id": "previously-rejected"})
+    assert publication.stage_draft(previous)
+    assert publication.change_status(previous.record_id, "rejected", "test-reviewer")
+    assert not publication.stage_draft(previous, screened=True)
+    assert publication.review_records().find_one({"_id": previous.record_id})["status"] == "rejected"

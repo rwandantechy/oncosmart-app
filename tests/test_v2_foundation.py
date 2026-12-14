@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from apps.api.db import snapshot
+from apps.api.services import publication
 from apps.api.services.grounded_ai import deterministic_explanation
 from integrations.v1.import_snapshot import import_snapshot
 
@@ -57,6 +58,28 @@ def test_failed_validation_does_not_replace_trusted_snapshot(tmp_path):
     with sqlite3.connect(destination) as connection:
         assert connection.execute("SELECT COUNT(*) FROM alerts").fetchone()[0] == source_count
         assert connection.execute("SELECT COUNT(*) FROM snapshots").fetchone()[0] == 1
+
+
+def test_historical_exclusion_survives_import_and_live_overlay(tmp_path, monkeypatch):
+    destination = tmp_path / "v2.db"
+    import_snapshot(SOURCE_DB, destination)
+    with sqlite3.connect(destination) as connection:
+        connection.row_factory = sqlite3.Row
+        original = dict(connection.execute("SELECT * FROM alerts LIMIT 1").fetchone())
+        record_id = original["record_id"]
+        connection.execute("CREATE TABLE historical_alert_exclusions (record_id TEXT PRIMARY KEY)")
+        connection.execute("INSERT INTO historical_alert_exclusions VALUES (?)", (record_id,))
+
+    class ReviewRows:
+        def find(self, *_):
+            return [{"_id": record_id, "published": original}]
+
+    monkeypatch.setattr(publication, "review_records", ReviewRows)
+    imported = import_snapshot(SOURCE_DB, destination)
+    assert imported["row_count"] == source_metadata()[0] - 1
+    with sqlite3.connect(destination) as connection:
+        publication.overlay(connection)
+        assert connection.execute("SELECT 1 FROM alerts WHERE record_id=?", (record_id,)).fetchone() is None
 
 
 def test_deterministic_explanation_identifies_counterfeit_notice():

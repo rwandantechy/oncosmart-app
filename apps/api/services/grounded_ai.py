@@ -113,7 +113,7 @@ def _snapshot_answer(
 def _review_answer(context: dict[str, Any]) -> dict[str, Any]:
     if not context["available"]:
         text = "The pending review queue could not be read. Open Notice review to check the record or retry."
-    elif not context["total_pending"]:
+    elif not context.get("selected_record_id") and not context["total_pending"]:
         text = "There are no notices currently pending in the review queue."
     else:
         lines = []
@@ -125,11 +125,17 @@ def _review_answer(context: dict[str, Any]) -> dict[str, Any]:
             reason = item.get("reason") or "Recall reason not recorded."
             inn = ", ".join(item.get("matched_inns") or []) or "No confirmed catalog match"
             lines.append(f"- {product} ({regulator}, {date}): {reason} INN: {inn}. Check: {issues}.")
-        intro = "Here is the selected pending notice." if context["selected_record_id"] else (
+        selected = context.get("selected_record_id")
+        intro = "Here is the selected pending notice." if selected else (
             f"{context['total_pending']} notices are pending, including {context['flagged_drafts']} with validation flags."
         )
+        details = ""
+        if selected:
+            details = context["items"][0].get("product_details") or "The draft does not include pack or lot details."
+            details = f"\n\nRecorded product details: {details}"
         text = (
             f"{intro}\n\n" + "\n".join(lines)
+            + details
             + "\n\nBefore publishing, compare the product, strength, and any stated lots against the original regulator notice. "
             "Confirm the product is within scope and resolve any flagged fields."
         )
@@ -149,6 +155,7 @@ def answer_research_question(
     *,
     relevant: list[dict[str, Any]] | None = None,
     review_context: dict[str, Any] | None = None,
+    history: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     question_lower = question.lower()
     if review_context is None and not summary.get("matched_records") and rules.match_keywords(question_lower, rules.LATEST_QUESTION_TERMS):
@@ -177,6 +184,8 @@ def answer_research_question(
     }
     if review_context is not None:
         evidence["pending_review"] = review_context
+    if history:
+        evidence["conversation_context"] = history
     prompt = prompts.RESEARCH_ANSWER.format(
         question=question,
         evidence=json.dumps(evidence, ensure_ascii=False),

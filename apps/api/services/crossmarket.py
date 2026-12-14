@@ -337,13 +337,15 @@ def extract(record_id: str) -> dict[str, Any]:
     result says so. The rule-based reading is always included for comparison.
     """
     record = _record(record_id)
-    source_url, official = _official_evidence(record)
+    evidence = _official_evidence(record)
+    source_url, official = evidence[:2]
+    partial = len(evidence) > 2 and evidence[2]
     source = official[:MAX_SOURCE_CHARS] if official else _saved_text(record)
     source_scope = (
         "saved_record"
         if not official
         else "excerpt"
-        if len(official) > MAX_SOURCE_CHARS
+        if partial or len(official) > MAX_SOURCE_CHARS
         else "official_source"
     )
     result: dict[str, Any] = {
