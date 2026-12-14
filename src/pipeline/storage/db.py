@@ -121,11 +121,11 @@ def upsert_review(connection: sqlite3.Connection, alert: DraftAlert) -> None:
     )
 
 
-def list_pending(connection: sqlite3.Connection) -> list[DraftAlert]:
+def list_pending(connection: sqlite3.Connection, *, include_screened=False) -> list[DraftAlert]:
     table = settings.review_table()
     cursor = connection.execute(
-        f"SELECT * FROM {table} WHERE status = ?",
-        (ReviewStatus.pending.value,),
+        f"SELECT * FROM {table} WHERE status IN (?, ?)",
+        (ReviewStatus.pending.value, ReviewStatus.screened.value if include_screened else None),
     )
     drafts: list[DraftAlert] = []
     for row in cursor.fetchall():

@@ -18,7 +18,7 @@ from src.pipeline.collectors.scrapy_runner import collect_with_scrapy
 from src.pipeline.extract.api_map import map_api_payload
 from src.pipeline.extract.page_text import draft_from_page_text
 from src.pipeline.models import DraftAlert
-from src.pipeline.review.service import route_alert
+from src.pipeline.review.service import retain_screened, route_alert
 from src.pipeline.validate.checks import validate_alert
 from src.scrapers.eligibility import publication_decision
 
@@ -139,6 +139,10 @@ def run_ingest() -> dict[str, int]:
                 decision = publication_decision(checked.model_dump())
                 outcomes[decision.status] += 1
                 if decision.status == "excluded":
+                    if use_mongo:
+                        publication.stage_draft(checked, screened=True)
+                    else:
+                        retain_screened(checked)
                     continue
                 if use_mongo:
                     staged += int(publication.stage_draft(checked))

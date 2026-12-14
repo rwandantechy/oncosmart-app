@@ -63,7 +63,7 @@ def _staged_record_id(collection, candidate):
     return record_id
 
 
-def stage_draft(alert):
+def stage_draft(alert, *, screened=False):
     candidate = alert.model_dump()
     collection = review_records()
     record_id = _staged_record_id(collection, candidate)
@@ -71,11 +71,18 @@ def stage_draft(alert):
     candidate["source_product_key"] = (candidate.get("affected_product") or {}).get("source_key")
     values = {key: candidate.get(key) for key in COMPARABLE | {"affected_product"}}
     signature = hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
-    candidate.update(status="pending", source_signature=signature, revision=uuid4().hex)
+    status = "screened" if screened else "pending"
+    candidate.update(status=status, source_signature=signature, revision=uuid4().hex)
     candidate.pop("raw_path", None)
+    query = {"_id": record_id}
+    if screened:
+        query["status"] = {"$in": ["pending", "screened"]}
+        query["$or"] = [{"source_signature": {"$ne": signature}}, {"status": "pending"}]
+    else:
+        query["$or"] = [{"source_signature": {"$ne": signature}}, {"status": "screened"}]
     try:
         result = collection.update_one(
-            {"_id": record_id, "source_signature": {"$ne": signature}},
+            query,
             {"$set": candidate},
             upsert=True,
         )

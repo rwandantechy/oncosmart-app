@@ -113,3 +113,46 @@ def test_sqlite_unresolved_excluded_and_conflicting_display_cannot_be_approved(
     with db.connect() as connection:
         assert db.get_review(connection, "good").affected_product.batches == ["BATCH-A"]
         assert [row[0] for row in connection.execute("SELECT record_id FROM recalls")] == ["good"]
+
+
+def test_collection_screen_keeps_unresolved_and_excluded_notices_searchable(tmp_path, monkeypatch):
+    from apps.api.services import review
+
+    monkeypatch.setenv("PIPELINE_DB", str(tmp_path / "recalls.db"))
+    monkeypatch.setattr(review, "_use_mongo", lambda: False)
+    official_url = "https://www.aemps.gob.es/example"
+
+    def draft(product_name, record_id, ingredients=()):
+        return DraftAlert(
+            record_id=record_id, source_id="AEMPS_ES", source_org="AEMPS",
+            publish_date="2026-11-25", scraped_at="2026-12-13T00:00:00Z",
+            product_name=product_name, reason="Quality defect", source_url=official_url,
+            affected_product=AffectedProduct(
+                name=product_name, source_url=official_url, generic_names=list(ingredients),
+            ),
+        )
+
+    excluded = draft("Vacunas individualizadas de alergia", "allergy")
+    unclear = draft("Fórmulas magistrales estériles", "compounded")
+    plausible = draft("Brand repair required", "plausible", ["lapatinib"])
+    assert publication_decision(excluded.model_dump()).status == "excluded"
+    assert publication_decision(unclear.model_dump()).scope_unclear
+    assert not publication_decision(plausible.model_dump()).scope_unclear
+
+    queue.retain_screened(excluded)
+    queue.route_alert(unclear)
+    queue.route_alert(plausible)
+    assert [record["record_id"] for record in review.pending()["items"]] == ["plausible"]
+    assert {record["record_id"] for record in review.pending(include_screened=True)["items"]} == {
+        "allergy", "compounded", "plausible",
+    }
+    assert review.pending_item("allergy")["status"] == "screened"
+    assert not queue.approve("allergy")
+    assert not queue.reject("allergy")
+
+    previous = draft("Unknown", "already-rejected")
+    queue.route_alert(previous)
+    assert queue.reject(previous.record_id)
+    queue.retain_screened(previous)
+    with db.connect() as connection:
+        assert db.get_review(connection, previous.record_id).status.value == "rejected"

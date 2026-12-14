@@ -299,3 +299,27 @@ def test_scheduled_intake_records_failure_and_queues_without_publishing(
     sources = {row["id"]: row for row in client.get("/api/coverage").json()}
     assert sources["FDA_US"]["last_success_at"]
     assert sources["FDA_GH"]["last_result"] == "failed"
+
+
+def test_screened_notices_are_readable_without_resetting_rejected_records(product_client):
+    client, admin, _ = product_client
+    product_name = "Vacunas individualizadas de alergia"
+    alert = stage_alert()
+    alert.product_name = product_name
+    alert.affected_product = AffectedProduct(name=product_name, source_url=alert.source_url)
+    assert publication.stage_draft(alert, screened=True)
+    assert not publication.stage_draft(alert, screened=True)
+
+    queue = "/api/review/pending"
+    assert client.get(queue, headers=admin).json()["items"] == []
+    (archived,) = client.get(f"{queue}?include_screened=true", headers=admin).json()["items"]
+    assert archived["status"] == "screened"
+    assert archived["oncology_eligibility"] == "excluded"
+    assert client.get(f"/api/review/{alert.record_id}", headers=admin).status_code == 200
+    assert client.post(f"/api/review/{alert.record_id}/approve", headers=admin).status_code == 404
+
+    previous = stage_alert().model_copy(update={"record_id": "previously-rejected"})
+    assert publication.stage_draft(previous)
+    assert publication.change_status(previous.record_id, "rejected", "test-reviewer")
+    assert not publication.stage_draft(previous, screened=True)
+    assert publication.review_records().find_one({"_id": previous.record_id})["status"] == "rejected"
