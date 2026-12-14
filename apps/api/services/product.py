@@ -86,6 +86,11 @@ def _normalized(value):
     return re.sub(r"[^\w]+", " ", value.casefold()).strip()
 
 
+def _market_key(value):
+    market = _normalized(value)
+    return ALIASES.get(market, market)
+
+
 def _key(*parts):
     return hashlib.sha256("\0".join(parts).encode()).hexdigest()
 
@@ -157,8 +162,7 @@ def _usable_agreement(registration, agreements=None):
 def save_registration(data: schema.Registration, actor):
     if data.checked_on > now().date():
         raise HTTPException(422, "Use a registry check date in the past or today.")
-    market = _normalized(data.country)
-    key = _key(ALIASES.get(market, market), _normalized(data.registration_number))
+    key = _key(_market_key(data.country), _normalized(data.registration_number))
     fields = {**data.model_dump(mode="json"), "updated_at": now(), "updated_by": actor}
     if data.agreement_id and not mongo.collection(PARTNERS).find_one(
         {"_id": data.agreement_id}, {"_id": 1}
@@ -181,9 +185,10 @@ def confirm_match(alert, data: schema.MatchConfirmation, actor):
         raise HTTPException(422, "Enter a brand, licence holder and manufacturer.")
     if not _usable_agreement(registration):
         raise HTTPException(422, "The partner agreement must be active and permit public matches.")
-    origin = _normalized(alert.get("source_country") or "")
-    market = _normalized(registration["country"])
-    if ALIASES.get(origin, origin) == ALIASES.get(market, market):
+    origin = _market_key(alert.get("source_country") or "")
+    if not origin:
+        raise HTTPException(422, "Record the notice's source jurisdiction before confirming a match.")
+    if origin == _market_key(registration["country"]):
         raise HTTPException(422, "Select a registration from another market.")
     record_id = alert["record_id"]
     match_id = _key(record_id, data.registration_id)
@@ -191,6 +196,7 @@ def confirm_match(alert, data: schema.MatchConfirmation, actor):
         "record_id": record_id,
         "registration_id": data.registration_id,
         "alert_version": alert_version(alert),
+        "source_market": origin,
         "registration_version": _fingerprint(registration),
         "evidence_url": str(data.evidence_url),
         "review_notes": data.review_notes,
@@ -204,6 +210,9 @@ def confirm_match(alert, data: schema.MatchConfirmation, actor):
 
 
 def visible_matches(alert):
+    origin = _market_key(alert.get("source_country") or "")
+    if not origin:
+        return []
     matches = list(
         mongo.collection(MATCHES).find(
             {
@@ -240,6 +249,8 @@ def visible_matches(alert):
         registration = registrations.get(match["registration_id"])
         if (
             registration
+            and origin != _market_key(registration["country"])
+            and match.get("source_market", origin) == origin
             and _fingerprint(registration) == match["registration_version"]
             and _usable_agreement(registration, agreements)
         ):
@@ -250,11 +261,17 @@ def visible_matches(alert):
                         for key in (
                             "country",
                             "brand",
+                            "licence_holder",
+                            "manufacturer",
+                            "strength",
+                            "dosage_form",
                             "registration_number",
                             "registry_url",
                             "checked_on",
                         )
+                        if key in registration
                     },
+                    "confirmed_at": match.get("confirmed_at"),
                     "message": (
                         f"Same product registered in {registration['country']}, "
                         "check with your supplier or regulator."

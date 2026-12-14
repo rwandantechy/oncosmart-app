@@ -7,13 +7,14 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from apps.api.app import app
 from apps.api.core import security
 from apps.api.db import mongo
 from apps.api.schemas.auth import SessionUser
-from apps.api.schemas.product import Concern
+from apps.api.schemas.product import Concern, MatchConfirmation
 from apps.api.services import product, publication
 from src.pipeline.models import DraftAlert
 from src.scrapers.eligibility import AffectedProduct
@@ -42,7 +43,7 @@ def test_market_resources_reuse_reporting_destinations_and_offer_a_directory():
 
 
 @pytest.fixture
-def product_client(monkeypatch):
+def product_client(monkeypatch, tmp_path):
     uri = os.environ.get("EDM_TEST_MONGO_URI")
     if not uri:
         pytest.skip("Set EDM_TEST_MONGO_URI to a disposable localhost Mongo server.")
@@ -52,6 +53,8 @@ def product_client(monkeypatch):
     monkeypatch.setenv("MONGODB_URI", uri)
     monkeypatch.setenv("MONGODB_DATABASE", name)
     monkeypatch.setenv("V2_LIVE_PUBLICATION", "true")
+    # Approval writes through the pipeline store: keep the tracked recalls.db untouched.
+    monkeypatch.setenv("PIPELINE_DB", str(tmp_path / "recalls.db"))
     monkeypatch.setenv("V2_AUTH_SECRET", "test-signing-key-with-sufficient-entropy")
     monkeypatch.delenv("V2_ADMIN_EMAILS", raising=False)
     headers = {}
@@ -206,10 +209,27 @@ def test_match_requires_evidence_and_an_active_partner_agreement(product_client)
     }
     path = base + "/alerts/fictional-notice/registrations"
     assert client.put(path, headers=admin, json={**match, "strength": "150 mg"}).status_code == 422
+    alert = stage_alert().model_dump()
+    for source_country in ("", registration["country"]):
+        with pytest.raises(HTTPException) as rejected:
+            product.confirm_match(
+                {**alert, "source_country": source_country},
+                MatchConfirmation.model_validate(match),
+                "admin",
+            )
+        assert rejected.value.status_code == 422
+
     response = client.put(path, headers=admin, json=match)
     assert response.status_code == 200, response.text
     published = "/api/alerts/fictional-notice/registrations"
-    assert len(client.get(published).json()) == 1
+    (result,) = client.get(published).json()
+    assert {field: result[field] for field in identity} == identity
+    assert result["registry_url"] == registration["registry_url"]
+    assert result["registration_number"] == registration["registration_number"]
+    assert result["checked_on"] == registration["checked_on"]
+    assert result["confirmed_at"]
+    assert {"evidence_url", "review_notes", "confirmed_by", "agreement_id"}.isdisjoint(result)
+    assert product.visible_matches({**alert, "source_country": "Canada"}) == []
     assert (
         client.put(
             base + f"/partners/{agreement_id}", headers=admin, json={**agreement, "status": "ended"}
