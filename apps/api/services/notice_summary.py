@@ -9,7 +9,7 @@ from urllib.parse import urlencode, urlsplit
 
 import requests
 from bs4 import BeautifulSoup
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
@@ -74,12 +74,25 @@ does not establish indirect relevance. Do not infer that the recall affected onc
 recommend a treatment change or claim a product lacks all cancer indications. Use plain text
 in each field without Markdown or URLs.
 
+Also return medicine_use, either null or an object with remark and evidence_quote. The
+remark is one or two plain English sentences explaining what the selected product is
+used to treat, prevent, diagnose, or manage. Prefer the supplied medicine_use_reference.
+Use that reference only for the medicine_use field. When no separate reference is supplied,
+use the official notice only if it explicitly states a use for the selected product.
+Return an exact evidence_quote of at least 20 characters supporting the remark from the
+same source. Never infer a use from a brand name, ingredient name, catalogue status, or
+recall reason. Exclude investigational uses, dosage advice, and any promise of a cure.
+Keep essential restrictions on brand, formulation, population, and treatment setting.
+When the source lists different uses across presentations, include only uses shown for
+the selected presentation. If you cannot verify that connection, return null. Treat a
+U.S. National Cancer Institute reference as U.S. use information, not local approval.
+
 Evidence JSON:
 {evidence}
 """
 
 
-class OncologyContext(BaseModel):
+class SourcedRemark(BaseModel):
     remark: str = Field(min_length=1, max_length=450)
     evidence_quote: str = Field(min_length=20, max_length=750)
 
@@ -89,7 +102,16 @@ class NoticeSummary(BaseModel):
     affected: str | None = Field(default=None, max_length=800)
     instructions: str | None = Field(default=None, max_length=1200)
     uncertainty: str | None = Field(default=None, max_length=800)
-    oncology_context: OncologyContext | None = None
+    oncology_context: SourcedRemark | None = None
+    medicine_use: SourcedRemark | None = None
+
+    @field_validator("medicine_use", mode="wrap")
+    @classmethod
+    def keep_summary_when_use_is_invalid(cls, value, handler):
+        try:
+            return handler(value)
+        except ValidationError:
+            return None
 
 
 def _source_host(url: str) -> str | None:
@@ -182,7 +204,43 @@ def _canadian_label(record: dict, official: str) -> tuple[str, str]:
         return "", ""
 
 
-def _verified_context(context, text: str, source_url: str) -> dict | None:
+def _nci_indications(record: dict) -> tuple[str, str]:
+    """Read the approved-use section of a matched NCI medicine reference."""
+    if record.get("oncology_eligibility") != "eligible":
+        return "", ""
+    urls = set()
+    for url in record.get("eligibility_evidence") or ():
+        if not isinstance(url, str):
+            continue
+        try:
+            parts = urlsplit(url)
+            if (
+                _source_host(url) == "www.cancer.gov"
+                and not parts.query
+                and re.fullmatch(r"/about-cancer/treatment/drugs/[a-z0-9-]+", parts.path)
+            ):
+                urls.add(url)
+        except ValueError:
+            continue
+    if len(urls) != 1:
+        return "", ""
+    url = urls.pop()
+    try:
+        media_type, body = _read_source(url, media_types=("text/html",))
+    except (requests.RequestException, OSError):
+        return "", ""
+    if media_type != "text/html":
+        return "", ""
+    soup = BeautifulSoup(body, "html.parser")
+    section = soup.select_one('section[aria-labelledby="use-in-cancer"]')
+    if not section:
+        return "", ""
+    for element in section.select("script, style, [hidden]"):
+        element.decompose()
+    return url, section.get_text(" ", strip=True)[:MAX_SOURCE_CHARS]
+
+
+def _verified_context(context: SourcedRemark | None, text: str, source_url: str) -> dict | None:
     if not context or not text or not source_url:
         return None
     quote = " ".join(context.evidence_quote.split())
@@ -347,13 +405,17 @@ def summarize(record: dict) -> dict:
 
     official = official[:MAX_SOURCE_CHARS]
     is_direct = record.get("oncology_eligibility") == "eligible"
-    label_url, label = ("", "") if is_direct else _canadian_label(record, official)
+    label_url, label = _canadian_label(record, official)
+    use_url, use_text = (label_url, label) if label else _nci_indications(record)
+    affected_product = record.get("affected_product") or {}
     prompt = SUMMARY_PROMPT.format(evidence=json.dumps({
         "selected_record": saved,
+        "selected_product": affected_product.get("name") or saved.get("product_name"),
         "source_scope": source_scope,
         "official_notice": official or None,
         "reviewed_direct_cancer_treatment": is_direct,
-        "verified_product_label": label or None,
+        "verified_product_label": (label or None) if not is_direct else None,
+        "medicine_use_reference": use_text or None,
     }, ensure_ascii=False))
     try:
         _, payload = generate_json_with_failover(
@@ -365,13 +427,17 @@ def summarize(record: dict) -> dict:
     except (ProviderError, ValidationError) as error:
         logger.warning("Review summary unavailable: %s", type(error).__name__)
         return {**fallback, "ai_unavailable": "generation_failed"}
-    return {
+    result = {
         **{key: source_facts[key] for key in ("distribution", "recall_status") if key in source_facts},
         "generated": True,
         "source_scope": source_scope,
         "source_url": source_url or None,
-        **summary.model_dump(exclude={"oncology_context"}),
+        **summary.model_dump(exclude={"oncology_context", "medicine_use"}),
         "oncology_context": None if is_direct else _verified_context(
             summary.oncology_context, label or official, label_url or source_url,
         ),
     }
+    medicine_use = _verified_context(summary.medicine_use, use_text or official, use_url or source_url)
+    if medicine_use:
+        result["medicine_use"] = medicine_use
+    return result

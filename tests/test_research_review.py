@@ -117,6 +117,44 @@ def test_indirect_context_requires_the_quoted_evidence_and_cannot_override_direc
         assert notice_summary.summarize(draft)["oncology_context"] is None
 
 
+def test_medicine_use_is_grounded_in_the_matched_nci_reference():
+    url = "https://www.cancer.gov/about-cancer/treatment/drugs/fixture"
+    draft = {
+        **DRAFT, "oncology_eligibility": "eligible",
+        "eligibility_evidence": ["https://example.org/about-cancer/treatment/drugs/fixture", url],
+    }
+    passage = "Fixture medicine is approved to treat condition A."
+    unrelated = "Condition B is mentioned outside the indication section."
+    source = f'<section aria-labelledby="use-in-cancer"><p>{passage}</p></section><p>{unrelated}</p>'
+    payload = {
+        "overview": "Fixture recall.",
+        "medicine_use": {"remark": "It is used to treat condition A.", "evidence_quote": passage},
+    }
+    provider = SimpleNamespace(explain_timeout=10)
+    with (
+        _client(ADMIN_ROLE) as client,
+        patch.object(research.review, "pending_item", return_value=draft),
+        patch.object(notice_summary.settings, "ai_enabled", return_value=True),
+        patch.object(notice_summary, "_read_source", return_value=("text/html", source.encode())) as read,
+        patch.object(notice_summary, "active_provider", return_value=provider),
+        patch.object(notice_summary, "generate_json_with_failover", return_value=(provider, payload)) as generate,
+    ):
+        endpoint = f'/api/review/{DRAFT["record_id"]}/summary'
+        response = client.post(endpoint)
+        assert response.json()["medicine_use"] == {"remark": payload["medicine_use"]["remark"], "source_url": url}
+        read.assert_called_once_with(url, media_types=("text/html",))
+        assert passage in generate.call_args.args[0]
+        assert unrelated not in generate.call_args.args[0]
+        payload["medicine_use"]["evidence_quote"] = unrelated
+        response = client.post(endpoint)
+        assert response.json()["generated"] is True
+        assert "medicine_use" not in response.json()
+        payload["medicine_use"]["evidence_quote"] = "Too short"
+        response = client.post(endpoint)
+        assert response.json()["generated"] is True
+        assert "medicine_use" not in response.json()
+
+
 def test_review_summary_does_not_fetch_an_unconfigured_host():
     draft = {**DRAFT, "source_id": "MHRA_UK", "reason": "Saved reason", "more_info": "Saved lot list"}
     with (
