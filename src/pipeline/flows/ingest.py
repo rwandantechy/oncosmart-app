@@ -7,7 +7,7 @@ import os
 from collections import Counter
 from typing import Any
 
-from requests import HTTPError
+from requests import ConnectTimeout, HTTPError
 
 from src.pipeline import settings
 from src.pipeline.collectors.api import collect_api
@@ -101,6 +101,16 @@ def process_source(source: dict[str, Any]) -> list[DraftAlert]:
     )
 
 
+def _collect_with_connect_retry(source: dict[str, Any]) -> list[DraftAlert]:
+    try:
+        return process_source(source)
+    except ConnectTimeout:
+        if not source.get("retry_connect_timeout"):
+            raise
+        logger.warning("Source %s connection timed out; retrying once", source["id"])
+        return process_source(source)
+
+
 def run_ingest() -> dict[str, int]:
     from apps.api.db import mongo
     from apps.api.services import publication
@@ -122,7 +132,7 @@ def run_ingest() -> dict[str, int]:
         started = publication.now()
         collected = False
         try:
-            drafts = process_source(source)
+            drafts = _collect_with_connect_retry(source)
             collected = True
             staged = 0
             outcomes = Counter()
@@ -175,6 +185,9 @@ def run_ingest() -> dict[str, int]:
             if status is not None and status in source.get("unavailable_http_statuses", []):
                 summary["unavailable"] += 1
                 logger.warning("Source %s could not be collected (HTTP %s)", source_id, status)
+            elif not collected and isinstance(exc, ConnectTimeout) and source.get("retry_connect_timeout"):
+                summary["unavailable"] += 1
+                logger.warning("Source %s could not be collected (connection timed out twice)", source_id)
             else:
                 logger.exception("Source %s failed", source_id)
             if use_mongo:

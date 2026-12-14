@@ -28,7 +28,8 @@
     "org": "National Agency for Food and Drug Administration and Control (NAFDAC)",
     "kind": "existing_scraper",
     "scraper": "nafdac",
-    "enabled": true
+    "enabled": true,
+    "retry_connect_timeout": true
   },
   {
     "id": "MHRA_UK",
