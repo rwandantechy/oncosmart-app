@@ -105,7 +105,7 @@ def test_indirect_context_requires_the_quoted_evidence_and_cannot_override_direc
     }
     with (
         patch.object(notice_summary.settings, "ai_enabled", return_value=True),
-        patch.object(notice_summary, "_official_evidence", return_value=(source_url, passage)),
+        patch.object(notice_summary, "_official_evidence", return_value=(source_url, passage, False)),
         patch.object(notice_summary, "active_provider", return_value=provider),
         patch.object(notice_summary, "generate_json_with_failover", return_value=(provider, payload)),
     ):
@@ -200,3 +200,61 @@ def test_follow_up_uses_the_same_draft_and_bounded_conversation():
     assert '"published_records": []' in prompt
     assert "CURRENT-42" in prompt
     assert '"conversation_context": [{"question": "What is flagged here?", "answer": "Check the lot number."}]' in prompt
+
+
+def test_fda_summary_uses_the_exact_official_record_when_ai_is_unavailable():
+    recall = "D-0123-2027"
+    draft = {
+        **DRAFT,
+        "source_id": "FDA_US",
+        "source_url": "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts",
+        "source_product_key": recall,
+        "source_country": "Firm location",
+    }
+    rows = {"results": [{
+        "recall_number": recall,
+        "reason_for_recall": "cGMP Deviations.",
+        "code_info": "Lot 23-X",
+        "product_description": "Fixture 100 mg capsules, Manufacturer & Distributor: Example Inc.",
+        "product_quantity": "40 bottles",
+        "distribution_pattern": "Nationwide in the USA.",
+        "classification": "Class II",
+        "recalling_firm": "Example Inc.",
+        "voluntary_mandated": "Voluntary: Firm initiated",
+        "recall_initiation_date": "20261110",
+        "status": "Ongoing",
+    }]}
+    import json
+
+    with (
+        patch.object(notice_summary.settings, "ai_enabled", return_value=True),
+        patch.object(notice_summary, "_read_source", return_value=("application/json", json.dumps(rows))) as read,
+        patch.object(notice_summary, "active_provider", return_value=SimpleNamespace(explain_timeout=10)),
+        patch.object(
+            notice_summary, "generate_json_with_failover",
+            side_effect=notice_summary.ProviderError("test unavailable"),
+        ),
+    ):
+        result = notice_summary.summarize(draft)
+    read.assert_called_once_with(notice_summary.fda_recall_data_url(recall))
+    assert result["source_scope"] == "official_source"
+    assert result["source_url"] == notice_summary.fda_recall_data_url(recall)
+    assert result["generated"] is False
+    assert "current good manufacturing practice" in result["overview"]
+    assert "voluntarily began" in result["overview"]
+    assert "Lot 23-X" in result["affected"] and "40 bottles" in result["affected"]
+    assert "Firm location" not in result["distribution"]
+    assert result["distribution"] == "Nationwide in the USA."
+    assert result["instructions"] is None
+
+
+def test_pdf_notice_reads_details_after_page_six_and_marks_incomplete_text():
+    pages = [SimpleNamespace(extract_text=lambda: "Earlier section")] * 6
+    pages += [
+        SimpleNamespace(extract_text=lambda: "Lote final sobre el que se informa."),
+        SimpleNamespace(extract_text=lambda: ""),
+    ]
+    with patch.object(notice_summary, "PdfReader", return_value=SimpleNamespace(pages=pages)):
+        text, partial = notice_summary._pdf_notice(b"fixture")
+    assert "Page 7\nLote final" in text
+    assert partial
