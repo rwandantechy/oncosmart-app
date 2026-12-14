@@ -38,7 +38,7 @@ def _collection():
 def _as_item(doc: dict[str, Any]) -> dict[str, Any]:
     payload = {key: value for key, value in doc.items() if key in EDITABLE_FIELDS | {
         "record_id", "source_id", "source_org", "source_url", "scraped_at",
-        "status", "validation_errors", "extraction_method", "raw_path",
+        "status", "validation_errors", "extraction_method", "raw_path", "source_product_key",
     }}
     payload.setdefault("record_id", doc.get("_id") or doc.get("record_id"))
     payload.setdefault("validation_errors", [])
@@ -70,6 +70,11 @@ def pending() -> list[dict[str, Any]]:
     collection.create_index([("status", ASCENDING)])
     cursor = collection.find({"status": "pending"}).sort("publish_date", -1)
     return [_as_item(doc) for doc in cursor]
+
+
+def pending_item(record_id: str) -> dict[str, Any] | None:
+    doc = _collection().find_one({"_id": record_id, "status": "pending"})
+    return _as_item(doc) if doc else None
 
 
 def update(record_id: str, fields: dict[str, Any]) -> dict[str, Any] | None:

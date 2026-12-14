@@ -12,7 +12,7 @@ from ..db import mongo, snapshot
 from ..dependencies import ADMIN, require_admin
 from ..schemas import product as schema
 from ..schemas.auth import SessionUser
-from ..services import alerts, product, publication
+from ..services import alerts, countries, product, publication
 
 router = APIRouter(tags=["products"])
 PRIVATE_HEADERS = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
@@ -38,6 +38,18 @@ def published_notice(record_id):
     if record is None:
         raise HTTPException(404, "Published notice not found.")
     return record
+
+
+@router.get("/api/market-resources")
+def market_resources():
+    return product.market_resources()
+
+
+@router.get("/api/countries")
+def country_catalog(response: Response):
+    catalog = countries.country_catalog()
+    response.headers["Cache-Control"] = "public, max-age=3600" if catalog else "public, max-age=300"
+    return {"countries": catalog}
 
 
 @router.get("/api/coverage")

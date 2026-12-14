@@ -8,13 +8,17 @@ from apps.api.core.settings import ADMIN_ROLE
 from apps.api.dependencies import current_user
 from apps.api.routers.workspace import router
 from apps.api.schemas.auth import SessionUser
-from apps.api.services import grounded_ai, research
+from apps.api.services import grounded_ai, notice_summary, research
 
 DRAFT = {
     "record_id": "pending-draft",
+    "source_id": "fixture",
     "product_name": "Fixture medicine",
     "source_org": "Fixture regulator",
     "source_url": "https://example.org/notice",
+    "scraped_at": "2026-12-01T00:00:00+00:00",
+    "status": "pending",
+    "extraction_method": "fixture",
     "validation_errors": ["missing reason"],
     "matched_inns": ["fixture"],
     "photos": ["private data"],
@@ -32,20 +36,83 @@ def _client(role):
 
 def test_pending_research_is_admin_only():
     with _client("user") as client, patch.object(research.review, "pending") as pending, \
+            patch.object(research.review, "pending_item") as pending_item, \
             patch.object(research.alerts, "evidence", return_value=[]), \
             patch.object(grounded_ai.settings, "ai_enabled", return_value=False):
         denied = client.post("/api/research/ask", json={
             "question": "Summarize this notice.", "review_record_id": DRAFT["record_id"],
         })
         allowed = client.post("/api/research/ask", json={"question": "What is in the review queue?"})
+        detail = client.get(f'/api/review/{DRAFT["record_id"]}')
+        summary = client.post(f'/api/review/{DRAFT["record_id"]}/summary')
     assert denied.status_code == 403
     assert allowed.status_code == 200
+    assert detail.status_code == 403
+    assert summary.status_code == 403
     pending.assert_not_called()
+    pending_item.assert_not_called()
+
+
+def test_disabled_publication_explains_why_approval_is_blocked_but_allows_reject():
+    with (
+        _client(ADMIN_ROLE) as client,
+        patch.object(research.review, "_use_mongo", return_value=True),
+        patch.object(research.review.publication, "enabled", return_value=False),
+        patch.object(research.review.publication, "change_status", return_value=True) as save,
+    ):
+        approve = client.post('/api/review/pending-draft/approve')
+        reject = client.post('/api/review/pending-draft/reject')
+    assert approve.status_code == 409
+    assert "Live publication is disabled" in approve.json()["detail"]
+    assert reject.status_code == 200
+    save.assert_called_once_with("pending-draft", "rejected", "fixture-user")
+
+
+def test_review_summary_uses_official_notice_evidence():
+    url = "https://www.gov.uk/drug-device-alerts/fixture"
+    draft = {**DRAFT, "source_id": "MHRA_UK", "source_url": url}
+    source = b"<main><article><p>Only batch ABC123 is affected.</p><p>Stop supplying it.</p></article></main>"
+    payload = {"overview": "The notice covers batch ABC123.", "instructions": "Stop supplying batch ABC123."}
+    provider = SimpleNamespace(explain_timeout=10)
+    with (
+        _client(ADMIN_ROLE) as client,
+        patch.object(research.review, "pending_item", return_value=draft),
+        patch.object(notice_summary.settings, "ai_enabled", return_value=True),
+        patch.object(notice_summary, "_read_source", return_value=("text/html", source)) as read,
+        patch.object(notice_summary, "active_provider", return_value=provider),
+        patch.object(notice_summary, "generate_json_with_failover", return_value=(provider, payload)) as generate,
+    ):
+        response = client.post(f'/api/review/{DRAFT["record_id"]}/summary')
+    assert response.status_code == 200
+    assert response.json() == {
+        "generated": True, "source_scope": "official_source", "source_url": url,
+        **payload, "affected": None, "uncertainty": None,
+    }
+    read.assert_called_once_with(url)
+    prompt = generate.call_args.args[0]
+    assert "Only batch ABC123 is affected." in prompt
+    assert "private data" not in prompt
+
+
+def test_review_summary_does_not_fetch_an_unconfigured_host():
+    draft = {**DRAFT, "source_id": "MHRA_UK", "reason": "Saved reason", "more_info": "Saved lot list"}
+    with (
+        patch.object(notice_summary.settings, "ai_enabled", return_value=True),
+        patch.object(notice_summary, "_read_source") as read,
+        patch.object(notice_summary, "active_provider", return_value=SimpleNamespace(explain_timeout=10)),
+        patch.object(notice_summary, "generate_json_with_failover", return_value=(None, {})),
+    ):
+        result = notice_summary.summarize(draft)
+    read.assert_not_called()
+    assert result["source_scope"] == "saved_record"
+    assert result["overview"] == "Saved reason"
+    assert result["affected"] == "Saved lot list"
+    assert result["generated"] is False
 
 
 def test_selected_draft_guidance_is_available_without_provider():
     with _client(ADMIN_ROLE) as client, \
-            patch.object(research.review, "pending", return_value={"items": [DRAFT]}), \
+            patch.object(research.review, "pending_item", side_effect=[DRAFT, research.review.NotFound("missing")]), \
             patch.object(research.alerts, "evidence", return_value=[]), \
             patch.object(grounded_ai.settings, "ai_enabled", return_value=False):
         response = client.post("/api/research/ask", json={
@@ -72,7 +139,7 @@ def test_admin_provider_receives_selected_draft_and_relevant_published_notice():
     provider = SimpleNamespace(name="fixture", model="fixture-model")
     payload = {"answer": "Verify the package details.", "evidence_used": [], "limitations": ["Test evidence"]}
     with patch.object(research.alerts, "evidence", return_value=[*recent, match]), \
-            patch.object(research.review, "pending", return_value={"items": [draft]}), \
+            patch.object(research.review, "pending_item", return_value=draft), \
             patch.object(grounded_ai.settings, "ai_enabled", return_value=True), \
             patch.object(grounded_ai, "generate_json_with_failover", return_value=(provider, payload)) as generate:
         answer = research.answer("What should I check for pembrolizumab before approval?", can_review=True,
@@ -82,3 +149,31 @@ def test_admin_provider_receives_selected_draft_and_relevant_published_notice():
     assert '"published_records": [{"product_name": "Pembrolizumab"' in prompt
     assert "missing reason" in prompt and "Test pack details" in prompt
     assert "private data" not in prompt
+
+
+def test_follow_up_uses_the_same_draft_and_bounded_conversation():
+    draft = {**DRAFT, "more_info": "Lot CURRENT-42"}
+    provider = SimpleNamespace(name="fixture", model="fixture-model")
+    prior = {"question": "What is flagged here?", "answer": "Check the lot number."}
+    answer = {"answer": "Check lot CURRENT-42.", "evidence_used": [], "limitations": ["Draft"]}
+    with _client(ADMIN_ROLE) as client, \
+            patch.object(research.review, "pending_item", return_value=draft) as pending_item, \
+            patch.object(research.review, "pending") as pending_queue, \
+            patch.object(research.alerts, "evidence", return_value=[{"product_name": "Other", "source_org": "Other FDA"}]), \
+            patch.object(grounded_ai.settings, "ai_enabled", return_value=True), \
+            patch.object(grounded_ai, "generate_json_with_failover", return_value=(provider, answer)) as generate:
+        detail = client.get(f'/api/review/{draft["record_id"]}')
+        request = {"question": "Which one?", "review_record_id": draft["record_id"], "history": [prior]}
+        response = client.post("/api/research/ask", json=request)
+        too_long = client.post("/api/research/ask", json={**request, "history": [prior] * 7})
+
+    assert detail.status_code == 200 and detail.json()["product_name"] == draft["product_name"]
+    assert "photos" not in detail.json()
+    assert response.status_code == 200 and response.json()["answer"] == answer["answer"]
+    assert too_long.status_code == 422
+    assert [call.args for call in pending_item.call_args_list] == [(draft["record_id"],)] * 2
+    pending_queue.assert_not_called()
+    prompt = generate.call_args.args[0]
+    assert '"published_records": []' in prompt
+    assert "CURRENT-42" in prompt
+    assert '"conversation_context": [{"question": "What is flagged here?", "answer": "Check the lot number."}]' in prompt

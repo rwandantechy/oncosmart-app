@@ -11,7 +11,7 @@ from ..schemas.auth import SessionUser
 from ..schemas.drugs import DrugsResponse
 from ..schemas.research import ResearchQuestion
 from ..schemas.review import ReviewActionResult, ReviewItem, ReviewPage, ReviewUpdate
-from ..services import alerts, drugs, insights, research, review
+from ..services import alerts, drugs, insights, notice_summary, research, review
 
 router = APIRouter(tags=["workspace"], dependencies=WORKSPACE)
 
@@ -79,9 +79,12 @@ def ask_research_question(payload: ResearchQuestion, user: SessionUser = Depends
     if payload.review_record_id and not can_review:
         raise HTTPException(status.HTTP_403_FORBIDDEN, content.ERRORS["admin_required"])
     try:
-        return research.answer(payload.question.strip(), can_review=can_review, review_record_id=payload.review_record_id)
-    except review.NotFound as error:
-        raise _review_write_error(error) from error
+        return research.answer(
+            payload.question.strip(), can_review=can_review, review_record_id=payload.review_record_id,
+            history=[turn.model_dump() for turn in payload.history],
+        )
+    except (review.NotFound, review.ReadUnavailable) as error:
+        raise _review_error(error) from error
 
 
 @router.get("/api/review/pending", dependencies=ADMIN, response_model=ReviewPage)
@@ -89,8 +92,10 @@ def review_pending() -> dict:
     return review.pending()
 
 
-def _review_write_error(error: Exception) -> HTTPException:
-    if isinstance(error, review.WriteUnavailable):
+def _review_error(error: Exception) -> HTTPException:
+    if isinstance(error, review.PublicationDisabled):
+        return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error))
+    if isinstance(error, (review.ReadUnavailable, review.WriteUnavailable)):
         return HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(error) or content.ERRORS["review_write_unavailable"],
@@ -99,6 +104,23 @@ def _review_write_error(error: Exception) -> HTTPException:
         status_code=status.HTTP_404_NOT_FOUND,
         detail=content.ERRORS["review_not_found"],
     )
+
+
+@router.get("/api/review/{record_id}", dependencies=ADMIN, response_model=ReviewItem)
+def review_detail(record_id: str) -> dict:
+    try:
+        return review.pending_item(record_id)
+    except (review.NotFound, review.ReadUnavailable) as error:
+        raise _review_error(error) from error
+
+
+@router.post("/api/review/{record_id}/summary", dependencies=ADMIN)
+def review_summary(record_id: str) -> dict:
+    try:
+        record = review.pending_item(record_id)
+    except (review.NotFound, review.ReadUnavailable) as error:
+        raise _review_error(error) from error
+    return notice_summary.summarize(record)
 
 
 @router.patch("/api/review/{record_id}", dependencies=ADMIN, response_model=ReviewItem)
@@ -112,7 +134,7 @@ def review_update(record_id: str, payload: ReviewUpdate) -> dict:
     try:
         return review.update(record_id, fields)
     except (review.NotFound, review.WriteUnavailable) as error:
-        raise _review_write_error(error) from error
+        raise _review_error(error) from error
 
 
 @router.post("/api/review/{record_id}/approve", response_model=ReviewActionResult)
@@ -122,7 +144,7 @@ def review_approve(record_id: str, user: SessionUser = Depends(require_admin)) -
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except (review.NotFound, review.WriteUnavailable) as error:
-        raise _review_write_error(error) from error
+        raise _review_error(error) from error
 
 
 @router.post("/api/review/{record_id}/reject", response_model=ReviewActionResult)
@@ -130,7 +152,7 @@ def review_reject(record_id: str, user: SessionUser = Depends(require_admin)) ->
     try:
         return review.reject(record_id, user.id)
     except (review.NotFound, review.WriteUnavailable) as error:
-        raise _review_write_error(error) from error
+        raise _review_error(error) from error
 
 
 @router.delete("/api/review/{record_id}", dependencies=ADMIN, response_model=ReviewActionResult)
@@ -138,4 +160,4 @@ def review_delete(record_id: str) -> dict:
     try:
         return review.remove(record_id)
     except (review.NotFound, review.WriteUnavailable) as error:
-        raise _review_write_error(error) from error
+        raise _review_error(error) from error
