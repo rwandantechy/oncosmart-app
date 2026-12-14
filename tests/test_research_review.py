@@ -94,6 +94,45 @@ def test_review_summary_uses_official_notice_evidence():
     assert "private data" not in prompt
 
 
+def test_review_summary_retries_in_english_after_a_provider_failure():
+    url = "https://localizador.aemps.es/localizador/localizador.do?metodo=detalleDocumento&idDoc=fixture"
+    spanish = "Retirada del mercado de los lotes afectados por posible contaminación."
+    draft = {
+        **DRAFT, "source_id": "AEMPS_ES", "source_url": url, "reason": spanish,
+        "affected_product": {"name": "Fixture medicine", "batches": ["000123/k", "000124/k"]},
+    }
+    provider = SimpleNamespace(explain_timeout=30)
+    payload = {
+        "overview": "The Spanish regulator published a recall due to possible contamination.",
+        "affected": "The recall covers specific lots.",
+        "instructions": "Withdraw the affected stock.",
+    }
+    with (
+        _client(ADMIN_ROLE) as client,
+        patch.object(research.review, "pending_item", return_value=draft),
+        patch.object(notice_summary.settings, "ai_enabled", return_value=True),
+        patch.object(notice_summary, "_official_evidence", return_value=(url, spanish, False)),
+        patch.object(notice_summary, "active_provider", return_value=provider),
+        patch.object(notice_summary, "generate_json_with_failover", side_effect=[
+            notice_summary.ProviderError("test timeout"), (provider, payload),
+        ]) as generate,
+    ):
+        response = client.post(f'/api/review/{DRAFT["record_id"]}/summary')
+    assert response.status_code == 200
+    result = response.json()
+    assert result["generated"] is True
+    assert result["source_scope"] == "official_source"
+    assert result["source_url"] == url
+    assert result["overview"] == payload["overview"]
+    assert result["instructions"] == payload["instructions"]
+    assert result["affected"].endswith("Recorded batches: 000123/k, 000124/k")
+    assert generate.call_count == 2
+    retry = generate.call_args
+    assert "plain English" in retry.args[0]
+    assert spanish in retry.args[0]
+    assert retry.kwargs["timeout"] <= provider.explain_timeout
+
+
 def test_indirect_context_requires_the_quoted_evidence_and_cannot_override_direct_review():
     source_url = "https://www.gov.uk/drug-device-alerts/fixture"
     draft = {**DRAFT, "source_url": source_url}
