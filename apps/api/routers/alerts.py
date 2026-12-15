@@ -9,7 +9,7 @@ from fastapi.responses import RedirectResponse
 
 from ..core import content
 from ..dependencies import WORKSPACE
-from ..schemas.alerts import Alert, AlertFilters
+from ..schemas.alerts import AlertFilters, PublicAlert
 from ..services import alerts, insights
 from ..services.grounded_ai import explain_alert_record
 from ..services.source_links import (
@@ -54,15 +54,15 @@ def fda_recall_source(
     )
 
 
-@router.get("/api/alerts/{record_id}", response_model=Alert)
-def alert_detail(record_id: str) -> Alert:
+@router.get("/api/alerts/{record_id}", response_model=PublicAlert)
+def alert_detail(record_id: str) -> PublicAlert:
     record = alerts.get(record_id)
     if record is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=content.ERRORS["alert_not_found"],
         )
-    return Alert(**record)
+    return PublicAlert(**record)
 
 
 @router.post("/api/alerts/{record_id}/explain", dependencies=WORKSPACE)

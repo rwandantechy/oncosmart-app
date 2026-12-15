@@ -33,7 +33,8 @@ _TOKEN = re.compile(r"(?<![\w-])[A-Za-z0-9][A-Za-z0-9\-/.]{1,30}[A-Za-z0-9](?![\
 # Codes that look like dates, times, doses or barcodes rather than lots.
 _NOT_LOT = re.compile(
     r"(?:19|20)\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)\d{2,4}|\d{1,2}(?:am|pm)"
-    r"|\d{14}|\d{1,4}(?:MG|ML|MCG|G|MBQ|MCI)",
+    r"|\d{14}|\d{1,4}(?:MG|ML|MCG|G|MBQ|MCI)"
+    r"|\d{1,3}(?:MONTH|WEEK|DAY|YEAR|HOUR|HR|MIN)S?",
     re.I,
 )
 _NO_LOT = re.compile(r"\bnot able to identify\b|\bunknown lots?\b|\ball lots\b", re.I)

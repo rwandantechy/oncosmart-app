@@ -14,6 +14,7 @@ from src.scrapers.utils import normalize_drug_name
 from ..core import rules, settings
 from ..db import snapshot
 from ..schemas.alerts import AlertFilters
+from .glance import glance
 from .source_links import map_official_source_urls, with_official_source_url
 
 SEARCHABLE = "lower(coalesce(product_name, '') || ' ' || coalesce(reason, ''))"
@@ -85,16 +86,22 @@ def search(filters: AlertFilters) -> dict[str, Any]:
             [*params, filters.page_size, offset],
         ).fetchall()
     return {
-        "items": map_official_source_urls([dict(row) for row in found]),
+        "items": [
+            _with_glance(row) for row in map_official_source_urls([dict(row) for row in found])
+        ],
         "total": total,
         "page": filters.page,
         "page_size": filters.page_size,
     }
 
 
+def _with_glance(record: dict[str, Any]) -> dict[str, Any]:
+    return {**record, "glance": glance(record)}
+
+
 def get(record_id: str) -> dict[str, Any] | None:
     found = snapshot.row(f"{ALL_COLUMNS} WHERE record_id = ?", (record_id,))
-    return with_official_source_url(found) if found else None
+    return _with_glance(with_official_source_url(found)) if found else None
 
 
 def evidence() -> list[dict[str, Any]]:

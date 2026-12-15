@@ -10,6 +10,18 @@ from pydantic import BaseModel, ConfigDict
 from ..core import settings
 
 
+class Glance(BaseModel):
+    """What kind of notice, what went wrong and which lots, read from the record."""
+
+    kind: Optional[str] = None
+    compounded: bool = False
+    problem: Optional[str] = None
+    event: Optional[str] = None
+    scope: str = "not_stated"
+    lots: list[str] = []
+    lot_count: int = 0
+
+
 class Alert(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -25,6 +37,12 @@ class Alert(BaseModel):
     scraped_at: str
     reason: Optional[str] = None
     more_info: Optional[str] = None
+
+
+class PublicAlert(Alert):
+    """A notice as the public API serves it. Alert stays the stored shape."""
+
+    glance: Optional[Glance] = None
 
 
 class AlertPage(BaseModel):
@@ -50,9 +68,7 @@ class AlertFilters(BaseModel):
         cls,
         q: Optional[str] = Query(default=None, max_length=settings.SEARCH_MAX_LENGTH),
         country: Optional[str] = Query(default=None, max_length=settings.COUNTRY_MAX_LENGTH),
-        regulator: Optional[str] = Query(
-            default=None, max_length=settings.REGULATOR_MAX_LENGTH
-        ),
+        regulator: Optional[str] = Query(default=None, max_length=settings.REGULATOR_MAX_LENGTH),
         from_date: Optional[str] = Query(
             default=None, alias="from", max_length=settings.DATE_MAX_LENGTH
         ),
@@ -60,9 +76,7 @@ class AlertFilters(BaseModel):
             default=None, alias="to", max_length=settings.DATE_MAX_LENGTH
         ),
         page: int = Query(default=1, ge=1),
-        page_size: int = Query(
-            default=settings.PAGE_SIZE_DEFAULT, ge=1, le=settings.PAGE_SIZE_MAX
-        ),
+        page_size: int = Query(default=settings.PAGE_SIZE_DEFAULT, ge=1, le=settings.PAGE_SIZE_MAX),
     ) -> "AlertFilters":
         return cls(
             q=q,

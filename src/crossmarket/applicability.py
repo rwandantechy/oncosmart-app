@@ -38,7 +38,7 @@ QUESTIONS: tuple[Question, ...] = (
 )
 
 _HINTS: tuple[tuple[NoticeType, re.Pattern[str]], ...] = (
-    ("counterfeit", re.compile(r"\b(?:counterfeit|falsified|fake|spurious)\b", re.I)),
+    ("counterfeit", re.compile(r"\b(?:counterfeits?|falsified|fakes?|spurious)\b", re.I)),
     (
         "compounded",
         re.compile(
