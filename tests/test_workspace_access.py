@@ -67,6 +67,19 @@ def test_published_notice_is_public_but_explanation_requires_workspace(api_clien
     assert api_client.post(f"{path}/explain", headers=bearer(access_token())).status_code == 200
 
 
+def test_public_notice_checklist_uses_clear_wording_and_handles_conflicts(api_client, monkeypatch):
+    reasons = ["Product Mix-up: tablets in the wrong bottle", "Safety communication", "Counterfeit safety communication", None]
+    monkeypatch.setattr(
+        "apps.api.services.alerts.search",
+        lambda filters: {"items": [{"reason": reason} for reason in reasons]},
+    )
+    response = api_client.get("/api/alerts")
+    assert response.status_code == 200
+    assert [item["public_check_kind"] for item in response.json()["items"]] == [
+        "quality_defect", "safety_communication", "unclear", "unclear",
+    ]
+
+
 def test_an_expired_token_is_refused(api_client, access_token):
     response = api_client.get("/api/dataset", headers=bearer(access_token(-1)))
 
