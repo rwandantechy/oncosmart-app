@@ -47,7 +47,7 @@ def _use_mongo() -> bool:
     return review_mongo.available()
 
 
-def pending() -> dict:
+def pending(*, include_screened: bool = False) -> dict:
     if _use_mongo():
         try:
             sqlite_items = [_item(alert) for alert in queue.pending()]
@@ -55,10 +55,16 @@ def pending() -> dict:
             logger.warning("SQLite review hydrate skipped", exc_info=True)
             sqlite_items = []
         review_mongo.hydrate_from_sqlite_if_empty(sqlite_items)
-        items = review_mongo.pending()
+        items = review_mongo.pending(include_screened=include_screened)
     else:
-        items = [_item(alert) for alert in queue.pending()]
-    return {"items": [with_review_evidence(item) for item in items], "total": len(items)}
+        items = [_item(alert) for alert in queue.pending(include_screened=include_screened)]
+    records = [with_review_evidence(item) for item in items]
+    if not include_screened:
+        records = [
+            record for record in records
+            if not record["scope_unclear"] and record["oncology_eligibility"] != "excluded"
+        ]
+    return {"items": records, "total": len(records)}
 
 
 def pending_item(record_id: str) -> dict:
@@ -66,7 +72,8 @@ def pending_item(record_id: str) -> dict:
         if _use_mongo():
             item = review_mongo.pending_item(record_id)
         else:
-            item = next((_item(alert) for alert in queue.pending() if alert.record_id == record_id), None)
+            item = next((_item(alert) for alert in queue.pending(include_screened=True)
+                         if alert.record_id == record_id), None)
     except (PyMongoError, sqlite3.Error) as error:
         raise ReadUnavailable("The pending notice could not be loaded. Try again shortly.") from error
     if item is None:

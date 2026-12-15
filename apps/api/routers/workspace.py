@@ -88,8 +88,8 @@ def ask_research_question(payload: ResearchQuestion, user: SessionUser = Depends
 
 
 @router.get("/api/review/pending", dependencies=ADMIN, response_model=ReviewPage)
-def review_pending() -> dict:
-    return review.pending()
+def review_pending(include_screened: bool = False) -> dict:
+    return review.pending(include_screened=include_screened)
 
 
 def _review_error(error: Exception) -> HTTPException:

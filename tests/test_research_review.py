@@ -86,7 +86,7 @@ def test_review_summary_uses_official_notice_evidence():
     assert response.status_code == 200
     assert response.json() == {
         "generated": True, "source_scope": "official_source", "source_url": url,
-        **payload, "affected": None, "uncertainty": None,
+        **payload, "affected": None, "uncertainty": None, "oncology_context": None,
     }
     read.assert_called_once_with(url)
     prompt = generate.call_args.args[0]
@@ -94,6 +94,104 @@ def test_review_summary_uses_official_notice_evidence():
     assert "private data" not in prompt
 
 
+def test_review_summary_retries_in_english_after_a_provider_failure():
+    url = "https://localizador.aemps.es/localizador/localizador.do?metodo=detalleDocumento&idDoc=fixture"
+    spanish = "Retirada del mercado de los lotes afectados por posible contaminación."
+    draft = {
+        **DRAFT, "source_id": "AEMPS_ES", "source_url": url, "reason": spanish,
+        "affected_product": {"name": "Fixture medicine", "batches": ["000123/k", "000124/k"]},
+    }
+    provider = SimpleNamespace(explain_timeout=30)
+    payload = {
+        "overview": "The Spanish regulator published a recall due to possible contamination.",
+        "affected": "The recall covers specific lots.",
+        "instructions": "Withdraw the affected stock.",
+    }
+    with (
+        _client(ADMIN_ROLE) as client,
+        patch.object(research.review, "pending_item", return_value=draft),
+        patch.object(notice_summary.settings, "ai_enabled", return_value=True),
+        patch.object(notice_summary, "_official_evidence", return_value=(url, spanish, False)),
+        patch.object(notice_summary, "active_provider", return_value=provider),
+        patch.object(notice_summary, "generate_json_with_failover", side_effect=[
+            notice_summary.ProviderError("test timeout"), (provider, payload),
+        ]) as generate,
+    ):
+        response = client.post(f'/api/review/{DRAFT["record_id"]}/summary')
+    assert response.status_code == 200
+    result = response.json()
+    assert result["generated"] is True
+    assert result["source_scope"] == "official_source"
+    assert result["source_url"] == url
+    assert result["overview"] == payload["overview"]
+    assert result["instructions"] == payload["instructions"]
+    assert result["affected"].endswith("Recorded batches: 000123/k, 000124/k")
+    assert generate.call_count == 2
+    retry = generate.call_args
+    assert "plain English" in retry.args[0]
+    assert spanish in retry.args[0]
+    assert retry.kwargs["timeout"] <= provider.explain_timeout
+
+
+def test_indirect_context_requires_the_quoted_evidence_and_cannot_override_direct_review():
+    source_url = "https://www.gov.uk/drug-device-alerts/fixture"
+    draft = {**DRAFT, "source_url": source_url}
+    passage = "For bowel preparation before colonoscopy."
+    provider = SimpleNamespace(explain_timeout=10)
+    payload = {
+        "overview": "Fixture recall.",
+        "oncology_context": {"remark": "Used for diagnostic preparation.", "evidence_quote": passage},
+    }
+    with (
+        patch.object(notice_summary.settings, "ai_enabled", return_value=True),
+        patch.object(notice_summary, "_official_evidence", return_value=(source_url, passage, False)),
+        patch.object(notice_summary, "active_provider", return_value=provider),
+        patch.object(notice_summary, "generate_json_with_failover", return_value=(provider, payload)),
+    ):
+        assert notice_summary.summarize(draft)["oncology_context"] == {
+            "remark": "Used for diagnostic preparation.", "source_url": source_url,
+        }
+        assert notice_summary.summarize({**draft, "oncology_eligibility": "eligible"})["oncology_context"] is None
+        payload["oncology_context"]["evidence_quote"] = "A passage absent from the registered evidence."
+        assert notice_summary.summarize(draft)["oncology_context"] is None
+
+
+def test_medicine_use_is_grounded_in_the_matched_nci_reference():
+    url = "https://www.cancer.gov/about-cancer/treatment/drugs/fixture"
+    draft = {
+        **DRAFT, "oncology_eligibility": "eligible",
+        "eligibility_evidence": ["https://example.org/about-cancer/treatment/drugs/fixture", url],
+    }
+    passage = "Fixture medicine is approved to treat condition A."
+    unrelated = "Condition B is mentioned outside the indication section."
+    source = f'<section aria-labelledby="use-in-cancer"><p>{passage}</p></section><p>{unrelated}</p>'
+    payload = {
+        "overview": "Fixture recall.",
+        "medicine_use": {"remark": "It is used to treat condition A.", "evidence_quote": passage},
+    }
+    provider = SimpleNamespace(explain_timeout=10)
+    with (
+        _client(ADMIN_ROLE) as client,
+        patch.object(research.review, "pending_item", return_value=draft),
+        patch.object(notice_summary.settings, "ai_enabled", return_value=True),
+        patch.object(notice_summary, "_read_source", return_value=("text/html", source.encode())) as read,
+        patch.object(notice_summary, "active_provider", return_value=provider),
+        patch.object(notice_summary, "generate_json_with_failover", return_value=(provider, payload)) as generate,
+    ):
+        endpoint = f'/api/review/{DRAFT["record_id"]}/summary'
+        response = client.post(endpoint)
+        assert response.json()["medicine_use"] == {"remark": payload["medicine_use"]["remark"], "source_url": url}
+        read.assert_called_once_with(url, media_types=("text/html",))
+        assert passage in generate.call_args.args[0]
+        assert unrelated not in generate.call_args.args[0]
+        payload["medicine_use"]["evidence_quote"] = unrelated
+        response = client.post(endpoint)
+        assert response.json()["generated"] is True
+        assert "medicine_use" not in response.json()
+        payload["medicine_use"]["evidence_quote"] = "Too short"
+        response = client.post(endpoint)
+        assert response.json()["generated"] is True
+        assert "medicine_use" not in response.json()
 def test_review_summary_does_not_fetch_an_unconfigured_host():
     draft = {**DRAFT, "source_id": "MHRA_UK", "reason": "Saved reason", "more_info": "Saved lot list"}
     with (
@@ -177,3 +275,61 @@ def test_follow_up_uses_the_same_draft_and_bounded_conversation():
     assert '"published_records": []' in prompt
     assert "CURRENT-42" in prompt
     assert '"conversation_context": [{"question": "What is flagged here?", "answer": "Check the lot number."}]' in prompt
+
+
+def test_fda_summary_uses_the_exact_official_record_when_ai_is_unavailable():
+    recall = "D-0123-2027"
+    draft = {
+        **DRAFT,
+        "source_id": "FDA_US",
+        "source_url": "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts",
+        "source_product_key": recall,
+        "source_country": "Firm location",
+    }
+    rows = {"results": [{
+        "recall_number": recall,
+        "reason_for_recall": "cGMP Deviations.",
+        "code_info": "Lot 23-X",
+        "product_description": "Fixture 100 mg capsules, Manufacturer & Distributor: Example Inc.",
+        "product_quantity": "40 bottles",
+        "distribution_pattern": "Nationwide in the USA.",
+        "classification": "Class II",
+        "recalling_firm": "Example Inc.",
+        "voluntary_mandated": "Voluntary: Firm initiated",
+        "recall_initiation_date": "20261110",
+        "status": "Ongoing",
+    }]}
+    import json
+
+    with (
+        patch.object(notice_summary.settings, "ai_enabled", return_value=True),
+        patch.object(notice_summary, "_read_source", return_value=("application/json", json.dumps(rows))) as read,
+        patch.object(notice_summary, "active_provider", return_value=SimpleNamespace(explain_timeout=10)),
+        patch.object(
+            notice_summary, "generate_json_with_failover",
+            side_effect=notice_summary.ProviderError("test unavailable"),
+        ),
+    ):
+        result = notice_summary.summarize(draft)
+    read.assert_called_once_with(notice_summary.fda_recall_data_url(recall))
+    assert result["source_scope"] == "official_source"
+    assert result["source_url"] == notice_summary.fda_recall_data_url(recall)
+    assert result["generated"] is False
+    assert "current good manufacturing practice" in result["overview"]
+    assert "voluntarily began" in result["overview"]
+    assert "Lot 23-X" in result["affected"] and "40 bottles" in result["affected"]
+    assert "Firm location" not in result["distribution"]
+    assert result["distribution"] == "Nationwide in the USA."
+    assert result["instructions"] is None
+
+
+def test_pdf_notice_reads_details_after_page_six_and_marks_incomplete_text():
+    pages = [SimpleNamespace(extract_text=lambda: "Earlier section")] * 6
+    pages += [
+        SimpleNamespace(extract_text=lambda: "Lote final sobre el que se informa."),
+        SimpleNamespace(extract_text=lambda: ""),
+    ]
+    with patch.object(notice_summary, "PdfReader", return_value=SimpleNamespace(pages=pages)):
+        text, partial = notice_summary._pdf_notice(b"fixture")
+    assert "Page 7\nLote final" in text
+    assert partial

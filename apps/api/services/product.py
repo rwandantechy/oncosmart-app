@@ -159,7 +159,7 @@ def _usable_agreement(registration, agreements=None):
     )
 
 
-def save_registration(data: schema.Registration, actor):
+def save_registration(data: schema.Registration, actor, *, preserve_existing=False):
     if data.checked_on > now().date():
         raise HTTPException(422, "Use a registry check date in the past or today.")
     key = _key(_market_key(data.country), _normalized(data.registration_number))
@@ -168,7 +168,26 @@ def save_registration(data: schema.Registration, actor):
         {"_id": data.agreement_id}, {"_id": 1}
     ):
         raise HTTPException(422, "Select an existing partner agreement.")
-    mongo.collection(REGISTRATIONS).update_one({"_id": key}, {"$set": fields}, upsert=True)
+    registrations = mongo.collection(REGISTRATIONS)
+    if not preserve_existing:
+        registrations.update_one({"_id": key}, {"$set": fields}, upsert=True)
+        return {"id": key}
+
+    # A notice reviewer can reuse an existing entry without changing its
+    # verified details, active status, or partner agreement.
+    try:
+        inserted = registrations.update_one({"_id": key}, {"$setOnInsert": fields}, upsert=True)
+        if inserted.upserted_id is not None:
+            return {"id": key}
+    except DuplicateKeyError:
+        pass  # A concurrent request inserted the registration.
+    existing = registrations.find_one({"_id": key})
+    if (
+        not existing or not existing.get("active")
+        or existing.get("registry_url") != fields["registry_url"]
+        or any(_normalized(existing.get(field, "")) != _normalized(fields[field]) for field in IDENTITY)
+    ):
+        raise HTTPException(409, "This registration number already has a different or inactive entry. Check the stored registration before linking it.")
     return {"id": key}
 
 

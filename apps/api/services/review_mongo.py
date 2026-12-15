@@ -65,15 +65,18 @@ def hydrate_from_sqlite_if_empty(sqlite_pending: list[dict[str, Any]]) -> None:
             )
 
 
-def pending() -> list[dict[str, Any]]:
+def pending(*, include_screened=False) -> list[dict[str, Any]]:
     collection = _collection()
     collection.create_index([("status", ASCENDING)])
-    cursor = collection.find({"status": "pending"}).sort("publish_date", -1)
+    statuses = ["pending", "screened"] if include_screened else ["pending"]
+    cursor = collection.find({"status": {"$in": statuses}}).sort("publish_date", -1)
     return [_as_item(doc) for doc in cursor]
 
 
 def pending_item(record_id: str) -> dict[str, Any] | None:
-    doc = _collection().find_one({"_id": record_id, "status": "pending"})
+    doc = _collection().find_one(
+        {"_id": record_id, "status": {"$in": ["pending", "screened"]}}
+    )
     return _as_item(doc) if doc else None
 
 

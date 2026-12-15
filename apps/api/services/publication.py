@@ -10,7 +10,7 @@ from uuid import uuid4
 from pymongo.errors import DuplicateKeyError
 
 from apps.api.core import settings
-from apps.api.db import mongo
+from apps.api.db import mongo, snapshot
 from apps.api.schemas.alerts import Alert
 from src.scrapers.eligibility import publication_decision
 
@@ -63,7 +63,7 @@ def _staged_record_id(collection, candidate):
     return record_id
 
 
-def stage_draft(alert):
+def stage_draft(alert, *, screened=False):
     candidate = alert.model_dump()
     collection = review_records()
     record_id = _staged_record_id(collection, candidate)
@@ -71,11 +71,18 @@ def stage_draft(alert):
     candidate["source_product_key"] = (candidate.get("affected_product") or {}).get("source_key")
     values = {key: candidate.get(key) for key in COMPARABLE | {"affected_product"}}
     signature = hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
-    candidate.update(status="pending", source_signature=signature, revision=uuid4().hex)
+    status = "screened" if screened else "pending"
+    candidate.update(status=status, source_signature=signature, revision=uuid4().hex)
     candidate.pop("raw_path", None)
+    query = {"_id": record_id}
+    if screened:
+        query["status"] = {"$in": ["pending", "screened"]}
+        query["$or"] = [{"source_signature": {"$ne": signature}}, {"status": "pending"}]
+    else:
+        query["$or"] = [{"source_signature": {"$ne": signature}}, {"status": "screened"}]
     try:
         result = collection.update_one(
-            {"_id": record_id, "source_signature": {"$ne": signature}},
+            query,
             {"$set": candidate},
             upsert=True,
         )
@@ -179,6 +186,7 @@ def withdraw(record, reason, actor):
 
 def overlay(db):
     """Apply reviewed publications without writing to the historical SQLite file."""
+    excluded = snapshot.excluded_record_ids(db)
     records = list(
         review_records().find(
             {
@@ -199,6 +207,8 @@ def overlay(db):
     params = ", ".join("?" for _ in range(len(FIELDS) + 1))
     sql = f"INSERT OR REPLACE INTO alerts({keys}) VALUES ({params})"
     for record in records:
+        if record["_id"] in excluded:
+            continue
         if record.get("withdrawn"):
             db.execute("DELETE FROM alerts WHERE record_id=?", (record["_id"],))
             continue

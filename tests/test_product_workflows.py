@@ -200,6 +200,14 @@ def test_match_requires_evidence_and_an_active_partner_agreement(product_client)
     }
     response = client.put(base + "/registrations", headers=admin, json=registration)
     assert response.status_code == 200, response.text
+    preserve_url = base + "/registrations?preserve_existing=true"
+    reused = client.put(preserve_url, headers=admin, json={**registration, "agreement_id": None})
+    assert reused.json() == response.json()
+    conflict = client.put(preserve_url, headers=admin, json={**registration, "strength": "150 mg"})
+    assert conflict.status_code == 409
+    stored = mongo.collection(product.REGISTRATIONS).find_one({"_id": response.json()["id"]})
+    assert stored["agreement_id"] == agreement_id
+    assert stored["strength"] == identity["strength"]
     match = {
         **identity,
         "registration_id": response.json()["id"],
@@ -311,7 +319,7 @@ def test_scheduled_intake_records_failure_and_queues_without_publishing(
 
     monkeypatch.setattr(ingest, "process_source", collect)
     result = ingest.run_ingest()
-    assert result == {"approved": 0, "review": 1, "errors": 1, "sources": 2}
+    assert result == {"approved": 0, "review": 1, "errors": 1, "unavailable": 0, "sources": 2}
     assert ingest.run_ingest()["review"] == 0
     assert client.get("/api/alerts/fictional-notice").status_code == 404
     pending = client.get("/api/review/pending", headers=admin).json()
@@ -319,3 +327,27 @@ def test_scheduled_intake_records_failure_and_queues_without_publishing(
     sources = {row["id"]: row for row in client.get("/api/coverage").json()}
     assert sources["FDA_US"]["last_success_at"]
     assert sources["FDA_GH"]["last_result"] == "failed"
+
+
+def test_screened_notices_are_readable_without_resetting_rejected_records(product_client):
+    client, admin, _ = product_client
+    product_name = "Vacunas individualizadas de alergia"
+    alert = stage_alert()
+    alert.product_name = product_name
+    alert.affected_product = AffectedProduct(name=product_name, source_url=alert.source_url)
+    assert publication.stage_draft(alert, screened=True)
+    assert not publication.stage_draft(alert, screened=True)
+
+    queue = "/api/review/pending"
+    assert client.get(queue, headers=admin).json()["items"] == []
+    (archived,) = client.get(f"{queue}?include_screened=true", headers=admin).json()["items"]
+    assert archived["status"] == "screened"
+    assert archived["oncology_eligibility"] == "excluded"
+    assert client.get(f"/api/review/{alert.record_id}", headers=admin).status_code == 200
+    assert client.post(f"/api/review/{alert.record_id}/approve", headers=admin).status_code == 404
+
+    previous = stage_alert().model_copy(update={"record_id": "previously-rejected"})
+    assert publication.stage_draft(previous)
+    assert publication.change_status(previous.record_id, "rejected", "test-reviewer")
+    assert not publication.stage_draft(previous, screened=True)
+    assert publication.review_records().find_one({"_id": previous.record_id})["status"] == "rejected"

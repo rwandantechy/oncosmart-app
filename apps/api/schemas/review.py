@@ -33,6 +33,7 @@ class ReviewItem(BaseModel):
     source_fallback_url: Optional[str] = None
     affected_product: AffectedProduct | None = None
     oncology_eligibility: str | None = None
+    scope_unclear: bool = False
     eligibility_reason: str | None = None
     eligibility_evidence: list[str] = Field(default_factory=list)
 

@@ -33,9 +33,6 @@
       "Yonsa (Abiraterone Acetate)",
       "Zytiga (Abiraterone Acetate)"
     ],
-    "eligibility_ingredients": [
-      "abiraterone"
-    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Referenced medicine has an established direct cancer treatment indication.",
@@ -46,6 +43,9 @@
     },
     "verified_aliases": [
       "Abirtega"
+    ],
+    "eligibility_ingredients": [
+      "abiraterone"
     ]
   },
   {
@@ -2083,9 +2083,6 @@
     "aliases": [
       "Fluorouracil Injection"
     ],
-    "eligibility_ingredients": [
-      "fluorouracil"
-    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Systemic fluorouracil has established direct cancer use.",
@@ -2101,6 +2098,9 @@
     },
     "verified_aliases": [
       "5-Fluorouracil"
+    ],
+    "eligibility_ingredients": [
+      "fluorouracil"
     ]
   },
   {
@@ -3281,9 +3281,6 @@
     "aliases": [
       "Pluvicto (Lutetium Lu 177 Vipivotide Tetraxetan)"
     ],
-    "eligibility_ingredients": [
-      "lutetium lu 177 vipivotide tetraxetan"
-    ],
     "oncology_eligibility": {
       "status": "eligible",
       "reason": "Referenced medicine has an established direct cancer treatment indication.",
@@ -3293,6 +3290,9 @@
     },
     "verified_aliases": [
       "Pluvicto"
+    ],
+    "eligibility_ingredients": [
+      "lutetium lu 177 vipivotide tetraxetan"
     ]
   },
   {

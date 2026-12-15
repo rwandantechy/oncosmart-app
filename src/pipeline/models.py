@@ -13,6 +13,7 @@ from src.scrapers.eligibility import AffectedProduct
 
 class ReviewStatus(str, Enum):
     pending = "pending"
+    screened = "screened"
     approved = "approved"
     rejected = "rejected"
 

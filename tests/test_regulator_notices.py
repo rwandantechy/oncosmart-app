@@ -30,7 +30,7 @@ class RegulatorNoticesTest(unittest.TestCase):
     def setUp(self):
         self.sources = {source["id"]: source for source in load_sources()}
 
-    def test_seven_real_regulators_enabled_in_both_configurations(self):
+    def test_real_regulators_enabled_in_both_configurations(self):
         expected = {
             "FDA_US",
             "HEALTH_CANADA",
@@ -39,6 +39,8 @@ class RegulatorNoticesTest(unittest.TestCase):
             "MHRA_UK",
             "EMA_EU",
             "WHO",
+            "AEMPS_ES",
+            "SAHPRA_ZA",
         }
         self.assertEqual(set(self.sources), expected)
         with patch.dict(
@@ -100,7 +102,14 @@ class RegulatorNoticesTest(unittest.TestCase):
             mhra["safety_updates_url"]: response(mhra["safety_updates_url"], html=safety_listing),
             "https://www.gov.uk/drug-device-alerts/bexarotene": response(
                 "https://www.gov.uk/drug-device-alerts/bexarotene",
-                html='<div class="govspeak"><h2>Medicine Details</h2><h3>Bexarotene 75 mg soft capsules</h3></div>',
+                html="""
+                <div class="gem-c-govspeak">
+                  <h2>Medicine Details</h2><h3>Bexarotene 75 mg soft capsules</h3>
+                  <h3>Affected Lot Batch Numbers</h3>
+                  <table><thead><tr><th>Batch No.</th></tr></thead>
+                  <tbody><tr><td>5GJ0551</td></tr></tbody></table>
+                </div>
+                """,
             ),
             "https://www.gov.uk/drug-device-alerts/metronidazole": response(
                 "https://www.gov.uk/drug-device-alerts/metronidazole",
@@ -146,12 +155,77 @@ class RegulatorNoticesTest(unittest.TestCase):
                         self.assertEqual(main.publish_date, "2026-07-03")
                         self.assertTrue(Path(main.raw_path).is_file())
                         if source["id"] == "MHRA_UK":
+                            self.assertEqual(main.affected_product.batches, ["5GJ0551"])
+                            self.assertEqual(sum(draft.source_url == url for draft in result), 1)
                             self.assertEqual({draft.product_name for draft in eligible if draft.source_url == safety_url},
                                              {"5-fluorouracil (intravenous)", "capecitabine", "tegafur"})
                             self.assertEqual(len(eligible), 4)
                         else:
                             self.assertEqual(len(eligible), 1)
                 self.assertEqual(request.call_count, 7)
+
+    def test_aemps_keeps_presentation_batches_and_query_in_official_link(self):
+        source = self.sources["AEMPS_ES"]
+        url = source["document_url"] + "?metodo=detalleDocumento&idDoc=test"
+        data = [{
+            "code": "R_1/2026", "date": 1784534400000,
+            "dciDoe": "", "latestDocumentUrl": url,
+            "defect": "Desviación de calidad",
+            "precautionaryMeasures": "Retirada del lote afectado",
+            "products": [
+                {"name": "Bexarotene 75 mg", "cn": "101", "lots": [{"number": "A123"}]},
+                {"name": "Bexarotene 150 mg", "cn": "102", "lots": [{"number": "B234"}]},
+            ],
+        }]
+        html = f"<script>const normalizedData = {json.dumps(data)};</script>"
+        with TemporaryDirectory() as work, patch.dict(
+            "os.environ", {"PIPELINE_START_DATE": "2026-07-01", "PIPELINE_RAW_DIR": work}
+        ), patch(
+            "src.pipeline.collectors.regulator_notices.requests.get",
+            return_value=response(source["url"], html=html),
+        ):
+            drafts = process_source(source)
+            self.assertEqual(
+                [draft.record_id for draft in drafts],
+                [draft.record_id for draft in process_source(source)],
+            )
+        self.assertEqual(len({draft.record_id for draft in drafts}), 2)
+        self.assertEqual([draft.affected_product.batches for draft in drafts], [["A123"], ["B234"]])
+        self.assertTrue(all(draft.source_url == url for draft in drafts))
+
+    def test_sahpra_uses_notice_publication_date_and_omits_ambiguous_batches(self):
+        source = self.sources["SAHPRA_ZA"]
+        detail_url = "https://www.sahpra.org.za/document/test-recall/"
+        listing = """
+        <table class="posts-data-table"><tbody><tr>
+            <td><a href="/document/test-recall/">Bexarotene</a></td>
+            <td data-sort="1">22/09/2026</td>
+            <td><a href="/document-tag/general-ectd-human-medicines-guidelines/">Medicines</a></td>
+        </tr></tbody></table>
+        """
+        detail = """
+        <script class="yoast-schema-graph" type="application/ld+json">
+        {"@graph":[{"datePublished":"2026-09-29T09:46:00+00:00"}]}</script>
+        <h1>Bexarotene</h1>
+        <article class="doc_categories-product-recall">
+        <p><strong>Brief description of the problem (reason for recall)</strong></p>
+        <p>Out of specification result.</p>
+        <table><tr><th>Batch number</th><th>Expiry date</th></tr>
+        <tr><td>A123</td><td>October 2027</td></tr>
+        <tr><td colspan="2">Other presentations</td></tr></table>
+        </article>
+        """
+        with TemporaryDirectory() as work, patch.dict(
+            "os.environ", {"PIPELINE_START_DATE": "2026-09-28", "PIPELINE_RAW_DIR": work}
+        ), patch(
+            "src.pipeline.collectors.regulator_notices.requests.get",
+            side_effect=[response(source["url"], html=listing), response(detail_url, html=detail)],
+        ):
+            (draft,) = process_source(source)
+        self.assertEqual(draft.publish_date, "2026-09-29")
+        self.assertEqual(draft.reason, "Out of specification result.")
+        self.assertEqual(draft.affected_product.batches, [])
+        self.assertEqual(draft.source_url, detail_url)
 
     def test_ghana_collects_public_pdf_notices_across_searches(self):
         source = self.sources["FDA_GH"]

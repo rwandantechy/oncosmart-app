@@ -121,8 +121,8 @@ def list_registrations(offset: Offset = 0):
 
 
 @admin.put("/registrations")
-def save_registration(form: schema.Registration, user: Admin):
-    return product.save_registration(form, user.id)
+def save_registration(form: schema.Registration, user: Admin, preserve_existing: bool = False):
+    return product.save_registration(form, user.id, preserve_existing=preserve_existing)
 
 
 @admin.get("/matches")

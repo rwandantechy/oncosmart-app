@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
+from apps.api.db.snapshot import excluded_record_ids
 from src.scrapers.utils import normalize_source_url
 
 REQUIRED_COLUMNS = {
@@ -127,6 +128,8 @@ def import_snapshot(source: Path, destination: Path, dry_run: bool = False) -> d
             )
             conn.commit()
             raise ValueError("Snapshot validation failed:\n" + message)
+        excluded = excluded_record_ids(conn)
+        rows = [row for row in rows if row["record_id"] not in excluded]
         dates = [row["publish_date"] for row in rows if row.get("publish_date")]
         scraped = [row["scraped_at"] for row in rows if row.get("scraped_at")]
         with conn:
