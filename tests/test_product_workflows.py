@@ -166,7 +166,7 @@ def test_fda_drafts_preserve_public_id_when_another_pack_uses_the_same_event_id(
 
 
 def test_match_requires_evidence_and_an_active_partner_agreement(product_client):
-    client, admin, _ = product_client
+    client, admin, researcher = product_client
     assert publication.stage_draft(stage_alert())
     assert client.post("/api/review/fictional-notice/approve", headers=admin).status_code == 200
     base = "/api/admin/product"
@@ -200,6 +200,16 @@ def test_match_requires_evidence_and_an_active_partner_agreement(product_client)
     }
     response = client.put(base + "/registrations", headers=admin, json=registration)
     assert response.status_code == 200, response.text
+    search = base + "/registrations/search"
+    params = {"country": "GH", "q": "dasatinib"}
+    assert client.get(search, params=params, headers=researcher).status_code == 403
+    (found,) = client.get(search, params=params, headers=admin).json()
+    assert found["id"] == response.json()["id"]
+    assert {field: found[field] for field in identity} == identity
+    assert {"agreement_id", "updated_by"}.isdisjoint(found)
+    assert client.get(search, params={**params, "country": "Canada"}, headers=admin).json() == []
+    assert client.get(search, params={**params, "q": ".*"}, headers=admin).json() == []
+    assert client.get(search, params={**params, "q": "example-1"}, headers=admin).json() == [found]
     preserve_url = base + "/registrations?preserve_existing=true"
     reused = client.put(preserve_url, headers=admin, json={**registration, "agreement_id": None})
     assert reused.json() == response.json()

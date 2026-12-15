@@ -116,6 +116,32 @@ def list_records(collection, *, exclude=None, offset=0):
     return [_public_shape(record) for record in cursor]
 
 
+def search_registrations(country, query):
+    market = _market_key(country)
+    query = query.strip()
+    if not market or len(query) < 2:
+        raise HTTPException(422, "Choose a market and enter a product name or registration number.")
+    market_names = {market, *(name for name, key in ALIASES.items() if key == market)}
+    patterns = [r"\W+".join(map(re.escape, name.split())) for name in sorted(market_names)]
+    cursor = (
+        mongo.collection(REGISTRATIONS)
+        .find(
+            {
+                "active": True,
+                "country": {"$regex": r"^\s*(?:" + "|".join(patterns) + r")\s*$", "$options": "i"},
+                "$or": [
+                    {field: {"$regex": re.escape(query), "$options": "i"}}
+                    for field in ("brand", "registration_number")
+                ],
+            },
+            {key: 1 for key in (*IDENTITY, "registration_number", "registry_url", "checked_on")},
+        )
+        .sort([("updated_at", -1), ("_id", 1)])
+        .limit(12)
+    )
+    return [_public_shape(record) for record in cursor]
+
+
 def _fingerprint(registration):
     return _key(
         *[_normalized(registration.get(field, "")) for field in IDENTITY],

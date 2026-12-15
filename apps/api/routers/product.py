@@ -120,6 +120,14 @@ def list_registrations(offset: Offset = 0):
     return product.list_records(product.REGISTRATIONS, offset=offset)
 
 
+@admin.get("/registrations/search")
+def search_registrations(
+    country: Annotated[str, Query(min_length=1, max_length=160)],
+    q: Annotated[str, Query(min_length=2, max_length=160)],
+):
+    return product.search_registrations(country, q)
+
+
 @admin.put("/registrations")
 def save_registration(form: schema.Registration, user: Admin, preserve_existing: bool = False):
     return product.save_registration(form, user.id, preserve_existing=preserve_existing)
