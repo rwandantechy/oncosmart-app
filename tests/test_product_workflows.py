@@ -200,6 +200,14 @@ def test_match_requires_evidence_and_an_active_partner_agreement(product_client)
     }
     response = client.put(base + "/registrations", headers=admin, json=registration)
     assert response.status_code == 200, response.text
+    preserve_url = base + "/registrations?preserve_existing=true"
+    reused = client.put(preserve_url, headers=admin, json={**registration, "agreement_id": None})
+    assert reused.json() == response.json()
+    conflict = client.put(preserve_url, headers=admin, json={**registration, "strength": "150 mg"})
+    assert conflict.status_code == 409
+    stored = mongo.collection(product.REGISTRATIONS).find_one({"_id": response.json()["id"]})
+    assert stored["agreement_id"] == agreement_id
+    assert stored["strength"] == identity["strength"]
     match = {
         **identity,
         "registration_id": response.json()["id"],
