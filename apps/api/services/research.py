@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 import re
-import sqlite3
 from collections import Counter
 from typing import Any
 from urllib.parse import urlsplit
@@ -12,6 +11,7 @@ from urllib.parse import urlsplit
 from pymongo.errors import PyMongoError
 
 from ..core import settings
+from ..db import mongo
 from . import alerts, review
 from .grounded_ai import answer_research_question
 from .insights import publication_range
@@ -74,7 +74,7 @@ def _review_context(question: str, selected_id: str | None) -> dict[str, Any]:
 
     try:
         queue = review.pending()["items"]
-    except (PyMongoError, sqlite3.Error):
+    except (PyMongoError, mongo.NotConfigured):
         logger.warning("Could not read research review context", exc_info=True)
         return {"available": False, "items": []}
 

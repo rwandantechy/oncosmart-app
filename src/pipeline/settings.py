@@ -49,7 +49,7 @@ def _path(name: str, default: Path) -> Path:
 
 
 def data_dir() -> Path:
-    """Working directory for raw captures and the pipeline database."""
+    """Working directory for raw captures."""
     return _path("PIPELINE_DATA_DIR", _DEFAULT_DATA_DIR)
 
 
@@ -58,22 +58,9 @@ def raw_dir() -> Path:
     return _path("PIPELINE_RAW_DIR", data_dir() / "raw")
 
 
-def database_path() -> Path:
-    """SQLite file holding approved recalls and the review queue."""
-    return _path("PIPELINE_DB", data_dir() / "recalls.db")
-
-
 def sources_file() -> Path:
     """JSON registry of collectors. Copy sources.example.json and point here."""
     return _path("PIPELINE_SOURCES_FILE", _DEFAULT_SOURCES_FILE)
-
-
-def approved_table() -> str:
-    return os.getenv("PIPELINE_APPROVED_TABLE", "recalls").strip() or "recalls"
-
-
-def review_table() -> str:
-    return os.getenv("PIPELINE_REVIEW_TABLE", "review_queue").strip() or "review_queue"
 
 
 def user_agent() -> str:
@@ -130,11 +117,6 @@ def use_prefect() -> bool:
     return _flag("PIPELINE_USE_PREFECT", "false")
 
 
-def auto_approve_valid() -> bool:
-    """Write passing records straight to the approved table."""
-    return _flag("PIPELINE_AUTO_APPROVE_VALID", "true")
-
-
 def load_sources() -> list[dict]:
     """Load the collector registry from ``PIPELINE_SOURCES_FILE``."""
     path = sources_file()
@@ -147,3 +129,12 @@ def load_sources() -> list[dict]:
     if not isinstance(payload, list):
         raise ValueError("PIPELINE_SOURCES_FILE must contain a JSON array")
     return [item for item in payload if item.get("enabled", True)]
+
+
+def collection_sources() -> list[dict]:
+    sources = load_sources()
+    selected = {value.strip() for value in os.getenv("PIPELINE_SOURCE_IDS", "").split(",") if value.strip()}
+    unknown = selected - {source["id"] for source in sources}
+    if unknown:
+        raise ValueError(f"Unknown or disabled collection sources: {', '.join(sorted(unknown))}")
+    return [source for source in sources if not selected or source["id"] in selected]

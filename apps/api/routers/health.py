@@ -8,7 +8,7 @@ from fastapi import APIRouter
 from fastapi.responses import HTMLResponse
 
 from ..core import content, settings
-from ..db import snapshot
+from ..db import mongo
 from ..services.ai_providers import provider_status
 
 router = APIRouter(tags=["health"])
@@ -72,8 +72,13 @@ def root() -> str:
 
 @router.get("/api/health")
 def health() -> dict:
+    configured = bool(mongo.uri())
+    initialized = configured and bool(mongo.collection(settings.SNAPSHOTS_COLLECTION).find_one(
+        {"mongo_catalogue_ready": True}, {"_id": 1},
+    ))
     return {
         "status": content.STATUS_OK,
-        "snapshot_available": snapshot.exists(),
+        "snapshot_available": initialized,
+        "mongodb_configured": configured,
         **provider_status(),
     }

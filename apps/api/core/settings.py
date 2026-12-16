@@ -165,7 +165,6 @@ def health_cache_seconds() -> float:
 
 _API_ROOT = Path(__file__).resolve().parent.parent
 _REPO_ROOT = _API_ROOT.parent.parent
-DEFAULT_DB = _API_ROOT / "data" / "v2.db"
 DEFAULT_DRUGS_LIST_CANDIDATES = (
     _REPO_ROOT / "src" / "data" / "nci_oncology_drugs.json",
     _API_ROOT / "data" / "nci_oncology_drugs.json",
@@ -195,11 +194,6 @@ CORS_HEADERS = tuple(os.getenv("V2_CORS_HEADERS", "*").split(","))
 CORS_EXPOSE_HEADERS = tuple(
     os.getenv("V2_CORS_EXPOSE_HEADERS", "Content-Disposition").split(",")
 )
-
-
-def database_path() -> Path:
-    """Location of the imported V2 snapshot."""
-    return Path(os.getenv("V2_DATABASE", DEFAULT_DB))
 
 
 def drugs_list_path() -> Path:

@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from src.pipeline import settings as ingest_settings
 
-from ..db import mongo, snapshot
+from ..db import catalogue, mongo
 from ..dependencies import ADMIN, require_admin
 from ..schemas import product as schema
 from ..schemas.auth import SessionUser
@@ -55,21 +55,16 @@ def country_catalog(response: Response):
 @router.get("/api/coverage")
 def coverage():
     counts = {
-        row["source_id"]: row
-        for row in snapshot.rows(
-            "SELECT source_id, COUNT(*) AS published_count, "
-            "MAX(publish_date) AS latest_publication "
-            "FROM alerts GROUP BY source_id"
+        row["_id"]: row for row in catalogue.aggregate({"$group": {
+            "_id": "$source_id", "published_count": {"$sum": 1},
+            "latest_publication": {"$max": "$publish_date"},
+        }})
+    }
+    runs = {
+        run["_id"]: run for run in publication.source_runs().find(
+            {}, {"last_success_at": 1, "last_result": 1, "started_at": 1}
         )
     }
-    runs = {}
-    if publication.enabled():
-        runs = {
-            run["_id"]: run
-            for run in publication.source_runs().find(
-                {}, {"last_success_at": 1, "last_result": 1, "started_at": 1}
-            )
-        }
     return [
         {
             "id": source["id"],
@@ -162,8 +157,6 @@ def request_correction(record_id: str, user: Admin):
 
 @admin.post("/alerts/{record_id}/withdraw")
 def withdraw_notice(record_id: str, form: schema.Reason, user: Admin):
-    if not publication.enabled():
-        raise HTTPException(503, "Enable live publication before withdrawing a notice.")
     publication.withdraw(published_notice(record_id), form.reason, user.id)
     return {"record_id": record_id, "status": "withdrawn"}
 

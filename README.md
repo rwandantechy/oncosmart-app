@@ -1,6 +1,6 @@
 # Oncology Medicine Report Dashboard
 
-CLI scrapers for oncology medicine recalls from FDA Ghana, FDA USA, NAFDAC, and Health Canada. Results are stored in SQLite and exported to CSV.
+The API, public catalogue and review queue use MongoDB. The ingestion job collects oncology medicine notices from the sources configured in `src/pipeline/sources.json` and stages drafts for review.
 
 ## Run locally
 
@@ -15,16 +15,11 @@ Install the locked dependencies with [uv](https://docs.astral.sh/uv/):
 uv sync
 ```
 
-Run all scrapers using the default start date (`2020-01-01`):
+Set `MONGODB_URI` and `MONGODB_DATABASE` for the API and the collector. Load the preserved historical notices and exclusions once, then run collection.
 
 ```bash
-PYTHONPATH=.:src uv run python src/main.py
-```
-
-To use a different start date:
-
-```bash
-PYTHONPATH=.:src uv run python src/main.py --start-date 2024-01-01
+uv run python -m integrations.atlas.export_snapshot --if-needed
+PIPELINE_START_DATE=2025-12-15 uv run python -m src.pipeline.main
 ```
 
 Collection checks active ingredient names (International Nonproprietary Names,
@@ -41,22 +36,16 @@ To refresh the oncology drug list and brand aliases from the NCI:
 PYTHONPATH=.:src uv run python src/main.py --update-drug-database
 ```
 
-The scraper writes:
+Raw source responses go to the configured capture directory. The workspace offers a CSV of the published MongoDB catalogue.
 
-- `src/data/recalls.db` — SQLite database
-- `src/data/recalls.csv` — exported recall report
-- `src/data/nci_oncology_drugs.json` — updated by `--update-drug-database`
+## Scheduled collection
 
-Set `LOG_LEVEL` to change logging verbosity, for example:
-
-```bash
-LOG_LEVEL=DEBUG PYTHONPATH=.:src uv run python src/main.py
-```
+GitHub Actions runs the collector daily at 06:43 UTC on the default branch. Configure the `MONGODB_URI` repository secret and the `MONGODB_DATABASE` repository variable to match the API deployment. A push to `main` that changes the collection workflow initializes the historical catalogue and backfills WHO, Ghana FDA, and AEMPS notices from December 15, 2025. Scheduled runs check all enabled sources over the last 30 days. Manual runs accept a different `start_date`.
 
 ## Run tests
 
 ```bash
-uv run pytest
+EDM_TEST_MONGO_URI=mongodb://127.0.0.1:27017 uv run pytest
 ```
 
 Configuration lives in `env.example`; copy it to `.env`, which is ignored.
@@ -80,8 +69,7 @@ PYTHONPATH=.:src uv run python -m src.pipeline.main --list-pending
 PYTHONPATH=.:src uv run python -m src.pipeline.main --approve <record_id>
 ```
 
-From the workspace root you can also run ``make pipeline``.
-```
+From the workspace root you can also run `make pipeline`.
 
 Optional browser/Scrapy/Prefect extras:
 

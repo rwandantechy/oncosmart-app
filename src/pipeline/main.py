@@ -8,7 +8,7 @@ import os
 import sys
 
 from src.pipeline.flows.ingest import ingest_flow
-from src.pipeline.review import service as review_service
+from apps.api.services import publication, review_mongo
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 
@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--approve",
         metavar="RECORD_ID",
-        help="Approve a draft from the review queue into the recalls table.",
+        help="Approve a draft from the review queue into the public catalogue.",
     )
     parser.add_argument(
         "--reject",
@@ -39,17 +39,17 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.list_pending:
-        pending = review_service.pending()
+        pending = review_mongo.pending()
         if not pending:
             print("No pending drafts.")
             return 0
         for alert in pending:
-            errors = "; ".join(alert.validation_errors) or "none"
-            print(f"{alert.record_id}\t{alert.product_name}\t{errors}")
+            errors = "; ".join(alert["validation_errors"]) or "none"
+            print(f"{alert['record_id']}\t{alert['product_name']}\t{errors}")
         return 0
 
     if args.approve:
-        ok = review_service.approve(args.approve)
+        ok = publication.change_status(args.approve, "approved", "ingest-cli")
         if not ok:
             logger.error("Record not found in review queue: %s", args.approve)
             return 1
@@ -57,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.reject:
-        ok = review_service.reject(args.reject)
+        ok = publication.change_status(args.reject, "rejected", "ingest-cli")
         if not ok:
             logger.error("Record not found in review queue: %s", args.reject)
             return 1
@@ -66,21 +66,14 @@ def main(argv: list[str] | None = None) -> int:
 
     summary = ingest_flow()
     print(summary)
-    if os.getenv("PIPELINE_REVIEW_STORE") == "mongo":
-        errors = summary["errors"]
-        unavailable = summary["unavailable"]
-        if unavailable and os.getenv("GITHUB_ACTIONS") == "true":
-            print(
-                f"::warning::{unavailable} regulator source(s) could not be checked. "
-                "See the collection log and source coverage."
-            )
-        return int(errors > unavailable or (errors > 0 and errors == summary["sources"]))
-    # Partial source failures (timeouts, site changes) are expected. Only fail
-    # the process when nothing useful was written.
-    wrote = summary.get("approved", 0) + summary.get("review", 0)
-    if wrote > 0:
-        return 0
-    return 1 if summary.get("errors", 0) else 0
+    errors = summary["errors"]
+    unavailable = summary["unavailable"]
+    if unavailable and os.getenv("GITHUB_ACTIONS") == "true":
+        print(
+            f"::warning::{unavailable} regulator source(s) could not be checked. "
+            "See the collection log and source coverage."
+        )
+    return int(errors > unavailable or (errors > 0 and errors == summary["sources"]))
 
 
 if __name__ == "__main__":

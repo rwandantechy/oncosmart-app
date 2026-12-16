@@ -2,7 +2,11 @@ name: Collect oncology medicine alerts
 
 on:
   schedule:
-    - cron: "20 6 * * *"
+    - cron: "43 6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/weekly_scrape.yaml"
   workflow_dispatch:
     inputs:
       start_date:
@@ -24,7 +28,6 @@ jobs:
     env:
       MONGODB_URI: ${{ secrets.MONGODB_URI }}
       MONGODB_DATABASE: ${{ vars.MONGODB_DATABASE }}
-      PIPELINE_REVIEW_STORE: mongo
       PIPELINE_SOURCES_FILE: src/pipeline/sources.json
       PYTHONPATH: .:src
     steps:
@@ -33,11 +36,21 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv sync --frozen
+      - name: Initialize MongoDB historical records
+        run: |
+          test -n "$MONGODB_URI" || { echo "::error::MONGODB_URI must be configured"; exit 1; }
+          test -n "$MONGODB_DATABASE" || { echo "::error::MONGODB_DATABASE must be configured"; exit 1; }
+          uv run python -m integrations.atlas.export_snapshot --if-needed
       - name: Collect and stage notices
         env:
           REQUESTED_START: ${{ inputs.start_date }}
         run: |
-          test -n "$MONGODB_URI" || { echo "::error::MONGODB_URI must be configured"; exit 1; }
-          test -n "$MONGODB_DATABASE" || { echo "::error::MONGODB_DATABASE must be configured"; exit 1; }
-          export PIPELINE_START_DATE="${REQUESTED_START:-$(date -u -d '30 days ago' +%F)}"
+          if [[ -n "$REQUESTED_START" ]]; then
+            export PIPELINE_START_DATE="$REQUESTED_START"
+          elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            export PIPELINE_START_DATE="2025-12-15"
+            export PIPELINE_SOURCE_IDS="WHO,FDA_GH,AEMPS_ES"
+          else
+            export PIPELINE_START_DATE="$(date -u -d '30 days ago' +%F)"
+          fi
           uv run python -m src.pipeline.main

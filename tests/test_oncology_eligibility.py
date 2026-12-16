@@ -7,8 +7,8 @@ import pytest
 from bs4 import BeautifulSoup
 
 from src.pipeline.models import DraftAlert
-from src.pipeline.review import service as queue
-from src.pipeline.storage import db
+from apps.api.db import catalogue
+from apps.api.services import publication
 from src.scrapers.eligibility import AffectedProduct, load_eligibility, publication_decision
 from src.scrapers.fdausa import FDAUSAScraper
 from src.scrapers.nafdac import NafDacScraper
@@ -80,10 +80,7 @@ def test_fda_repeat_event_keeps_distinct_product_records():
     assert other.affected_product.batches == ["TEST-OTHER-LOT"]
 
 
-def test_sqlite_unresolved_excluded_and_conflicting_display_cannot_be_approved(
-    tmp_path, monkeypatch
-):
-    monkeypatch.setenv("PIPELINE_DB", str(tmp_path / "recalls.db"))
+def test_unresolved_excluded_and_conflicting_display_cannot_be_approved(mongo_db):
     url = "https://www.fda.gov/example"
     base = dict(
         source_id="FDA_US",
@@ -104,22 +101,19 @@ def test_sqlite_unresolved_excluded_and_conflicting_display_cannot_be_approved(
         ),
     ]:
         draft = DraftAlert(**base, record_id=id, product_name=label, affected_product=definition)
-        assert queue.route_alert(draft) == "review"
+        assert publication.stage_draft(draft)
         if id == "good":
-            assert queue.approve(id)
+            assert publication.change_status(id, "approved", "tester")
         else:
             with pytest.raises(ValueError, match="Oncology eligibility"):
-                queue.approve(id)
-    with db.connect() as connection:
-        assert db.get_review(connection, "good").affected_product.batches == ["BATCH-A"]
-        assert [row[0] for row in connection.execute("SELECT record_id FROM recalls")] == ["good"]
+                publication.change_status(id, "approved", "tester")
+    assert publication.review_records().find_one({"_id": "good"})["published_affected_product"]["batches"] == ["BATCH-A"]
+    assert [row["record_id"] for row in catalogue.records()] == ["good"]
 
 
-def test_collection_screen_keeps_unresolved_and_excluded_notices_searchable(tmp_path, monkeypatch):
+def test_collection_screen_keeps_unresolved_and_excluded_notices_searchable(mongo_db):
     from apps.api.services import review
 
-    monkeypatch.setenv("PIPELINE_DB", str(tmp_path / "recalls.db"))
-    monkeypatch.setattr(review, "_use_mongo", lambda: False)
     official_url = "https://www.aemps.gob.es/example"
 
     def draft(product_name, record_id, ingredients=()):
@@ -139,20 +133,19 @@ def test_collection_screen_keeps_unresolved_and_excluded_notices_searchable(tmp_
     assert publication_decision(unclear.model_dump()).scope_unclear
     assert not publication_decision(plausible.model_dump()).scope_unclear
 
-    queue.retain_screened(excluded)
-    queue.route_alert(unclear)
-    queue.route_alert(plausible)
+    publication.stage_draft(excluded, screened=True)
+    publication.stage_draft(unclear)
+    publication.stage_draft(plausible)
     assert [record["record_id"] for record in review.pending()["items"]] == ["plausible"]
     assert {record["record_id"] for record in review.pending(include_screened=True)["items"]} == {
         "allergy", "compounded", "plausible",
     }
     assert review.pending_item("allergy")["status"] == "screened"
-    assert not queue.approve("allergy")
-    assert not queue.reject("allergy")
+    assert not publication.change_status("allergy", "approved", "tester")
+    assert not publication.change_status("allergy", "rejected", "tester")
 
     previous = draft("Unknown", "already-rejected")
-    queue.route_alert(previous)
-    assert queue.reject(previous.record_id)
-    queue.retain_screened(previous)
-    with db.connect() as connection:
-        assert db.get_review(connection, previous.record_id).status.value == "rejected"
+    publication.stage_draft(previous)
+    assert publication.change_status(previous.record_id, "rejected", "tester")
+    publication.stage_draft(previous, screened=True)
+    assert publication.review_records().find_one({"_id": previous.record_id})["status"] == "rejected"

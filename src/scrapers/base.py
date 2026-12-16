@@ -35,7 +35,6 @@ class BaseScraper:
         args: Optional[Dict[str, Any]] = None,
         timeout: int = 30,
         start_date: Optional[datetime] = None,
-        db_bath: Optional[str] = None,
         oncology_drugs_path: Optional[str] = None,
     ) -> None:
         """Initialize the scraper with a base URL and optional request args."""
@@ -64,7 +63,6 @@ class BaseScraper:
             else read_json(self.oncology_drugs_path)
         )
         self._legacy_tokens = read_json(self.oncology_drugs_path)
-        self.db_path = db_bath or str(DATA_DIR / "recalls.db")
         self.nci_origin = "https://www.cancer.gov"
 
     def scrape(self, url: Optional[str] = None) -> Dict[str, Any]:
@@ -94,7 +92,7 @@ class BaseScraper:
         data = r.json()
         return data
 
-    def standardize(self, upload_to_db: bool = False) -> List[DrugAlert]:
+    def standardize(self) -> List[DrugAlert]:
         """Standardize the scraper's data into a list of DrugAlert objects."""
 
         raise NotImplementedError

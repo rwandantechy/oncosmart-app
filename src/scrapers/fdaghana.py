@@ -4,14 +4,12 @@ from __future__ import annotations
 
 import json
 import re
-import sqlite3
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 from bs4 import BeautifulSoup
 
-from src.database import upsert_df
 from src.models import DrugAlert
 from src.pipeline.storage.raw import save_original
 from src.scrapers.eligibility import AffectedProduct
@@ -397,7 +395,7 @@ class FDAGhanaScraper(BaseScraper):
             raw_path=capture.body_path if capture else None,
         )
 
-    def standardize(self, upload_to_db: bool = False) -> List[DrugAlert]:
+    def standardize(self) -> List[DrugAlert]:
         client = GhanaWpDataTablesClient(
             listing_url=self.cfg["listing_url"],
             ajax_url=self.cfg["ajax_url"],
@@ -413,9 +411,5 @@ class FDAGhanaScraper(BaseScraper):
             alert = self._row_to_alert(row)
             if alert:
                 alerts.append(alert)
-
-        if upload_to_db:
-            with sqlite3.connect(self.db_path) as conn:
-                upsert_df(conn, alerts)
 
         return alerts

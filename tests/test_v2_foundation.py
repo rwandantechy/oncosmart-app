@@ -3,8 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from apps.api.db import snapshot
+from apps.api.db import catalogue
 from apps.api.services import publication
+from integrations.atlas.export_snapshot import export_snapshot
 from apps.api.services.grounded_ai import deterministic_explanation
 from integrations.v1.import_snapshot import import_snapshot
 
@@ -60,7 +61,7 @@ def test_failed_validation_does_not_replace_trusted_snapshot(tmp_path):
         assert connection.execute("SELECT COUNT(*) FROM snapshots").fetchone()[0] == 1
 
 
-def test_historical_exclusion_survives_import_and_live_overlay(tmp_path, monkeypatch):
+def test_historical_exclusion_survives_import_and_review_publication(tmp_path, mongo_db):
     destination = tmp_path / "v2.db"
     import_snapshot(SOURCE_DB, destination)
     with sqlite3.connect(destination) as connection:
@@ -70,16 +71,11 @@ def test_historical_exclusion_survives_import_and_live_overlay(tmp_path, monkeyp
         connection.execute("CREATE TABLE historical_alert_exclusions (record_id TEXT PRIMARY KEY)")
         connection.execute("INSERT INTO historical_alert_exclusions VALUES (?)", (record_id,))
 
-    class ReviewRows:
-        def find(self, *_):
-            return [{"_id": record_id, "published": original}]
-
-    monkeypatch.setattr(publication, "review_records", ReviewRows)
     imported = import_snapshot(SOURCE_DB, destination)
     assert imported["row_count"] == source_metadata()[0] - 1
-    with sqlite3.connect(destination) as connection:
-        publication.overlay(connection)
-        assert connection.execute("SELECT 1 FROM alerts WHERE record_id=?", (record_id,)).fetchone() is None
+    mongo_db[catalogue.EXCLUSIONS_COLLECTION].insert_one({"_id": record_id})
+    publication.review_records().insert_one({"_id": record_id, "published": original})
+    assert catalogue.records(record_id=record_id) == []
 
 
 def test_deterministic_explanation_identifies_counterfeit_notice():
@@ -97,16 +93,11 @@ def test_deterministic_explanation_identifies_counterfeit_notice():
     assert "what_to_do_next" in explanation
 
 
-def test_research_report_is_snapshot_derived(workspace_client):
+def test_research_report_uses_seeded_mongo_catalogue(workspace_client, seeded_catalogue):
     response = workspace_client.get("/api/insights/research")
-
     assert response.status_code == 200
     body = response.json()
-    with sqlite3.connect(snapshot.path()) as connection:
-        records, earliest, latest = connection.execute(
-            "SELECT COUNT(*), MIN(publish_date), MAX(publish_date) FROM alerts"
-        ).fetchone()
-    assert body["scope"]["records"] == records
-    assert body["scope"]["earliest"] == earliest
-    assert body["scope"]["latest"] == latest
-    assert sum(item["records"] for item in body["notice_categories"]) == records
+    assert body["scope"]["records"] == seeded_catalogue["records"] == 163
+    assert body["scope"]["earliest"] <= body["scope"]["latest"]
+    assert sum(item["records"] for item in body["notice_categories"]) == 163
+    assert export_snapshot(if_needed=True)["already_imported"] is True

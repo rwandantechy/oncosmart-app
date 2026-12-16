@@ -1,55 +1,14 @@
-"""Snapshot-derived analysis behind the research workspace."""
+"""Public catalogue analysis behind the research workspace."""
 
 from __future__ import annotations
 
 from collections import Counter
 from typing import Any, Optional
+import re
 
 from ..core import content, rules, settings
-from ..db import snapshot
-
-SNAPSHOT_QUERY = (
-    "SELECT version_id, source_checksum, imported_at, row_count, status, "
-    "source_min_date, source_max_date, latest_scraped_at, validation_status, import_status "
-    "FROM snapshots ORDER BY imported_at DESC LIMIT 1"
-)
-
-LATEST_RUN_QUERY = (
-    "SELECT status, completed_at, validation_errors FROM import_runs "
-    "ORDER BY started_at DESC LIMIT 1"
-)
-
-SUMMARY_QUERY = (
-    "SELECT COUNT(*) AS total, COUNT(DISTINCT source_org) AS regulators, "
-    "COUNT(DISTINCT source_country) AS countries, "
-    "MIN(publish_date) AS earliest_publication, "
-    "MAX(publish_date) AS latest_publication, MAX(scraped_at) AS latest_collection "
-    "FROM alerts"
-)
-
-SOURCES_QUERY = (
-    "SELECT source_org AS reporting_regulator, source_country AS country_in_source_record, "
-    "COUNT(*) AS records "
-    "FROM alerts GROUP BY source_org, source_country ORDER BY records DESC"
-)
-
-COUNTRY_COUNTS_QUERY = (
-    "SELECT source_country AS country, COUNT(*) AS records "
-    "FROM alerts WHERE source_country IS NOT NULL AND trim(source_country) != '' "
-    "GROUP BY source_country ORDER BY records DESC"
-)
-
-TIMELINE_QUERY = (
-    "SELECT substr(publish_date, 1, 7) AS month, COUNT(*) AS records "
-    "FROM alerts WHERE publish_date IS NOT NULL GROUP BY month ORDER BY month"
-)
-
-BRIEF_QUERY = "SELECT product_name, reason, publish_date, source_org FROM alerts"
-
-IMPORT_FAILED = "failed"
-SNAPSHOT_ACTIVE = "active"
-SNAPSHOT_VALIDATED = "validated"
-
+from ..db import catalogue, mongo
+from . import publication
 
 def publication_range(records: list[dict[str, Any]]) -> tuple[Optional[str], Optional[str]]:
     """Earliest and latest publication date present in the given records."""
@@ -57,59 +16,65 @@ def publication_range(records: list[dict[str, Any]]) -> tuple[Optional[str], Opt
     return min(dates, default=None), max(dates, default=None)
 
 
-def _availability(metadata: dict[str, Any], latest_run: dict[str, Any] | None) -> str:
-    if latest_run and latest_run["status"] == IMPORT_FAILED:
-        return content.AVAILABILITY["import_failed"]
-    if (
-        metadata["status"] == SNAPSHOT_ACTIVE
-        and metadata["validation_status"] == SNAPSHOT_VALIDATED
-    ):
-        return content.AVAILABILITY["available"]
-    if metadata["import_status"] == IMPORT_FAILED:
-        return content.AVAILABILITY["import_failed"]
-    return content.AVAILABILITY["awaiting_validation"]
-
-
 def dataset() -> dict[str, Any] | None:
-    """Provenance and validation state of the snapshot being served."""
-    with snapshot.connection() as db:
-        found = db.execute(SNAPSHOT_QUERY).fetchone()
-        latest = db.execute(LATEST_RUN_QUERY).fetchone()
-    if found is None:
+    """Historical import provenance and the current public catalogue."""
+    seed = mongo.collection(settings.SNAPSHOTS_COLLECTION).find_one(
+        {"status": "active"}, sort=[("imported_at", -1)],
+    )
+    totals = summary()
+    if not seed and not totals["total"]:
         return None
-    metadata = dict(found)
-    latest_run = dict(latest) if latest else None
+    metadata = {key: value for key, value in (seed or {}).items() if key != "_id"}
+    metadata["version_id"] = (seed or {}).get("_id", "mongodb")
+    monitored = bool(publication.source_runs().find_one({"last_success_at": {"$ne": None}}))
     return {
         **metadata,
-        "availability_status": _availability(metadata, latest_run),
-        "last_import_attempt": latest_run,
-        "freshness_status": content.DATASET["freshness_status"],
-        "collection_status": (
-            content.DATASET["collection_recorded"]
-            if metadata["latest_scraped_at"]
-            else content.DATASET["collection_missing"]
+        "row_count": totals["total"],
+        "source_min_date": totals["earliest_publication"],
+        "source_max_date": totals["latest_publication"],
+        "latest_scraped_at": totals["latest_collection"],
+        "availability_status": content.AVAILABILITY["available"],
+        "freshness_status": "source collection recorded" if monitored else content.DATASET["freshness_status"],
+        "collection_status": "See source coverage for the latest collection results." if monitored else (
+            content.DATASET["collection_recorded"] if totals["latest_collection"] else content.DATASET["collection_missing"]
         ),
-        "is_currently_monitored": False,
-        "label": content.DATASET["label"],
+        "is_currently_monitored": monitored,
+        "label": "Published notices on file" if monitored else content.DATASET["label"],
         "source_country_label": content.DATASET["source_country_label"],
     }
 
 
 def summary() -> dict[str, Any]:
-    return snapshot.row(SUMMARY_QUERY) or {}
+    records = catalogue.records(fields=("source_org", "source_country", "publish_date", "scraped_at"))
+    earliest, latest = publication_range(records)
+    return {
+        "total": len(records),
+        "regulators": len({row["source_org"] for row in records if row.get("source_org") is not None}),
+        "countries": len({row["source_country"] for row in records if row.get("source_country") is not None}),
+        "earliest_publication": earliest,
+        "latest_publication": latest,
+        "latest_collection": max((row["scraped_at"] for row in records if row.get("scraped_at")), default=None),
+    }
 
 
 def sources() -> list[dict[str, Any]]:
-    return snapshot.rows(SOURCES_QUERY)
+    counts = Counter((row.get("source_org"), row.get("source_country"))
+                     for row in catalogue.records(fields=("source_org", "source_country")))
+    return [{"reporting_regulator": regulator, "country_in_source_record": country, "records": count}
+            for (regulator, country), count in counts.most_common()]
 
 
 def country_counts() -> list[dict[str, Any]]:
     """Country values named in notices, for map and public geography filters."""
-    return snapshot.rows(COUNTRY_COUNTS_QUERY)
+    counts = Counter(row["source_country"] for row in catalogue.records(fields=("source_country",))
+                     if (row.get("source_country") or "").strip())
+    return [{"country": country, "records": count} for country, count in counts.most_common()]
 
 
 def timeline() -> dict[str, Any]:
-    items = snapshot.rows(TIMELINE_QUERY)
+    counts = Counter(row["publish_date"][:7] for row in catalogue.records(fields=("publish_date",))
+                     if row.get("publish_date") is not None)
+    items = [{"month": month, "records": count} for month, count in sorted(counts.items())]
     return {
         "items": items,
         "date_basis": content.INSIGHTS["timeline_date_basis"],
@@ -121,27 +86,18 @@ def timeline() -> dict[str, Any]:
 
 def completeness() -> list[dict[str, Any]]:
     """How many records carry each field, and how many carry a usable value."""
-    with snapshot.connection() as db:
-        total = db.execute("SELECT COUNT(*) FROM alerts").fetchone()[0]
-        results = []
-        for field in rules.COMPLETENESS_FIELDS:
-            present = db.execute(
-                f"SELECT COUNT(*) FROM alerts WHERE {field} IS NOT NULL AND trim({field}) != ''"
-            ).fetchone()[0]
-            if field == rules.DATE_FIELD:
-                valid = db.execute(
-                    f"SELECT COUNT(*) FROM alerts WHERE {rules.DATE_FIELD} GLOB ?",
-                    (rules.DATE_GLOB,),
-                ).fetchone()[0]
-            else:
-                valid = present
-            results.append({"field": field, "present": present, "valid": valid, "total": total})
+    records = catalogue.records(fields=rules.COMPLETENESS_FIELDS)
+    results = []
+    for field in rules.COMPLETENESS_FIELDS:
+        values = [row[field] for row in records if (row.get(field) or "").strip()]
+        valid = sum(bool(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value)) for value in values) if field == rules.DATE_FIELD else len(values)
+        results.append({"field": field, "present": len(values), "valid": valid, "total": len(records)})
     return results
 
 
 def research_brief() -> dict[str, Any]:
     """Keyword-grouped notice counts, frequent products, and publication years."""
-    records = snapshot.rows(BRIEF_QUERY)
+    records = catalogue.records(fields=("product_name", "reason", "publish_date", "source_org"))
     earliest, latest = publication_range(records)
 
     categories = {name: 0 for name, _ in rules.NOTICE_CATEGORIES}

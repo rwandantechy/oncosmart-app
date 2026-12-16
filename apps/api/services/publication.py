@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import os
 from datetime import date, datetime, timezone
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -10,17 +9,13 @@ from uuid import uuid4
 from pymongo.errors import DuplicateKeyError
 
 from apps.api.core import settings
-from apps.api.db import mongo, snapshot
+from apps.api.db import mongo
 from apps.api.schemas.alerts import Alert
 from src.scrapers.eligibility import publication_decision
 
 FIELDS = tuple(Alert.model_fields)
 COMPARABLE = set(FIELDS) - {"scraped_at"}
 EVENT_LIMIT = 100
-
-
-def enabled():
-    return os.getenv("V2_LIVE_PUBLICATION", "").strip().lower() in {"true", "1", "yes", "on"}
 
 
 def now():
@@ -182,40 +177,3 @@ def withdraw(record, reason, actor):
         },
         upsert=True,
     )
-
-
-def overlay(db):
-    """Apply reviewed publications without writing to the historical SQLite file."""
-    excluded = snapshot.excluded_record_ids(db)
-    records = list(
-        review_records().find(
-            {
-                "$or": [
-                    {"published": {"$exists": True}},
-                    {"withdrawn": True},
-                    {"status": "approved"},
-                ]
-            },
-            {**dict.fromkeys(FIELDS, 1), "published": 1, "withdrawn": 1, "status": 1},
-        )
-    )
-    if not records:
-        return
-    db.execute("CREATE TEMP TABLE alerts AS SELECT * FROM main.alerts")
-    db.execute("CREATE UNIQUE INDEX temp.alert_ids ON alerts(record_id)")
-    keys = ", ".join((*FIELDS, "snapshot_id"))
-    params = ", ".join("?" for _ in range(len(FIELDS) + 1))
-    sql = f"INSERT OR REPLACE INTO alerts({keys}) VALUES ({params})"
-    for record in records:
-        if record["_id"] in excluded:
-            continue
-        if record.get("withdrawn"):
-            db.execute("DELETE FROM alerts WHERE record_id=?", (record["_id"],))
-            continue
-        published = record.get("published")
-        if not published:
-            # Older approved records preceded the embedded publication snapshot.
-            if not record.get("scraped_at") or not record.get("source_url"):
-                continue
-            published = notice(record)
-        db.execute(sql, [*(published.get(key) for key in FIELDS), "review-published"])

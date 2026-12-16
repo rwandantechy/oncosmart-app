@@ -349,15 +349,19 @@ def _aemps(source: dict, start: date, _drugs: OncologyMedicines) -> list[DraftAl
         if not reference or not products:
             raise ValueError("AEMPS notice is missing its reference or affected presentations")
         notice_url = _spanish_document_url(source, row["latestDocumentUrl"])
+        presentations: dict[str, tuple[str, list[str]]] = {}
         for product in products:
             name = product["name"].strip()
             key = product["cn"].strip() or name.casefold()
-            batches = list(dict.fromkeys(
-                lot["number"].strip() for lot in product["lots"] if lot["number"].strip()
-            ))
+            existing_name, lots = presentations.setdefault(key, (name, []))
+            if existing_name != name:
+                raise ValueError("AEMPS returned conflicting names for the same presentation")
+            lots.extend(lot["number"].strip() for lot in product["lots"] if lot["number"].strip())
+        for key, (name, lots) in presentations.items():
+            batches = list(dict.fromkeys(lots))
             # The ingredient field describes the whole notice. Only attribute
             # it to a presentation when the source lists exactly one.
-            ingredient = row["dciDoe"].strip() if len(products) == 1 else ""
+            ingredient = row["dciDoe"].strip() if len(presentations) == 1 else ""
             info = [
                 f"AEMPS notice {reference}",
                 row.get("precautionaryMeasures"),

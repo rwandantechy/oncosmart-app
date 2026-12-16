@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-import sqlite3
 import time
 from collections import Counter
 from datetime import datetime, timezone
@@ -13,7 +12,6 @@ from typing import List
 import requests
 
 from scrapers.config import FDA_US
-from src.database import upsert_df
 from src.models import DrugAlert
 from src.pipeline.storage.raw import save_original
 from src.scrapers.eligibility import AffectedProduct
@@ -127,7 +125,7 @@ class FDAUSAScraper(BaseScraper):
 
         return out
 
-    def standardize(self, upload_to_db: bool = False) -> List[DrugAlert]:
+    def standardize(self) -> List[DrugAlert]:
         """Call FDA API endpoint to fetch recalls, return DrugAlerts."""
 
         results = []
@@ -182,7 +180,4 @@ class FDAUSAScraper(BaseScraper):
             if alert:
                 results.append(alert)
 
-        if upload_to_db:
-            with sqlite3.connect(self.db_path) as conn:
-                upsert_df(conn, results)
         return results

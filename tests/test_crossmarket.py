@@ -1,6 +1,5 @@
 """Phase 1 cross-market evidence: lot and company reading, quote checks, notice links."""
 
-import sqlite3
 
 import pytest
 
@@ -226,42 +225,19 @@ def test_structured_batches_are_preferred_and_labelled(matcher):
 
 
 @pytest.fixture
-def snapshot_db(tmp_path, monkeypatch):
-    path = tmp_path / "v2.db"
-    db = sqlite3.connect(path)
-    db.execute(
-        "CREATE TABLE alerts (record_id TEXT PRIMARY KEY, source_id TEXT NOT NULL, "
-        "source_org TEXT NOT NULL, source_url TEXT NOT NULL, product_name TEXT, "
-        "source_country TEXT, manufacturer TEXT, distributor TEXT, publish_date TEXT, "
-        "scraped_at TEXT NOT NULL, reason TEXT, more_info TEXT, snapshot_id TEXT NOT NULL)"
-    )
-    for record in RECORDS:
-        db.execute(
-            "INSERT INTO alerts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (
-                record["record_id"],
-                record["source_id"],
-                record["source_org"],
-                "https://example.org/notice",
-                record["product_name"],
-                record["source_country"],
-                None,
-                None,
-                record["publish_date"],
-                "2026-11-02",
-                "",
-                record["more_info"],
-                "test",
-            ),
-        )
-    db.commit()
-    db.close()
-    monkeypatch.setenv("V2_DATABASE", str(path))
-    monkeypatch.delenv("V2_LIVE_PUBLICATION", raising=False)
-    return path
+def catalogue_db(mongo_db):
+    from apps.api.core import settings
+
+    records = mongo_db[settings.ALERTS_COLLECTION]
+    records.insert_many([
+        {**record, "_id": record["record_id"], "source_url": "https://example.org/notice",
+         "scraped_at": "2026-11-02", "reason": ""}
+        for record in RECORDS
+    ])
+    return records
 
 
-def test_crossmarket_routes_are_for_administrators_only(api_client, access_token, snapshot_db):
+def test_crossmarket_routes_are_for_administrators_only(api_client, access_token, catalogue_db):
     from apps.api.core import settings
 
     path = "/api/admin/crossmarket/alerts/fda-1/candidates"
@@ -277,7 +253,7 @@ def admin_headers(access_token):
     return {"Authorization": f"{settings.AUTH_SCHEME} {access_token(role=settings.ADMIN_ROLE)}"}
 
 
-def test_candidates_route_lists_other_markets_by_default(api_client, admin_headers, snapshot_db):
+def test_candidates_route_lists_other_markets_by_default(api_client, admin_headers, catalogue_db):
     response = api_client.get(
         "/api/admin/crossmarket/alerts/fda-1/candidates", headers=admin_headers
     )
@@ -300,7 +276,7 @@ def test_candidates_route_lists_other_markets_by_default(api_client, admin_heade
     assert missing.status_code == 404
 
 
-def test_lot_route_finds_every_notice_naming_a_code(api_client, admin_headers, snapshot_db):
+def test_lot_route_finds_every_notice_naming_a_code(api_client, admin_headers, catalogue_db):
     body = api_client.get(
         "/api/admin/crossmarket/lots", params={"lot": "h4239-a70"}, headers=admin_headers
     ).json()
@@ -315,7 +291,7 @@ def test_lot_route_finds_every_notice_naming_a_code(api_client, admin_headers, s
 
 
 def test_extraction_without_ai_returns_the_rule_based_reading(
-    api_client, admin_headers, snapshot_db, monkeypatch
+    api_client, admin_headers, catalogue_db, monkeypatch
 ):
     monkeypatch.setenv("V2_AI_ENABLED", "false")
     from apps.api.services import crossmarket
@@ -335,7 +311,7 @@ def test_extraction_without_ai_returns_the_rule_based_reading(
 
 
 def test_extraction_discards_model_claims_missing_from_the_source(
-    api_client, admin_headers, snapshot_db, monkeypatch
+    api_client, admin_headers, catalogue_db, monkeypatch
 ):
     monkeypatch.setenv("V2_AI_ENABLED", "true")
     from apps.api.services import crossmarket
@@ -378,27 +354,7 @@ def test_extraction_discards_model_claims_missing_from_the_source(
     assert body["questions"]["registered_elsewhere"]["status"] == "different_meaning"
 
 
-@pytest.fixture
-def review_store(snapshot_db, monkeypatch):
-    import os
-    from urllib.parse import urlsplit
-    from uuid import uuid4
-
-    uri = os.environ.get("EDM_TEST_MONGO_URI")
-    if not uri:
-        pytest.skip("Set EDM_TEST_MONGO_URI to a disposable localhost Mongo server.")
-    if urlsplit(uri).hostname not in {"127.0.0.1", "localhost", "::1"}:
-        pytest.fail("The cross-market review tests require a localhost Mongo server.")
-    from apps.api.db import mongo
-
-    name = "edm_crossmarket_test_" + uuid4().hex
-    monkeypatch.setenv("MONGODB_URI", uri)
-    monkeypatch.setenv("MONGODB_DATABASE", name)
-    yield
-    mongo.client().drop_database(name)
-
-
-def test_saving_reviews_needs_the_store(snapshot_db, monkeypatch):
+def test_saving_reviews_needs_the_store(catalogue_db, monkeypatch):
     from apps.api.schemas.crossmarket import Assessment
     from apps.api.services import crossmarket
 
@@ -410,19 +366,19 @@ def test_saving_reviews_needs_the_store(snapshot_db, monkeypatch):
         )
 
 
-def test_an_unreachable_store_still_shows_candidates(
-    api_client, admin_headers, snapshot_db, monkeypatch
+def test_an_unreachable_store_returns_service_unavailable(
+    api_client, admin_headers, monkeypatch
 ):
-    monkeypatch.setenv("MONGODB_URI", "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200")
+    from apps.api.core import settings
+
+    monkeypatch.setattr(settings, "MONGO_TIMEOUT_MS", 200)
+    monkeypatch.setenv("MONGODB_URI", "mongodb://127.0.0.1:1")
     view = api_client.get("/api/admin/crossmarket/alerts/fda-1/candidates", headers=admin_headers)
-    assert view.status_code == 200, view.text
-    body = view.json()
-    assert body["reviews_available"] is False
-    assert [item["review"] for item in body["candidates"]] == [None, None]
+    assert view.status_code == 503
 
 
 def test_assessment_sets_the_questions_and_flags_a_changed_notice(
-    api_client, admin_headers, review_store, snapshot_db
+    api_client, admin_headers, catalogue_db
 ):
     base = "/api/admin/crossmarket/alerts/ng-1"
     body = {"notice_type": "counterfeit", "scope": "listed_lots", "note": "NAFDAC confirmed fakes"}
@@ -436,12 +392,7 @@ def test_assessment_sets_the_questions_and_flags_a_changed_notice(
     assert view["assessment"]["outdated"] is False
     assert view["questions"]["registered_elsewhere"]["status"] == "different_meaning"
 
-    db = sqlite3.connect(snapshot_db)
-    db.execute(
-        "UPDATE alerts SET more_info = 'Batch Number: H4239A70, B3071A12' WHERE record_id='ng-1'"
-    )
-    db.commit()
-    db.close()
+    catalogue_db.update_one({"_id": "ng-1"}, {"$set": {"more_info": "Batch Number: H4239A70, B3071A12"}})
     view = api_client.get(f"{base}/candidates", headers=admin_headers).json()
     assert view["assessment"]["outdated"] is True
 
@@ -452,7 +403,7 @@ def test_assessment_sets_the_questions_and_flags_a_changed_notice(
 
 
 def test_link_decisions_hold_from_both_sides_and_go_stale_with_new_evidence(
-    api_client, admin_headers, review_store, snapshot_db
+    api_client, admin_headers, catalogue_db
 ):
     path = "/api/admin/crossmarket/alerts/fda-1/links/ng-1"
     saved = api_client.put(
@@ -480,24 +431,13 @@ def test_link_decisions_hold_from_both_sides_and_go_stale_with_new_evidence(
         == 409
     )
 
-    db = sqlite3.connect(snapshot_db)
-    db.execute(
-        "UPDATE alerts SET more_info = 'Batch Number: H4239A70, Z1234567' WHERE record_id='ng-1'"
-    )
-    db.commit()
-    db.close()
+    catalogue_db.update_one({"_id": "ng-1"}, {"$set": {"more_info": "Batch Number: H4239A70, Z1234567"}})
     view = api_client.get(
         "/api/admin/crossmarket/alerts/fda-1/candidates", headers=admin_headers
     ).json()
     review = next(item for item in view["candidates"] if item["record_id"] == "ng-1")["review"]
     assert review["outdated"] is False
-    db = sqlite3.connect(snapshot_db)
-    db.execute(
-        "UPDATE alerts SET more_info = 'Manufactured by: Genentech, Inc., USA. "
-        "Batch Number: H4239A70' WHERE record_id='ng-1'"
-    )
-    db.commit()
-    db.close()
+    catalogue_db.update_one({"_id": "ng-1"}, {"$set": {"more_info": "Manufactured by: Genentech, Inc., USA. Batch Number: H4239A70"}})
     view = api_client.get(
         "/api/admin/crossmarket/alerts/fda-1/candidates", headers=admin_headers
     ).json()

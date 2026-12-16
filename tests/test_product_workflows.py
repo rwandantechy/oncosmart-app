@@ -43,7 +43,7 @@ def test_market_resources_reuse_reporting_destinations_and_offer_a_directory():
 
 
 @pytest.fixture
-def product_client(monkeypatch, tmp_path):
+def product_client(monkeypatch):
     uri = os.environ.get("EDM_TEST_MONGO_URI")
     if not uri:
         pytest.skip("Set EDM_TEST_MONGO_URI to a disposable localhost Mongo server.")
@@ -52,9 +52,6 @@ def product_client(monkeypatch, tmp_path):
     name = "edm_product_test_" + uuid4().hex
     monkeypatch.setenv("MONGODB_URI", uri)
     monkeypatch.setenv("MONGODB_DATABASE", name)
-    monkeypatch.setenv("V2_LIVE_PUBLICATION", "true")
-    # Approval writes through the pipeline store: keep the tracked recalls.db untouched.
-    monkeypatch.setenv("PIPELINE_DB", str(tmp_path / "recalls.db"))
     monkeypatch.setenv("V2_AUTH_SECRET", "test-signing-key-with-sufficient-entropy")
     monkeypatch.delenv("V2_ADMIN_EMAILS", raising=False)
     headers = {}
@@ -311,7 +308,6 @@ def test_scheduled_intake_records_failure_and_queues_without_publishing(
     from src.pipeline.flows import ingest
 
     client, admin, _ = product_client
-    monkeypatch.setenv("PIPELINE_REVIEW_STORE", "mongo")
     monkeypatch.setattr(
         ingest.settings,
         "load_sources",

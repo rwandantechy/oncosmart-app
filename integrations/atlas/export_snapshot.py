@@ -1,9 +1,9 @@
-"""Publish the active V2 SQLite snapshot to MongoDB Atlas."""
+"""Seed MongoDB with the preserved historical catalogue."""
 
 from __future__ import annotations
 
 import argparse
-import sqlite3
+import json
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +11,7 @@ from pymongo import ASCENDING, DESCENDING, UpdateOne
 from pymongo.errors import PyMongoError
 
 from apps.api.core import settings
-from apps.api.db import mongo
+from apps.api.db import catalogue, mongo
 
 # Fields the API filters and sorts on, so the Atlas copy can serve the same
 # queries without a collection scan.
@@ -30,42 +30,32 @@ class ExportError(RuntimeError):
     """The snapshot is missing, inconsistent, or Atlas rejected the write."""
 
 
-def _rows(
-    connection: sqlite3.Connection, query: str, params: tuple[Any, ...] = ()
-) -> list[dict[str, Any]]:
-    connection.row_factory = sqlite3.Row
-    return [dict(row) for row in connection.execute(query, params)]
+SEED = Path(__file__).with_name("historical_catalogue.json")
 
 
-def read_active_snapshot(database: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """The active snapshot row and its alerts, verified against the row count."""
-    if not database.is_file():
-        raise ExportError(f"No V2 snapshot at {database}")
-    with sqlite3.connect(f"file:{database.resolve()}?mode=ro", uri=True) as connection:
-        snapshots = _rows(connection, "SELECT * FROM snapshots WHERE status = 'active'")
-        if not snapshots:
-            raise ExportError("The V2 database holds no active snapshot")
-        if len(snapshots) > 1:
-            raise ExportError(f"{len(snapshots)} snapshots are marked active; expected one")
-        snapshot = snapshots[0]
-        alerts = _rows(
-            connection,
-            "SELECT * FROM alerts WHERE snapshot_id = ? ORDER BY publish_date DESC",
-            (snapshot["version_id"],),
+def read_seed(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    snapshot, alerts, exclusions = (payload[key] for key in ("snapshot", "alerts", "exclusions"))
+    ids = {row["record_id"] for row in alerts}
+    if (len(ids) != len(alerts) or len(alerts) != snapshot["row_count"]
+            or ids.intersection(exclusions)
+            or any(row["snapshot_id"] != snapshot["version_id"] for row in alerts)):
+        raise ExportError("Historical catalogue records do not agree with its metadata.")
+    return snapshot, alerts, exclusions
+
+
+def export_snapshot(database: Path = SEED, dry_run: bool = False, *, if_needed=False) -> dict[str, Any]:
+    if if_needed and not dry_run:
+        initialized = mongo.collection(settings.SNAPSHOTS_COLLECTION).find_one(
+            {"mongo_catalogue_ready": True}, {"_id": 1},
         )
-    if len(alerts) != snapshot["row_count"]:
-        raise ExportError(
-            f"Snapshot {snapshot['version_id']} records {snapshot['row_count']} rows "
-            f"but holds {len(alerts)}"
-        )
-    return snapshot, alerts
-
-
-def export_snapshot(database: Path, dry_run: bool = False) -> dict[str, Any]:
-    snapshot, alerts = read_active_snapshot(database)
+        if initialized:
+            return {"snapshot": initialized["_id"], "already_imported": True}
+    snapshot, alerts, exclusions = read_seed(database)
     plan = {
         "snapshot": snapshot["version_id"],
         "records": len(alerts),
+        "historical_exclusions": len(exclusions),
         "database": settings.auth_database(),
         "alerts_collection": settings.ALERTS_COLLECTION,
         "snapshots_collection": settings.SNAPSHOTS_COLLECTION,
@@ -98,31 +88,34 @@ def export_snapshot(database: Path, dry_run: bool = False) -> dict[str, Any]:
                 ],
                 ordered=False,
             )
-            written += result.upserted_count + result.modified_count + result.matched_count
+            written += result.upserted_count + result.matched_count
 
-        # Anything not in the active snapshot belongs to a superseded load.
-        removed = collection.delete_many({"snapshot_id": {"$ne": snapshot["version_id"]}})
-        snapshots.update_one(
-            {"_id": snapshot["version_id"]},
-            {"$set": {key: value for key, value in snapshot.items() if key != "version_id"}},
-            upsert=True,
-        )
-        stored = collection.count_documents({"snapshot_id": snapshot["version_id"]})
+        if exclusions:
+            mongo.collection(catalogue.EXCLUSIONS_COLLECTION).bulk_write(
+                [UpdateOne({"_id": record_id}, {"$set": {"historical": True}}, upsert=True)
+                 for record_id in exclusions],
+                ordered=False,
+            )
+        stored = collection.count_documents({"_id": {"$in": [row["record_id"] for row in alerts]}})
+        if stored != len(alerts):
+            raise ExportError(f"Atlas holds {stored} of the {len(alerts)} historical notices")
+        snapshots.update_one({"_id": snapshot["version_id"]}, {"$set": {
+            **{key: value for key, value in snapshot.items() if key != "version_id"},
+            "mongo_catalogue_ready": True,
+        }}, upsert=True)
     except PyMongoError as error:
         raise ExportError(f"Atlas write failed: {error}") from error
 
-    if stored != len(alerts):
-        raise ExportError(f"Atlas holds {stored} records but the snapshot has {len(alerts)}")
-
-    return plan | {"written": written, "removed": removed.deleted_count, "stored": stored}
+    return plan | {"written": written, "stored": stored}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--database", type=Path, default=settings.DEFAULT_DB)
+    parser.add_argument("--seed", type=Path, default=SEED)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--if-needed", action="store_true")
     args = parser.parse_args()
-    for key, value in export_snapshot(args.database, args.dry_run).items():
+    for key, value in export_snapshot(args.seed, args.dry_run, if_needed=args.if_needed).items():
         print(f"{key}: {value}")
 
 

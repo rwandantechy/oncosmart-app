@@ -104,7 +104,7 @@ def nafdac_mod(utils_mod):
     Load src.scrapers.nafdac with lightweight stubs for src.models and BaseScraper
     so we can test parsing methods without needing the full app wiring.
     """
-    # Stub src as a package (needed for src.database, src.models)
+    # Stub src as a package for the isolated model import.
     if "src" not in sys.modules:
         src = types.ModuleType("src")
         src.__path__ = [str(project_root / "src")]
@@ -118,11 +118,6 @@ def nafdac_mod(utils_mod):
 
     models_mod.DrugAlert = DrugAlert
     sys.modules["src.models"] = models_mod
-
-    # Stub src.database (nafdac imports upsert_df)
-    db_mod = types.ModuleType("src.database")
-    db_mod.upsert_df = lambda conn, results: None
-    sys.modules["src.database"] = db_mod
 
     # Ensure src.scrapers package exists
     scrapers_pkg = types.ModuleType("src.scrapers")
@@ -218,3 +213,34 @@ def nafdac_scraper(nafdac_mod):
         },
     }
     return scraper
+
+
+@pytest.fixture
+def mongo_db(monkeypatch):
+    """Isolate catalogue tests in an explicitly configured local database."""
+    import os
+    from urllib.parse import urlsplit
+    from uuid import uuid4
+
+    from apps.api.db import mongo
+
+    uri = os.environ.get("EDM_TEST_MONGO_URI")
+    if not uri:
+        pytest.skip("Set EDM_TEST_MONGO_URI to a disposable localhost Mongo server.")
+    if urlsplit(uri).hostname not in {"127.0.0.1", "localhost", "::1"}:
+        pytest.fail("The catalogue integration tests require a localhost Mongo server.")
+    monkeypatch.setenv("MONGODB_URI", uri)
+    name = "edm_catalogue_test_" + uuid4().hex
+    monkeypatch.setenv("MONGODB_DATABASE", name)
+    client = mongo.client()
+    try:
+        yield client[name]
+    finally:
+        client.drop_database(name)
+
+
+@pytest.fixture
+def seeded_catalogue(mongo_db):
+    from integrations.atlas.export_snapshot import export_snapshot
+
+    return export_snapshot()

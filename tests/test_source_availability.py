@@ -30,7 +30,6 @@ def test_collection_outage_records_failure_and_controls_workflow_exit(
         return []
 
     runs = Mock()
-    monkeypatch.setenv("PIPELINE_REVIEW_STORE", "mongo")
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setattr(mongo, "client", Mock())
     monkeypatch.setattr(publication, "review_records", Mock())
@@ -77,7 +76,6 @@ def test_nafdac_connection_timeout_retries_and_preserves_last_success(
         return []
 
     runs = Mock()
-    monkeypatch.setenv("PIPELINE_REVIEW_STORE", "mongo")
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setattr(mongo, "client", Mock())
     monkeypatch.setattr(publication, "review_records", Mock())

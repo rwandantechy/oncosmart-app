@@ -1,4 +1,4 @@
-"""FastAPI application for the V2 snapshot."""
+"""FastAPI application for Every Dose Matters."""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from pymongo.errors import PyMongoError
 
 from .core import content, security, settings
 from .db import mongo
-from .db.snapshot import Missing
 from .routers import admin_tools, alerts, auth, crossmarket, health, product, workspace
 
 app = FastAPI(title=content.API_TITLE, version=content.API_VERSION)
@@ -39,11 +38,6 @@ def _service_unavailable(detail: str) -> JSONResponse:
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         content={"detail": detail},
     )
-
-
-@app.exception_handler(Missing)
-async def snapshot_missing(_request: Request, _exc: Missing) -> JSONResponse:
-    return _service_unavailable(content.ERRORS["no_snapshot"])
 
 
 @app.exception_handler(mongo.NotConfigured)

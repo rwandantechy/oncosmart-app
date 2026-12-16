@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-import sqlite3
 from datetime import datetime, timezone
 from typing import List, Optional
 from urllib.parse import urlsplit
@@ -12,7 +11,6 @@ from urllib.parse import urlsplit
 import requests
 
 from scrapers.config import HEALTH_CANADA
-from src.database import upsert_df
 from src.models import DrugAlert
 from src.pipeline.storage.raw import save_original
 from src.scrapers.eligibility import AffectedProduct
@@ -111,7 +109,7 @@ class HealthCanadaScraper(BaseScraper):
                           body=response.get("body") or str(page), content_type="text/html")
         return list(products.items())
 
-    def standardize(self, upload_to_db: bool = False) -> List[DrugAlert]:
+    def standardize(self) -> List[DrugAlert]:
         """Fetch feed, filter, map to DrugAlert list."""
 
         results: list[DrugAlert] = []
@@ -169,9 +167,5 @@ class HealthCanadaScraper(BaseScraper):
                 elif self.collect_candidates:
                     from src.pipeline.models import DraftAlert
                     results.append(DraftAlert(**fields))
-
-        if upload_to_db:
-            with sqlite3.connect(self.db_path) as conn:
-                upsert_df(conn, results)
 
         return results

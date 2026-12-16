@@ -9,7 +9,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from apps.api.db.snapshot import excluded_record_ids
 from src.scrapers.utils import normalize_source_url
 
 REQUIRED_COLUMNS = {
@@ -17,6 +16,15 @@ REQUIRED_COLUMNS = {
     "source_country", "manufacturer", "distributor", "publish_date",
     "scraped_at", "reason", "more_info",
 }
+
+
+def excluded_record_ids(connection: sqlite3.Connection) -> set[str]:
+    exists = connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='historical_alert_exclusions'"
+    ).fetchone()
+    if not exists:
+        return set()
+    return {row[0] for row in connection.execute("SELECT record_id FROM historical_alert_exclusions")}
 
 
 def checksum(path: Path) -> str:

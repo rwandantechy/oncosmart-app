@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
 
-from pymongo import ASCENDING, ReturnDocument
+from pymongo import ReturnDocument
 
 from ..core import settings
 from ..db import mongo
@@ -27,10 +26,6 @@ EDITABLE_FIELDS = frozenset(
 )
 
 
-def available() -> bool:
-    return bool(mongo.uri())
-
-
 def _collection():
     return mongo.collection(settings.REVIEW_COLLECTION)
 
@@ -47,27 +42,8 @@ def _as_item(doc: dict[str, Any]) -> dict[str, Any]:
     return with_official_source_url(payload)
 
 
-def hydrate_from_sqlite_if_empty(sqlite_pending: list[dict[str, Any]]) -> None:
-    """Copy SQLite pending drafts into Mongo once when the collection is empty."""
-
-    collection = _collection()
-    if collection.estimated_document_count() > 0 or not sqlite_pending:
-        return
-    collection.create_index([("status", ASCENDING)])
-    now = datetime.now(timezone.utc).isoformat()
-    for item in sqlite_pending:
-        record_id = item.get("record_id")
-        if record_id:
-            collection.update_one(
-                {"_id": record_id},
-                {"$setOnInsert": {**item, "status": "pending", "scraped_at": item.get("scraped_at") or now}},
-                upsert=True,
-            )
-
-
 def pending(*, include_screened=False) -> list[dict[str, Any]]:
     collection = _collection()
-    collection.create_index([("status", ASCENDING)])
     statuses = ["pending", "screened"] if include_screened else ["pending"]
     cursor = collection.find({"status": {"$in": statuses}}).sort("publish_date", -1)
     return [_as_item(doc) for doc in cursor]

@@ -38,4 +38,4 @@ def run_existing_scraper(scraper_key: str) -> list[DrugAlert]:
     start = datetime.strptime(settings.start_date(), "%Y-%m-%d")
     scraper = scraper_cls(start)
     scraper.collect_candidates = True
-    return scraper.standardize(upload_to_db=False)
+    return scraper.standardize()

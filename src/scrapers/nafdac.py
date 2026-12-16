@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import sqlite3
 from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -11,7 +10,6 @@ from typing import Any, Dict, List, Optional, Tuple
 from bs4 import BeautifulSoup, Tag
 
 from scrapers.config import NAFDAC_NG
-from src.database import upsert_df
 from src.models import DrugAlert
 from src.pipeline.storage.raw import save_original
 from src.scrapers.eligibility import AffectedProduct
@@ -439,7 +437,7 @@ class NafDacScraper(BaseScraper):
             **product_specs,
         }
 
-    def standardize(self, upload_to_db: bool = False) -> List[DrugAlert]:
+    def standardize(self) -> List[DrugAlert]:
         """Standardize the extracted content."""
 
         listing_url = self.cfg["base_url"]  # Base is sufficient gives all the listings in this case
@@ -450,7 +448,4 @@ class NafDacScraper(BaseScraper):
             listing_url=listing_scraped.get("final_url") or listing_url,
         )
 
-        if upload_to_db:
-            with sqlite3.connect(self.db_path) as conn:
-                upsert_df(conn, results)
         return results

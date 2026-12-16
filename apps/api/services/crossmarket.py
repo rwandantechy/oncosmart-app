@@ -23,7 +23,7 @@ from src.crossmarket.lots import lots_from_text, normalize_lot
 from src.scrapers.eligibility import load_eligibility
 
 from ..core import settings
-from ..db import mongo, snapshot
+from ..db import catalogue, mongo
 from ..schemas.crossmarket import Assessment, LinkReview
 from . import publication
 from .ai_providers import ProviderError, active_provider, generate_json_with_failover
@@ -195,12 +195,12 @@ def save_link_review(
 
 
 def _published() -> list[dict[str, Any]]:
-    return snapshot.rows("SELECT * FROM alerts")
+    return catalogue.records()
 
 
 def _structured() -> dict[str, dict]:
     """Reviewed affected-product evidence by record ID, when Atlas holds it."""
-    if not (mongo.uri() and publication.enabled()):
+    if not mongo.uri():
         return {}
     try:
         cursor = publication.review_records().find(
@@ -303,7 +303,8 @@ def notices_for_lot(code: str) -> dict[str, Any]:
 
 
 def _record(record_id: str) -> dict[str, Any]:
-    row = snapshot.row("SELECT * FROM alerts WHERE record_id = ?", (record_id,))
+    rows = catalogue.records(record_id=record_id)
+    row = rows[0] if rows else None
     if row is None:
         raise NotFound(record_id)
     return row

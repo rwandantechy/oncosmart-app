@@ -175,6 +175,7 @@ class RegulatorNoticesTest(unittest.TestCase):
             "products": [
                 {"name": "Bexarotene 75 mg", "cn": "101", "lots": [{"number": "A123"}]},
                 {"name": "Bexarotene 150 mg", "cn": "102", "lots": [{"number": "B234"}]},
+                {"name": "Bexarotene 75 mg", "cn": "101", "lots": [{"number": "A123"}, {"number": "A456"}]},
             ],
         }]
         html = f"<script>const normalizedData = {json.dumps(data)};</script>"
@@ -190,7 +191,7 @@ class RegulatorNoticesTest(unittest.TestCase):
                 [draft.record_id for draft in process_source(source)],
             )
         self.assertEqual(len({draft.record_id for draft in drafts}), 2)
-        self.assertEqual([draft.affected_product.batches for draft in drafts], [["A123"], ["B234"]])
+        self.assertEqual([draft.affected_product.batches for draft in drafts], [["A123", "A456"], ["B234"]])
         self.assertTrue(all(draft.source_url == url for draft in drafts))
 
     def test_sahpra_uses_notice_publication_date_and_omits_ambiguous_batches(self):

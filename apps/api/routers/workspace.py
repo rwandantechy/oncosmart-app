@@ -93,8 +93,6 @@ def review_pending(include_screened: bool = False) -> dict:
 
 
 def _review_error(error: Exception) -> HTTPException:
-    if isinstance(error, review.PublicationDisabled):
-        return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(error))
     if isinstance(error, (review.ReadUnavailable, review.WriteUnavailable)):
         return HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

@@ -49,7 +49,7 @@ def test_workspace_endpoints_refuse_anonymous_requests(api_client, auth_env, met
 
 
 @pytest.mark.parametrize(("method", "path"), WORKSPACE_PATHS)
-def test_workspace_endpoints_accept_a_signed_token(workspace_client, method, path):
+def test_workspace_endpoints_accept_a_signed_token(workspace_client, method, path, seeded_catalogue):
     assert workspace_client.request(method, path, json=QUESTION).status_code == 200
 
 
@@ -58,7 +58,7 @@ def test_public_endpoints_stay_open(api_client, path):
     assert api_client.get(path).status_code != 401
 
 
-def test_published_notice_is_public_but_explanation_requires_workspace(api_client, access_token):
+def test_published_notice_is_public_but_explanation_requires_workspace(api_client, access_token, seeded_catalogue):
     record_id = api_client.get("/api/alerts").json()["items"][0]["record_id"]
     path = f"/api/alerts/{record_id}"
 

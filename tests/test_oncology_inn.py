@@ -1,6 +1,5 @@
 """Regressions for ingredient-based intake and public alert search."""
 
-import sqlite3
 from datetime import datetime
 
 import pytest
@@ -67,25 +66,17 @@ def test_fda_accepts_structured_generic_name(monkeypatch):
     assert result.product_name == "Abiraterone"
 
 
-def test_an_inn_search_includes_brand_labels_and_applies_other_filters(tmp_path, monkeypatch):
-    database = tmp_path / "alerts.db"
-    monkeypatch.setenv("V2_DATABASE", str(database))
-    monkeypatch.delenv("V2_LIVE_PUBLICATION", raising=False)
-    with sqlite3.connect(database) as db:
-        db.execute(
-            """CREATE TABLE alerts (
-                record_id TEXT, product_name TEXT, reason TEXT, source_country TEXT,
-                publish_date TEXT
-            )"""
-        )
-        db.executemany(
-            "INSERT INTO alerts VALUES (?, ?, ?, ?, ?)",
-            [
-                ("a", "Herceptin 600 mg", "Packaging", "Nigeria", "2025-01-01"),
-                ("b", "Phesgo", "Falsified", "Ghana", "2026-01-01"),
-                ("c", "Enhertu", "Packaging", "Ghana", "2026-01-02"),
-            ],
-        )
+def test_an_inn_search_includes_brand_labels_and_applies_other_filters(mongo_db):
+    from apps.api.core import settings
+
+    mongo_db[settings.ALERTS_COLLECTION].insert_many([
+        {"_id": "a", "product_name": "Herceptin 600 mg", "reason": "Packaging",
+         "source_country": "Nigeria", "publish_date": "2025-01-01"},
+        {"_id": "b", "product_name": "Phesgo", "reason": "Falsified",
+         "source_country": "Ghana", "publish_date": "2026-01-01"},
+        {"_id": "c", "product_name": "Enhertu", "reason": "Packaging",
+         "source_country": "Ghana", "publish_date": "2026-01-02"},
+    ])
     result = alerts.search(AlertFilters(q="Trastuzumab", country="Ghana", page_size=1))
     assert result["total"] == 1
     assert result["items"][0]["record_id"] == "b"

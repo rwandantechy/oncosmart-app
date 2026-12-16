@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import os
 from collections import Counter
 from typing import Any
 
@@ -18,7 +17,6 @@ from src.pipeline.collectors.scrapy_runner import collect_with_scrapy
 from src.pipeline.extract.api_map import map_api_payload
 from src.pipeline.extract.page_text import draft_from_page_text
 from src.pipeline.models import DraftAlert
-from src.pipeline.review.service import retain_screened, route_alert
 from src.pipeline.validate.checks import validate_alert
 from src.scrapers.eligibility import publication_decision
 
@@ -115,14 +113,9 @@ def run_ingest() -> dict[str, int]:
     from apps.api.db import mongo
     from apps.api.services import publication
 
-    sources = settings.load_sources()
-    review_store = os.getenv("PIPELINE_REVIEW_STORE", "sqlite")
-    if review_store not in {"sqlite", "mongo"}:
-        raise ValueError("PIPELINE_REVIEW_STORE must be sqlite or mongo")
-    use_mongo = review_store == "mongo"
-    if use_mongo:
-        mongo.client().admin.command("ping")
-        publication.review_records().create_index("status")
+    sources = settings.collection_sources()
+    mongo.client().admin.command("ping")
+    publication.review_records().create_index("status")
 
     seen: set[str] = set()
     summary = {"approved": 0, "review": 0, "errors": 0, "unavailable": 0, "sources": 0}
@@ -149,32 +142,24 @@ def run_ingest() -> dict[str, int]:
                 decision = publication_decision(checked.model_dump())
                 outcomes[decision.status] += 1
                 if decision.status == "excluded":
-                    if use_mongo:
-                        publication.stage_draft(checked, screened=True)
-                    else:
-                        retain_screened(checked)
+                    publication.stage_draft(checked, screened=True)
                     continue
-                if use_mongo:
-                    staged += int(publication.stage_draft(checked))
-                else:
-                    bucket = route_alert(checked)
-                    summary[bucket] += 1
+                staged += int(publication.stage_draft(checked))
             logger.info(
                 "Source %s: collected=%d duplicates=%d with_product=%d with_batches=%d "
                 "eligible=%d conditional=%d excluded=%d staged=%d",
                 source_id, len(drafts), duplicates, with_product, with_batches,
                 outcomes["eligible"], outcomes["conditional"], outcomes["excluded"], staged,
             )
-            if use_mongo:
-                summary["review"] += staged
-                publication.source_runs().update_one(
-                    {"_id": source_id},
-                    {"$set": {"started_at": started, "last_success_at": publication.now(),
-                              "last_result": "success", "collected": len(drafts), "staged": staged,
-                              "eligible": outcomes["eligible"], "conditional": outcomes["conditional"],
-                              "excluded": outcomes["excluded"]}},
-                    upsert=True,
-                )
+            summary["review"] += staged
+            publication.source_runs().update_one(
+                {"_id": source_id},
+                {"$set": {"started_at": started, "last_success_at": publication.now(),
+                          "last_result": "success", "collected": len(drafts), "staged": staged,
+                          "eligible": outcomes["eligible"], "conditional": outcomes["conditional"],
+                          "excluded": outcomes["excluded"]}},
+                upsert=True,
+            )
         except Exception as exc:
             summary["errors"] += 1
             status = (
@@ -190,12 +175,11 @@ def run_ingest() -> dict[str, int]:
                 logger.warning("Source %s could not be collected (connection timed out twice)", source_id)
             else:
                 logger.exception("Source %s failed", source_id)
-            if use_mongo:
-                publication.source_runs().update_one(
-                    {"_id": source_id},
-                    {"$set": {"started_at": started, "last_result": "failed"}},
-                    upsert=True,
-                )
+            publication.source_runs().update_one(
+                {"_id": source_id},
+                {"$set": {"started_at": started, "last_result": "failed"}},
+                upsert=True,
+            )
 
     logger.info("Ingest finished: %s", summary)
     return summary
